@@ -4,14 +4,41 @@ namespace TechStoreSimulator
 {
     public class ProductInteraction : MonoBehaviour
     {
-        [SerializeField] string displayName = "Ban phim";
-        [SerializeField] int price = 350000;
-        [SerializeField] int initialStock = 5;
-        public string DisplayName => displayName + " (" + price.ToString("N0") + " VND)";
-        public string ProductId => displayName.Trim().ToLowerInvariant();
+        [Header("Cau hinh san pham (Buoc 5.1)")]
+        [SerializeField] private string productId; // Nhap P001, P002... cho CPU, GPU...
+        [SerializeField] private ProductService productService;
+        [SerializeField] private InventoryUI inventoryUI;
+
+        [Header("Du lieu du phong (Prototype)")]
+        [SerializeField] private string displayName = "Ban phim";
+        [SerializeField] private int price = 350000;
+        [SerializeField] private int initialStock = 5;
+
+        private ProductService Service =>
+            productService != null ? productService :
+            (GameManager.Instance != null ? GameManager.Instance.Products : null);
+
+        public string ProductId =>
+            !string.IsNullOrEmpty(productId) ? productId : displayName.Trim().ToLowerInvariant();
+
+        public string DisplayName
+        {
+            get
+            {
+                if (Service != null && Service.TryGet(ProductId, out Product p))
+                    return p.productName + " (" + p.price.ToString("N0") + " VND) - Ton: " + p.quantity;
+                return displayName + " (" + price.ToString("N0") + " VND)";
+            }
+        }
 
         void Start()
         {
+            if (productService == null)
+                productService = FindFirstObjectByType<ProductService>();
+
+            if (inventoryUI == null)
+                inventoryUI = FindFirstObjectByType<InventoryUI>();
+
             RegisterProduct();
             RefreshVisibility();
         }
@@ -25,25 +52,60 @@ namespace TechStoreSimulator
 
         void RegisterProduct()
         {
-            if (GameManager.Instance == null || GameManager.Instance.Products == null) return;
-            if (!GameManager.Instance.Products.TryGet(ProductId, out _))
-                GameManager.Instance.Products.Register(new Product { id = ProductId, displayName = displayName, price = price, stock = initialStock });
+            if (Service == null) return;
+            if (!Service.TryGet(ProductId, out _))
+            {
+                Service.Register(new Product(ProductId, displayName, "General", price, initialStock));
+            }
         }
 
         public void RefreshVisibility()
         {
-            if (GameManager.Instance == null || GameManager.Instance.Products == null) return;
-            if (GameManager.Instance.Products.TryGet(ProductId, out Product product))
-                gameObject.SetActive(product.stock > 0);
+            if (Service == null) return;
+            if (Service.TryGet(ProductId, out Product product))
+                gameObject.SetActive(product.quantity > 0);
         }
 
+        // Hien thi thong tin san pham len InventoryUI 
+        public string GetInteractionPrompt()
+        {
+            if (Service == null || !Service.TryGet(ProductId, out Product product))
+                return "San pham khong ton tai";
+
+            return "Nhan E de xem/mua " + product.productName;
+        }
+
+        public void Interact()
+        {
+            if (Service == null || inventoryUI == null) return;
+            if (Service.TryGet(ProductId, out Product product))
+            {
+                inventoryUI.ShowProductInfo(product);
+            }
+        }
+
+        // Ham duoc Player goi khi bam phim E
         public void TryBuy()
         {
             RegisterProduct();
-            if (GameManager.Instance == null || !GameManager.Instance.Products.TryGet(ProductId, out Product product)) return;
-            if (product.stock <= 0) { GameManager.Instance.SetStatus("San pham da het hang."); return; }
-            if (!GameManager.Instance.TrySpend(product.price)) return;
-            GameManager.Instance.Products.TryRemoveStock(ProductId, 1);
+            if (Service == null || !Service.TryGet(ProductId, out Product product)) return;
+
+            // Hien thi thong tin san pham len InventoryUI khi nguoi choi tuong tac
+            if (inventoryUI != null)
+            {
+                inventoryUI.ShowProductInfo(product);
+            }
+
+            if (product.quantity <= 0)
+            {
+                if (GameManager.Instance != null)
+                    GameManager.Instance.SetStatus("San pham da het hang.");
+                return;
+            }
+
+            if (GameManager.Instance != null && !GameManager.Instance.TrySpend(product.price)) return;
+
+            Service.ReduceStock(ProductId, 1);
             RefreshVisibility();
         }
     }

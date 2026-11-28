@@ -20,7 +20,7 @@ namespace TechStoreSimulator
             int row = 0;
             foreach (Product product in manager.Products.Products)
             {
-                GUI.Label(new Rect(30, 215 + row * 20, 235, 20), product.displayName + ": " + product.stock);
+                GUI.Label(new Rect(30, 215 + row * 20, 235, 20), product.displayName + ": " + product.Stock);
                 row++;
             }
         }
