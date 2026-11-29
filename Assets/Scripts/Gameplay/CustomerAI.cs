@@ -49,7 +49,7 @@ namespace TechStoreSimulator
             foreach (ProductInteraction display in FindObjectsOfType<ProductInteraction>())
             {
                 if (!display.gameObject.activeInHierarchy) continue;
-                if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.stock > 0)
+                if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.Stock > 0)
                     availableDisplays.Add(display);
             }
 
