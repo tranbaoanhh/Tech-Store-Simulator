@@ -14,9 +14,10 @@ namespace TechStoreSimulator
         [SerializeField] private int price = 350000;
         [SerializeField] private int initialStock = 5;
 
+        // The store has one inventory source, shared by Player, NPC, and UI.
         private ProductService Service =>
-            productService != null ? productService :
-            (GameManager.Instance != null ? GameManager.Instance.Products : null);
+            GameManager.Instance != null && GameManager.Instance.Products != null
+                ? GameManager.Instance.Products : productService;
 
         public string ProductId =>
             !string.IsNullOrEmpty(productId) ? productId : displayName.Trim().ToLowerInvariant();
@@ -88,7 +89,8 @@ namespace TechStoreSimulator
         public void TryBuy()
         {
             RegisterProduct();
-            if (Service == null || !Service.TryGet(ProductId, out Product product)) return;
+            GameManager manager = GameManager.Instance;
+            if (manager == null || Service == null || !Service.TryGet(ProductId, out Product product)) return;
 
             // Hien thi thong tin san pham len InventoryUI khi nguoi choi tuong tac
             if (inventoryUI != null)
@@ -98,14 +100,21 @@ namespace TechStoreSimulator
 
             if (product.quantity <= 0)
             {
-                if (GameManager.Instance != null)
-                    GameManager.Instance.SetStatus("San pham da het hang.");
+                manager.SetStatus("San pham da het hang.");
                 return;
             }
 
-            if (GameManager.Instance != null && !GameManager.Instance.TrySpend(product.price)) return;
+            int previousMoney = manager.Money;
+            int previousPurchases = manager.ItemsPurchased;
+            if (!manager.TrySpend(product.price)) return;
 
-            Service.ReduceStock(ProductId, 1);
+            // Restore the player's balance if the inventory update fails.
+            if (!Service.TryRemoveStock(ProductId, 1))
+            {
+                manager.TryRestoreState(previousMoney, previousPurchases);
+                manager.SetStatus("Khong the cap nhat ton kho.");
+                return;
+            }
             RefreshVisibility();
         }
     }

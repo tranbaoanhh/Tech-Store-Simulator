@@ -13,10 +13,19 @@ public class InventoryUI : MonoBehaviour
 
     private void Start()
     {
-        productService.OnProductsChanged += RefreshInventory;
+        // Always use the same inventory instance as GameManager and NPC sales.
+        if (TechStoreSimulator.GameManager.Instance != null &&
+            TechStoreSimulator.GameManager.Instance.Products != null)
+            productService = TechStoreSimulator.GameManager.Instance.Products;
+        else if (productService == null)
+            productService = FindFirstObjectByType<ProductService>();
 
-        inventoryPanel.SetActive(false);
+        if (productService != null)
+            productService.OnProductsChanged += RefreshInventory;
+        else
+            Debug.LogWarning("InventoryUI: Khong tim thay ProductService.", this);
 
+        if (inventoryPanel != null) inventoryPanel.SetActive(false);
         RefreshInventory();
     }
 
@@ -30,21 +39,21 @@ public class InventoryUI : MonoBehaviour
 
     public void OpenInventory()
     {
-        inventoryPanel.SetActive(true);
+        if (inventoryPanel != null) inventoryPanel.SetActive(true);
         RefreshInventory();
     }
 
     public void CloseInventory()
     {
-        inventoryPanel.SetActive(false);
+        if (inventoryPanel != null) inventoryPanel.SetActive(false);
     }
 
     public void ShowProductInfo(Product product)
     {
-        if (product == null)
+        if (product == null || inventoryText == null)
             return;
 
-        inventoryPanel.SetActive(true);
+        if (inventoryPanel != null) inventoryPanel.SetActive(true);
 
         inventoryText.text =
             "THONG TIN SAN PHAM\n\n" +
