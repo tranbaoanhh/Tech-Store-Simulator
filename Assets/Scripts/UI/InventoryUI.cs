@@ -18,8 +18,8 @@ namespace TechStoreSimulator
                 if (MainMenuUI.IsOpen) {
                     GUILayout.BeginHorizontal();
                     if (GUILayout.Button("Nhap +1")) GameManager.Instance.Restock(p.id);
-                    if (GUILayout.Button("Gia +10,000") && p.price <= int.MaxValue - 10000) p.price += 10000;
-                    if (GUILayout.Button("Gia -10,000") && p.price > 10000) p.price -= 10000;
+                    if (GUILayout.Button("Gia +10,000") && p.price <= int.MaxValue - 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price + 10000);
+                    if (GUILayout.Button("Gia -10,000") && p.price > 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price - 10000);
                     GUILayout.EndHorizontal();
                 }
             }

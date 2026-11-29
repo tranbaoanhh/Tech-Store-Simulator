@@ -98,5 +98,34 @@ namespace TechStoreSimulator.Tests
             var result = new AssemblyService().ValidateBuild(new List<PCComponentData> { null }, new CustomerOrder());
             Assert.IsFalse(result.isValid);
         }
+        [Test] public void SharedCatalogAssemblyUsesLivePricesStockAndMetadata() {
+            var ids = new[] { "cpu", "board", "ram", "gpu", "ssd" };
+            var categories = new[] { "CPU", "Mainboard", "RAM", "GPU", "SSD" };
+            var metadata = new List<TechStoreSimulator.Component>();
+            for (int i = 0; i < ids.Length; i++) {
+                manager.Products.Register(new Product { id = ids[i], price = 100, stock = 1 });
+                metadata.Add(new TechStoreSimulator.Component { id = ids[i], category = categories[i], socket = "LGA1700" });
+            }
+            var config = new PCConfiguration { cpuId = "cpu", mainboardId = "board", ramId = "ram", gpuId = "gpu", ssdId = "ssd" };
+            var service = new AssemblyService();
+            Assert.IsTrue(service.ValidateBuild(config, manager.Products, metadata, 500).isValid);
+            Assert.AreEqual(1, manager.Products.GetStock("cpu"));
+            manager.Products.UpdatePrice("cpu", 101);
+            Assert.IsFalse(service.ValidateBuild(config, manager.Products, metadata, 500).isValid);
+            manager.Products.TryRemoveStock("cpu", 1);
+            Assert.IsFalse(service.ValidateBuild(config, manager.Products, metadata, 1000).isValid);
+            manager.Products.AddStock("cpu", 1); metadata[1].socket = "AM5";
+            Assert.IsFalse(service.ValidateBuild(config, manager.Products, metadata, 1000).isValid);
+            metadata[1].socket = "LGA1700"; metadata[2].category = "GPU";
+            Assert.IsFalse(service.ValidateBuild(config, manager.Products, metadata, 1000).isValid);
+        }
+        [Test] public void StockOverflowIsRejectedAndNotificationsReachConsumers() {
+            int changes = 0; manager.Products.OnProductsChanged += () => changes++;
+            Assert.IsTrue(manager.Products.UpdatePrice("cpu", 150));
+            Assert.IsTrue(manager.Products.AddStock("cpu", 1));
+            Assert.IsFalse(manager.Products.AddStock("cpu", int.MaxValue));
+            Assert.AreEqual(3, manager.Products.GetStock("cpu"));
+            Assert.AreEqual(2, changes);
+        }
     }
 }

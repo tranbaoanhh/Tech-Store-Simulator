@@ -12,6 +12,11 @@ public class AssemblyController : MonoBehaviour
 
     private readonly AssemblyService _assemblyService = new AssemblyService();
 
+    public AssemblyValidationResult ValidateBuild(PCConfiguration configuration, IReadOnlyList<TechStoreSimulator.Component> metadata, int budget)
+    {
+        return _assemblyService.ValidateBuild(configuration, GameManager.Instance != null ? GameManager.Instance.Products : null, metadata, budget);
+    }
+
     private void Start()
     {
         if (currentOrder == null || string.IsNullOrEmpty(currentOrder.customerName))

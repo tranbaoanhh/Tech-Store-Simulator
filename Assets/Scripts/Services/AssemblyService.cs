@@ -5,6 +5,41 @@ namespace TechStoreSimulator
 {
     public class AssemblyService
     {
+        // PR #13 contract, adapted to the shared store service without replacing the TV4 demo.
+        public AssemblyValidationResult ValidateBuild(PCConfiguration configuration, ProductService products, IReadOnlyList<Component> metadata, int budget)
+        {
+            var result = new AssemblyValidationResult();
+            if (configuration == null || products == null || metadata == null)
+            { result.errors.Add("Thieu cau hinh, kho hoac metadata linh kien."); return result; }
+            if (budget < 0) result.errors.Add("Ngan sach khong hop le.");
+            var ids = new[] { configuration.cpuId, configuration.mainboardId, configuration.ramId, configuration.gpuId, configuration.ssdId };
+            var categories = new[] { new[] { "CPU", "Processor" }, new[] { "Mainboard", "Motherboard" }, new[] { "RAM", "Memory" }, new[] { "GPU", "Graphics Card", "Graphics" }, new[] { "SSD", "Storage" } };
+            long total = 0;
+            var selected = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < ids.Length; i++)
+            {
+                string id = ids[i]?.Trim();
+                if (string.IsNullOrWhiteSpace(id) || !products.TryGet(id, out var product))
+                { result.errors.Add("Thieu linh kien: " + categories[i][0]); continue; }
+                if (!selected.Add(id)) result.errors.Add("Trung ID linh kien: " + id);
+                if (product.stock <= 0) result.errors.Add("Het hang: " + id);
+                if (product.price < 0) result.errors.Add("Gia khong hop le: " + id);
+                else total += product.price;
+                var part = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, id, System.StringComparison.OrdinalIgnoreCase));
+                if (part == null || !categories[i].Any(c => string.Equals(c, part.category, System.StringComparison.OrdinalIgnoreCase)))
+                    result.errors.Add("Sai loai hoac thieu metadata: " + id);
+            }
+            result.totalPrice = (int)System.Math.Min(total, int.MaxValue);
+            if (total > int.MaxValue) result.errors.Add("Tong gia vuot gioi han.");
+            else if (total > budget) result.errors.Add("Vuot ngan sach.");
+            var cpu = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, configuration.cpuId?.Trim(), System.StringComparison.OrdinalIgnoreCase));
+            var board = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, configuration.mainboardId?.Trim(), System.StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(cpu?.socket) || string.IsNullOrWhiteSpace(board?.socket)) result.errors.Add("Thieu du lieu socket.");
+            else if (!string.Equals(cpu.socket.Trim(), board.socket.Trim(), System.StringComparison.OrdinalIgnoreCase)) result.errors.Add("Lech socket CPU/Mainboard.");
+            result.isValid = result.errors.Count == 0;
+            return result;
+        }
+
         public AssemblyValidationResult ValidateConfiguration(PCConfiguration configuration, IEnumerable<PCComponentData> catalog, CustomerOrder order, PCComponentData pcCase, PCComponentData psu)
         {
             if (configuration == null || catalog == null) { var invalid = new AssemblyValidationResult(); invalid.errors.Add("Thieu cau hinh hoac danh muc."); return invalid; }

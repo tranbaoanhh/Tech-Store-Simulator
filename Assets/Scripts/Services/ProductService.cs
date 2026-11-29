@@ -9,6 +9,26 @@ namespace TechStoreSimulator
 
         public IEnumerable<Product> Products => products.Values;
 
+        public event System.Action OnProductsChanged;
+
+        public int GetStock(string id) => TryGet(id, out var product) ? product.stock : 0;
+
+        public bool AddStock(string id, int amount)
+        {
+            if (amount <= 0 || !TryGet(id, out var product) || product.stock > int.MaxValue - amount) return false;
+            product.stock += amount;
+            OnProductsChanged?.Invoke();
+            return true;
+        }
+
+        public bool UpdatePrice(string id, int price)
+        {
+            if (price < 0 || !TryGet(id, out var product)) return false;
+            product.price = price;
+            OnProductsChanged?.Invoke();
+            return true;
+        }
+
         public void Register(Product product)
         {
             if (product == null || string.IsNullOrWhiteSpace(product.id)) return;
@@ -16,6 +36,7 @@ namespace TechStoreSimulator
             if (product.price < 0) product.price = 0;
             if (product.stock < 0) product.stock = 0;
             products[product.id] = product;
+            OnProductsChanged?.Invoke();
         }
 
         public void Replace(IEnumerable<Product> source)
@@ -38,6 +59,7 @@ namespace TechStoreSimulator
         {
             if (!HasStock(id, quantity)) return false;
             products[id].stock -= quantity;
+            OnProductsChanged?.Invoke();
             return true;
         }
     }

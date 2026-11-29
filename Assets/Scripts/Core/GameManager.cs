@@ -184,7 +184,7 @@ namespace TechStoreSimulator
         public bool Restock(string id)
         {
             if (!Products.TryGet(id, out Product p) || p.stock == int.MaxValue || p.price <= 0 || Money < p.price) { SetStatus("Khong the nhap hang."); return false; }
-            p.stock++;
+            if (!Products.AddStock(id, 1)) return false;
             ApplyState(Money - p.price, ItemsPurchased, "Da nhap them 1 san pham.");
             foreach (var display in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (display.ProductId == id) display.RefreshVisibility();
