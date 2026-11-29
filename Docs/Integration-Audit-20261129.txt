@@ -1,0 +1,36 @@
+KIỂM TOÁN TÍCH HỢP TV1–TV5 — 29/11/2026
+
+Phạm vi và bảo vệ
+- Chỉ làm trên test/tv1-tv5-integration, đầu vào fdc3960; origin/main cục bộ 5b126d3.
+- Không fetch trong đợt này; đối chiếu chính xác nội dung các commit PR đã có trong Git, không khẳng định trạng thái GitHub mới nhất.
+- Snapshot bổ sung: LocalBackup-Audit-20261129-192309 (tracked.patch, status và bản sao tệp sửa/mới, kể cả .vsconfig). Hai backup trước được giữ nguyên.
+- Commit 3997c7b bảo vệ 63 tệp, gồm TechStore, NavMesh, scene/asset TV4, đổi tên AssemblyUI.cs thành PCAssemblyUI.cs giữ GUID, sửa TV5 và các test hiện có.
+- Không stage backup, Logs hay .vsconfig. Không push, merge main, xóa backup hoặc build phát hành.
+
+Nguồn gốc từng phần (không suy diễn tác giả từ chức năng)
+TV1: 20cb7be, 459f3dd (Trần Bảo Anh), đã có trong lịch sử qua PR #8 / 93b2ad7: Core, Player, HUD, singleton, API tiền/events và tests.
+TV2: PR #12 / 8a7c664, commit nghiệp vụ 35807e5 và merge 8f62e8b (toanriu0-hash). Các commit này CHƯA nằm trong lịch sử nhánh test.
+  PR dùng Product global/productId/category/quantity và ProductService MonoBehaviour, khởi tạo catalog P001–P005, UI TMP và clone prefab theo slot.
+  Bản hiện tại dùng TechStoreSimulator.Product/id/stock, ProductService C# do GameManager sở hữu, UI IMGUI, các display đang có trong scene.
+  Đã giữ kho chung Player/NPC/Save/UI; bổ sung GetStock, AddStock có chặn tràn, UpdatePrice và OnProductsChanged vào service hiện tại; nối restock/đổi giá UI vào API này.
+  Không nhập scene TechStore từ PR #12 hoặc hệ thống prefab/TMP song song vì sẽ thay scene đang chạy và tạo hai nguồn kho.
+TV3: 2ce458a, bb878ef, 8683ebc (Phạm Thành Đạt), đã có qua PR #9 / 08cee38: CustomerAI, SalesService, FinanceService, SalesUI. Snapshot giữ thêm NavMesh và xử lý giao dịch/overflow đang chạy.
+TV4: 4cf66f4 qua PR #11 / 9469dc8; 46ea71c, e689d55, fdc3960 (baoln0950) đã có trong nhánh: model linh kiện, kiểm tra socket/RAM/PSU/ngân sách/hiệu năng, controller demo, PCAssemblyUI.
+  PR #13 / 5b126d3, fd11ec0 (Phạm Thành Đạt) CHƯA nằm trong lịch sử nhánh test. PR thay controller/UI TV4 bằng cấu hình 5 ID, service tra catalog/stock/category/socket và UI kết quả TMP.
+  Đã thích nghi hợp đồng ValidateBuild(PCConfiguration, ProductService, IReadOnlyList<Component>, int) vào AssemblyService duy nhất, dùng Component.category làm metadata vì Product hiện tại không có category.
+  Thêm entry point trên AssemblyController hiện có; kiểm tra thiếu ID/catalog/metadata, sai loại/socket, hết hàng, giá âm, ID trùng, ngân sách và tràn tổng. Không thay UI TV4 hoặc tạo AssemblyValidationResult thứ hai.
+  Luồng này chỉ xác thực, không trừ kho/tiền. UI demo vẫn dùng catalog USD riêng và ValidateBuild(List<PCComponentData>, CustomerOrder).
+TV5: MainMenuUI, InventoryUI, SaveGameService được tiếp nhận từ working tree và lần đầu bảo vệ bằng 3997c7b. Không có commit tác giả TV5 riêng trong lịch sử các tệp này ngoài scaffold 00fe357; không thể gán công trạng chính xác hơn từ bằng chứng hiện có.
+  Giữ New/Continue/Save/Load/Resume/Exit, Esc/pause/cursor, snapshot tiền/lượt mua/catalog/giá/kho/doanh thu/đơn/vị trí, kiểm tra JSON và ghi file có backup.
+  c46d283, 6e55f87, dbd9c51 là các commit sửa trên refs khác; không cherry-pick vào kiến trúc hiện tại và không tính là commit đã tích hợp.
+
+Kết quả và giới hạn
+- Unity 6000.3.29f1 batchmode/nographics. Edit Mode audit: 30/30 PASS, 0 failed; Logs/audit-editmode.xml và .log.
+- Hai test mới kiểm tra kết nối catalog lắp ráp với giá/kho/metadata và nhập kho overflow/thông báo.
+- Play Mode audit: 7/7 PASS, 0 failed; Logs/audit-playmode.xml và .log. Bao gồm singleton, scene/menu/lắp ráp, sản phẩm nằm đúng mặt kệ, NPC vòng vật cản mua đúng một lần rồi rời đi, đường đứt/checkout không tới được và thiếu NavMesh.
+- Đã khôi phục define SENTIS_ANALYTICS_ENABLED do Unity tự bỏ khi test; không đổi cấu hình cá nhân.
+- Không thay scene/NavMesh/asset TV4 trong lần bổ sung này. Không chạy công cụ dựng lại scene.
+- Đây là tích hợp chức năng có điều chỉnh kiến trúc, KHÔNG phải merge đầy đủ mọi asset/commit main. Nhánh vẫn thiếu 5 commit của origin/main; không dùng merge giả để che khác biệt.
+- Còn thiếu: chuyển catalog USD demo TV4 sang catalog VND chung và nối lựa chọn UI qua entry point mới; giao dịch lắp ráp trừ kho/cộng doanh thu; lưu cấu hình/queue NPC; prefab/UI TMP nguyên bản PR #12/#13 và catalog P001–P005 chưa nhập.
+- Chưa kiểm thử thao tác người dùng WASD/chuột/E, UI nhiều độ phân giải, đóng/mở ứng dụng thật hoặc standalone. Các PASS tự động không thay thế kiểm tra này.
+- Giữ nguyên báo cáo cũ để lưu dấu; tài liệu này cập nhật và làm rõ phần chưa tích hợp được nêu trong báo cáo cũ.

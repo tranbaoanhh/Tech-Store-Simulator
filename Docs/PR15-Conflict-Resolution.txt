@@ -1,0 +1,44 @@
+PR #15 — GIẢI QUYẾT XUNG ĐỘT CỤC BỘ — 29/11/2026
+
+Nhánh sửa: fix/pr15-tv1-tv5-conflicts, tạo từ test/tv1-tv5-integration d214b76.
+Đã fetch origin: main từ 5b126d3 lên 0f71aef (gồm PR #14). Merge thực origin/main vào nhánh fix, không dùng merge giả.
+Nguồn test và main không bị chỉnh ref; chưa push hoặc merge PR trên GitHub. Vì vậy trạng thái conflict của PR #15 trên GitHub chỉ thay đổi sau khi kết quả này được đưa vào nhánh nguồn trong một bước được cho phép sau.
+
+Bảo vệ
+LocalBackup-PR15-20261129-203824/source-head.zip: toàn bộ mã nguồn/asset tracked tại d214b76.
+working.patch, status.txt, protected-hashes.csv; .vsconfig cá nhân được sao lưu trước merge.
+Git dừng merge lần đầu vì .vsconfig chưa tracked trùng tệp main; đã chuyển tệp cá nhân vào backup, thực hiện merge, sau đó khôi phục bản cá nhân tại workspace.
+Bản .vsconfig và UpgradeLog.htm từ main cũng được giữ trong backup, không đưa cấu hình cá nhân/log vào merge commit. Không xóa backup cũ hoặc mới.
+
+Xử lý 9 file xung đột
+1. TechStore.unity: so sánh YAML cho thấy main thay bố cục, các object/material và wiring TV2. Giữ nguyên scene đã sửa vị trí sản phẩm và NavMesh từ d214b76; không chắp hai scene với hai nguồn service/UI. Hash SHA256 trước/sau khớp.
+2. AssemblyController.cs: giữ controller TV4 global, demo order và installedComponents; bổ sung overload ValidateBuild(configuration), ValidateBuild(configuration,budget), metadata/defaultBudget và kết nối result UI từ main. Tất cả gọi AssemblyService duy nhất và kho GameManager.
+3. CustomerAI.cs: thay đổi chính từ main dùng Product.Stock; giữ code NavMesh, đường hoàn chỉnh, xử lý điểm không tới được và retire an toàn của nhánh test. Product.Stock nay là alias cùng trường stock nên tương thích mà không mất tránh vật cản.
+4. ProductInteraction.cs: giữ giao dịch qua GameManager.TryBuy (chốt kho trước events tiền), visibility và đăng ký sản phẩm hiện có; tiếp nhận productId cấu hình, IInteractable/GetInteractionPrompt/Interact từ main. Không giữ nhánh TrySpend song song có thể trừ tiền hai lần. Không có service cục bộ thứ hai.
+5. ShelfController.cs: giữ DisplaySlot cho object có sẵn, căn bounds trên mặt kệ, RefreshDisplays/Restock. Main xóa child và Instantiate prefab mỗi slot; không áp dụng vì làm mất bố cục/đối tượng đang chạy. Các prefab main vẫn được giữ dưới Assets/Prefabs/Products.
+6. AssemblyService.cs: giữ cả validator TV4 socket/RAM/PSU/hiệu năng và overload PR #13 đã thích nghi. Ưu tiên Product.category từ main, fallback Component.category cho dữ liệu test cũ. Kiểm tra giá/kho/ngân sách/socket không làm đổi tiền/kho; chỉ một AssemblyValidationResult ở PCAssemblyModels.
+7. ProductService.cs: giữ service C# do GameManager sở hữu duy nhất; nhập API GetProduct/GetAllProducts/ReduceStock của main làm lớp gọi mỏng tới cùng dictionary. Giữ AddStock chống overflow, UpdatePrice và OnProductsChanged; Replace sao chép cả category. Không nhập Awake tự tạo catalog hoặc service MonoBehaviour thứ hai.
+8. AssemblyUI.cs (modify/delete): giữ PCAssemblyUI.cs và GUID b1754c8b2c8d01941b195d726d743b8e không đổi. Giữ AssemblyUI từ main như adapter hiển thị kết quả TMP, cấp meta GUID mới 15ab607a0d074e1b818fc8ca8b006ea9 để không trùng GUID cũ đã chuyển sang PCAssemblyUI. Hai UI có vai trò riêng, không tạo validator/controller thứ hai.
+9. InventoryUI.cs: giữ UI IMGUI, Toggle và restock/đổi giá từ menu; bổ sung API OpenInventory/CloseInventory/ShowProductInfo/RefreshInventory, TMP/panel tùy chọn và đăng ký/hủy OnProductsChanged từ main. Tất cả đọc kho chung.
+
+Các file tự merge vẫn cần sửa
+- GameManager.cs: Git tự ghép cơ chế tìm/AddComponent<ProductService> của main; đã bỏ phần đó vì service thống nhất là C#, giữ new ProductService() duy nhất. Giữ MainMenu, Save/Restore, giới hạn tiền và NPC thuộc owner. Capture thêm category để save/restore không mất dữ liệu mới.
+- Product.cs: giữ namespace và trường id/displayName/price/stock của save version 1; bổ sung category, constructor TV2 và alias productId/productName/quantity/Stock. Không đổi schema JSON sang tên khác hoặc tạo model thứ hai.
+- SalesUI.cs: giữ thay đổi stock -> Stock từ main vì alias đọc cùng tồn kho.
+- Giữ IInteractable, 5 prefab sản phẩm kèm meta, 4 material kèm meta, tài nguyên TextMesh Pro từ main. Không chạy Create Demo Store, dựng lại scene hoặc bake lại NavMesh.
+- MainMenuUI.cs, SaveGameService.cs, PCAssemblyUI.cs, scene TV4 và NavMesh giữ nguyên nội dung so với d214b76; Scene TechStore cũng nguyên hash.
+
+Kiểm chứng
+Unity 6000.3.29f1, batchmode/nographics:
+- Logs/pr15-editmode.xml: 32/32 PASS, failed=0. Có test alias TV2/category qua JSON Capture/Restore, shared inventory, tiền/stock overflow, I/O save và validator lắp ráp.
+- Test ScenesAndProductPrefabsHaveNoMissingScripts mở TechStore và TV4_Assembly_Test, quét mọi GameObject kể cả inactive và 5 prefab: PASS.
+- Logs/pr15-playmode.xml: 7/7 PASS, failed=0: lifecycle singleton, khởi tạo service/menu/cursor/pause/PCAssemblyCanvas, vị trí sản phẩm trên kệ, NPC tránh vật cản mua đúng một lần/rời đi và các trường hợp không có đường/NavMesh.
+- Không có compile error hoặc runtime exception được test runner ghi nhận. Log có lỗi dịch vụ Licensing (token/entitlement 404); test vẫn hoàn tất PASS, không khẳng định Console của môi trường hoàn toàn không có lỗi.
+- Quét Assets/*.meta: không có GUID trùng. Quét meta thiếu chỉ thấy .gitkeep và thư mục .vs ẩn do IDE sinh (Unity không import các tệp ẩn); asset thực đều có meta.
+- Git index không còn unmerged entries; không còn conflict markers trong mã/scene.
+- Whitespace check cho Scripts/Tests đạt; tài nguyên TMP/material/meta upstream có trailing whitespace sẵn, giữ nguyên để tránh sửa tài nguyên vendor ngoài phạm vi.
+- Unity tự bỏ SENTIS_ANALYTICS_ENABLED khi test; đã khôi phục giá trị ban đầu sau khi Unity thoát.
+
+Giới hạn không thuộc merge conflict
+Không thao tác Game View bằng người dùng hoặc kiểm thử standalone; chưa kiểm tra UI nhiều độ phân giải hay Continue sau khi đóng/mở ứng dụng thật.
+Catalog USD của UI demo TV4 vẫn riêng; chưa biến xác thực cấu hình thành giao dịch lắp ráp trừ kho/cộng doanh thu. Các giới hạn này có từ trước và không được coi là tính năng đã hoàn thiện trong lần sửa conflict.

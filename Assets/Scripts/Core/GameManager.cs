@@ -11,7 +11,6 @@ namespace TechStoreSimulator
         // Prototype balance; FinanceService records store sales separately.
         [SerializeField, Min(0)] int startingMoney = 10000000;
         [SerializeField] bool showPrototypeHUD = true;
-        [SerializeField] ProductService productService; // Optional scene reference; share stock with TV2/TV3.
         [SerializeField, Min(1)] int demoCustomerCount = 5;
         [SerializeField, Min(0f)] float timeBetweenCustomers = 3f;
 
@@ -40,11 +39,7 @@ namespace TechStoreSimulator
 
             Instance = this;
             ApplyState(Mathf.Max(0, startingMoney), 0, InitialStatus);
-            // ProductService is a MonoBehaviour: use the scene component, never new ProductService().
-            Products = productService;
-            if (Products == null) Products = GetComponent<ProductService>();
-            if (Products == null) Products = FindFirstObjectByType<ProductService>();
-            if (Products == null) Products = gameObject.AddComponent<ProductService>();
+            Products = new ProductService();
             Finance = new FinanceService();
             Sales = new SalesService(Products, Finance);
         }
@@ -52,18 +47,21 @@ namespace TechStoreSimulator
         void Start()
         {
             // Keep existing scenes playable even if they were not regenerated with the demo builder.
-            if (FindObjectOfType<SalesUI>() == null) gameObject.AddComponent<SalesUI>();
+            if (GetComponent<MainMenuUI>() == null) gameObject.AddComponent<MainMenuUI>();
+            if (GetComponent<InventoryUI>() == null) gameObject.AddComponent<InventoryUI>();
+            if (FindFirstObjectByType<SalesUI>() == null) gameObject.AddComponent<SalesUI>();
             StartCoroutine(RunDemoCustomers());
         }
 
         IEnumerator RunDemoCustomers()
         {
-            int created = FindObjectOfType<CustomerAI>() != null ? 1 : 0;
+            int created = FindFirstObjectByType<CustomerAI>() != null ? 1 : 0;
             while (created < demoCustomerCount)
             {
-                yield return new WaitUntil(() => FindObjectOfType<CustomerAI>() == null);
+                yield return new WaitUntil(() => FindFirstObjectByType<CustomerAI>() == null);
                 if (created > 0) yield return new WaitForSeconds(timeBetweenCustomers);
                 GameObject customer = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                customer.transform.SetParent(transform);
                 customer.name = "Demo Customer " + (created + 1);
                 customer.transform.position = new Vector3(2.5f, 1f, -4f);
                 customer.AddComponent<CustomerAI>();
@@ -149,7 +147,7 @@ namespace TechStoreSimulator
         public bool TrySell(string productId, int quantity, out Order order, out string error)
         {
             if (Sales == null) { order = null; error = "Dich vu ban hang chua san sang."; SetStatus(error); return false; }
-            bool success = Sales.TrySell(productId, quantity, out order, out error);
+            bool success = Sales.TrySell(productId, quantity, int.MaxValue - Money, out order, out error);
             SetStatus(error);
             if (success)
             {
@@ -162,7 +160,7 @@ namespace TechStoreSimulator
         public bool TrySell(string productId, int quantity, int customerBudget, out Order order, out string error)
         {
             if (Sales == null) { order = null; error = "Dich vu ban hang chua san sang."; SetStatus(error); return false; }
-            bool success = Sales.TrySell(productId, quantity, customerBudget, out order, out error);
+            bool success = Sales.TrySell(productId, quantity, Mathf.Min(customerBudget, int.MaxValue - Money), out order, out error);
             SetStatus(error);
             if (success)
             {
@@ -172,9 +170,53 @@ namespace TechStoreSimulator
             return success;
         }
 
+        public bool TryBuy(string id)
+        {
+            if (!Products.TryGet(id, out Product p) || p.price <= 0 || p.stock < 1 || Money < p.price || ItemsPurchased == int.MaxValue)
+            { SetStatus("Khong the mua: kiem tra tien, gia va ton kho."); return false; }
+            // Commit stock before publishing wallet events.
+            if (!Products.TryRemoveStock(id, 1)) return false;
+            TrySpend(p.price);
+            RefreshProductDisplays(id);
+            return true;
+        }
+
+        public bool Restock(string id)
+        {
+            if (!Products.TryGet(id, out Product p) || p.stock == int.MaxValue || p.price <= 0 || Money < p.price) { SetStatus("Khong the nhap hang."); return false; }
+            if (!Products.AddStock(id, 1)) return false;
+            ApplyState(Money - p.price, ItemsPurchased, "Da nhap them 1 san pham.");
+            foreach (var display in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (display.ProductId == id) display.RefreshVisibility();
+            return true;
+        }
+
+        public StoreSave Capture()
+        {
+            var player = FindFirstObjectByType<PlayerController>();
+            return new StoreSave { money = Money, purchases = ItemsPurchased,
+                revenue = Finance.Revenue, sales = Finance.CompletedSales,
+                products = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(Products.Products, p => new Product { id = p.id, displayName = p.displayName, category = p.category, price = p.price, stock = p.stock })),
+                hasPosition = player != null, position = player != null ? player.transform.position : Vector3.zero };
+        }
+        public void Restore(StoreSave data)
+        {
+            SaveGameService.Validate(data);
+            Products.Replace(data.products);
+            Finance.Restore(data.revenue, data.sales);
+            TryRestoreState(data.money, data.purchases);
+            var player = FindFirstObjectByType<PlayerController>();
+            if (player != null && data.hasPosition) {
+                var capsule = player.GetComponent<CharacterController>();
+                bool wasEnabled = capsule.enabled; capsule.enabled = false;
+                player.transform.position = data.position; capsule.enabled = wasEnabled;
+            }
+            foreach (var display in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None)) display.RefreshVisibility();
+        }
+
         void RefreshProductDisplays(string productId)
         {
-            foreach (ProductInteraction display in FindObjectsOfType<ProductInteraction>())
+            foreach (ProductInteraction display in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (display.ProductId == productId) display.RefreshVisibility();
         }
 

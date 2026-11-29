@@ -43,18 +43,13 @@ namespace TechStoreSimulator
 
         void Start()
         {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            Cursor.lockState = MainMenuUI.IsOpen ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = MainMenuUI.IsOpen;
         }
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                bool locked = Cursor.lockState != CursorLockMode.Locked;
-                Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-                Cursor.visible = !locked;
-            }
+            if (MainMenuUI.IsOpen || Time.timeScale == 0f) return;
             if (Cursor.lockState != CursorLockMode.Locked) return;
             Look();
             UpdateCrouch();

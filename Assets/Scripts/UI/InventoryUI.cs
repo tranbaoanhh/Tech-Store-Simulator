@@ -1,87 +1,50 @@
-
-using System.Text;
-using TMPro;
 using UnityEngine;
-
-public class InventoryUI : MonoBehaviour
+namespace TechStoreSimulator
 {
-    [SerializeField] private ProductService productService;
-
-    [SerializeField] private GameObject inventoryPanel;
-
-    [SerializeField] private TMP_Text inventoryText;
-
-    private void Start()
+    public class InventoryUI : MonoBehaviour
     {
-        // Always use the same inventory instance as GameManager and NPC sales.
-        if (TechStoreSimulator.GameManager.Instance != null &&
-            TechStoreSimulator.GameManager.Instance.Products != null)
-            productService = TechStoreSimulator.GameManager.Instance.Products;
-        else if (productService == null)
-            productService = FindFirstObjectByType<ProductService>();
-
-        if (productService != null)
-            productService.OnProductsChanged += RefreshInventory;
-        else
-            Debug.LogWarning("InventoryUI: Khong tim thay ProductService.", this);
-
-        if (inventoryPanel != null) inventoryPanel.SetActive(false);
-        RefreshInventory();
-    }
-
-    private void OnDestroy()
-    {
-        if (productService != null)
-        {
-            productService.OnProductsChanged -= RefreshInventory;
+        bool visible;
+        [SerializeField] GameObject inventoryPanel;
+        [SerializeField] TMPro.TMP_Text inventoryText;
+        Vector2 scroll;
+        public void Toggle() { visible = !visible; }
+        public void OpenInventory() { visible = true; if (inventoryPanel != null) inventoryPanel.SetActive(true); RefreshInventory(); }
+        public void CloseInventory() { visible = false; if (inventoryPanel != null) inventoryPanel.SetActive(false); }
+        public void ShowProductInfo(Product product) {
+            if (product == null) return;
+            OpenInventory();
+            if (inventoryText != null) inventoryText.text = product.displayName + " | " + product.price.ToString("N0") + " VND | Ton: " + product.stock;
         }
-    }
-
-    public void OpenInventory()
-    {
-        if (inventoryPanel != null) inventoryPanel.SetActive(true);
-        RefreshInventory();
-    }
-
-    public void CloseInventory()
-    {
-        if (inventoryPanel != null) inventoryPanel.SetActive(false);
-    }
-
-    public void ShowProductInfo(Product product)
-    {
-        if (product == null || inventoryText == null)
-            return;
-
-        if (inventoryPanel != null) inventoryPanel.SetActive(true);
-
-        inventoryText.text =
-            "THONG TIN SAN PHAM\n\n" +
-            "Ten: " + product.productName + "\n" +
-            "Ma: " + product.productId + "\n" +
-            "Gia: " + product.price.ToString("N0") + " VND\n" +
-            "Ton kho: " + product.quantity;
-    }
-
-    public void RefreshInventory()
-    {
-        if (productService == null || inventoryText == null)
-            return;
-
-        StringBuilder builder = new StringBuilder();
-
-        builder.AppendLine("TECH STORE - INVENTORY");
-        builder.AppendLine("------------------------------");
-
-        foreach (Product product in productService.GetAllProducts())
-        {
-            builder.AppendLine(
-                product.productName +
-                " | Gia: " + product.price.ToString("N0") +
-                " VND | Ton: " + product.quantity
-            );
+        public void RefreshInventory() {
+            if (inventoryText == null || GameManager.Instance == null) return;
+            var text = new System.Text.StringBuilder("TECH STORE - INVENTORY\n");
+            foreach (var p in GameManager.Instance.Products.Products) text.AppendLine(p.displayName + " | " + p.price.ToString("N0") + " VND | Ton: " + p.stock);
+            inventoryText.text = text.ToString();
         }
-
-        inventoryText.text = builder.ToString();
+        void Start() {
+            if (GameManager.Instance != null) { service = GameManager.Instance.Products; service.OnProductsChanged += RefreshInventory; }
+            CloseInventory(); RefreshInventory();
+        }
+        ProductService service;
+        void OnDestroy() { if (service != null) service.OnProductsChanged -= RefreshInventory; }
+        void Update() { if (Input.GetKeyDown(KeyCode.I)) visible = !visible; }
+        void OnGUI()
+        {
+            if (!visible || GameManager.Instance == null) return;
+            GUILayout.BeginArea(new Rect(Screen.width - 360, 20, 345, Mathf.Min(500, Screen.height - 40)), GUI.skin.box);
+            GUILayout.Label("INVENTORY - I de dong");
+            scroll = GUILayout.BeginScrollView(scroll);
+            foreach (var p in GameManager.Instance.Products.Products) {
+                GUILayout.Label(p.displayName + " | " + p.price.ToString("N0") + " VND | Ton: " + p.stock);
+                if (MainMenuUI.IsOpen) {
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Nhap +1")) GameManager.Instance.Restock(p.id);
+                    if (GUILayout.Button("Gia +10,000") && p.price <= int.MaxValue - 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price + 10000);
+                    if (GUILayout.Button("Gia -10,000") && p.price > 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price - 10000);
+                    GUILayout.EndHorizontal();
+                }
+            }
+            GUILayout.EndScrollView(); GUILayout.EndArea();
+        }
     }
 }
