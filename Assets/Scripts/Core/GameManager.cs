@@ -11,6 +11,7 @@ namespace TechStoreSimulator
         // Prototype balance; FinanceService records store sales separately.
         [SerializeField, Min(0)] int startingMoney = 10000000;
         [SerializeField] bool showPrototypeHUD = true;
+        [SerializeField] ProductService productService; // Optional scene reference; share stock with TV2/TV3.
         [SerializeField, Min(1)] int demoCustomerCount = 5;
         [SerializeField, Min(0f)] float timeBetweenCustomers = 3f;
 
@@ -39,7 +40,11 @@ namespace TechStoreSimulator
 
             Instance = this;
             ApplyState(Mathf.Max(0, startingMoney), 0, InitialStatus);
-            Products = new ProductService();
+            // ProductService is a MonoBehaviour: use the scene component, never new ProductService().
+            Products = productService;
+            if (Products == null) Products = GetComponent<ProductService>();
+            if (Products == null) Products = FindFirstObjectByType<ProductService>();
+            if (Products == null) Products = gameObject.AddComponent<ProductService>();
             Finance = new FinanceService();
             Sales = new SalesService(Products, Finance);
         }
