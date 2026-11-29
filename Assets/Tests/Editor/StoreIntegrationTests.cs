@@ -127,5 +127,30 @@ namespace TechStoreSimulator.Tests
             Assert.AreEqual(3, manager.Products.GetStock("cpu"));
             Assert.AreEqual(2, changes);
         }
+        [Test] public void Tv2AliasesAndCategorySurviveSaveAndRestore() {
+            manager.Products.Register(new Product("P001", "CPU", "Processor", 100, 2));
+            var state = JsonUtility.FromJson<StoreSave>(JsonUtility.ToJson(manager.Capture()));
+            manager.Restore(state);
+            var product = manager.Products.GetProduct("P001");
+            Assert.AreEqual("P001", product.productId);
+            Assert.AreEqual("CPU", product.productName);
+            Assert.AreEqual("Processor", product.category);
+            Assert.IsTrue(manager.Products.ReduceStock("P001", 1));
+            Assert.AreEqual(1, product.Stock); Assert.AreEqual(1, product.quantity);
+        }
+        [Test] public void ScenesAndProductPrefabsHaveNoMissingScripts() {
+            foreach (string path in new[] { "Assets/Scenes/TechStore.unity", "Assets/Scenes/TV4_Assembly_Test.unity" }) {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+                try {
+                    foreach (var root in scene.GetRootGameObjects()) AssertNoMissingScripts(root);
+                } finally { UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
+            }
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Products" }))
+                AssertNoMissingScripts(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid)));
+        }
+        static void AssertNoMissingScripts(GameObject root) {
+            foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                Assert.AreEqual(0, UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject), child.name);
+        }
     }
 }

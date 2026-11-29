@@ -2,11 +2,12 @@ using UnityEngine;
 
 namespace TechStoreSimulator
 {
-    public class ProductInteraction : MonoBehaviour
+    public class ProductInteraction : MonoBehaviour, IInteractable
     {
         [SerializeField] string displayName = "Ban phim";
         [SerializeField] int price = 350000;
         [SerializeField] int initialStock = 5;
+        [SerializeField] string productId;
         public string DisplayName {
             get {
                 var manager = GameManager.Instance;
@@ -15,7 +16,15 @@ namespace TechStoreSimulator
                 return displayName + " (" + price.ToString("N0") + " VND)";
             }
         }
-        public string ProductId => (displayName ?? string.Empty).Trim().ToLowerInvariant();
+        public string ProductId => !string.IsNullOrWhiteSpace(productId) ? productId.Trim() : (displayName ?? string.Empty).Trim().ToLowerInvariant();
+
+        public string GetInteractionPrompt() => "Nhan E de xem/mua " + DisplayName;
+        public void Interact()
+        {
+            var manager = GameManager.Instance;
+            var ui = FindFirstObjectByType<InventoryUI>();
+            if (manager != null && ui != null && manager.Products.TryGet(ProductId, out var product)) ui.ShowProductInfo(product);
+        }
 
         void Start()
         {

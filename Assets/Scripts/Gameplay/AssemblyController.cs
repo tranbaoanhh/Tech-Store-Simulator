@@ -11,6 +11,17 @@ public class AssemblyController : MonoBehaviour
     public List<PCComponentData> installedComponents = new List<PCComponentData>();
 
     private readonly AssemblyService _assemblyService = new AssemblyService();
+    [SerializeField] private TechStoreSimulator.AssemblyUI assemblyUI;
+    [SerializeField] private List<TechStoreSimulator.Component> componentMetadata = new List<TechStoreSimulator.Component>();
+    [SerializeField, Min(0)] private int defaultBudget = 10000000;
+
+    public AssemblyValidationResult ValidateBuild(PCConfiguration configuration) => ValidateBuild(configuration, defaultBudget);
+    public AssemblyValidationResult ValidateBuild(PCConfiguration configuration, int budget)
+    {
+        var result = ValidateBuild(configuration, componentMetadata, budget);
+        if (assemblyUI != null) assemblyUI.ShowResult(result);
+        return result;
+    }
 
     public AssemblyValidationResult ValidateBuild(PCConfiguration configuration, IReadOnlyList<TechStoreSimulator.Component> metadata, int budget)
     {

@@ -9,6 +9,10 @@ namespace TechStoreSimulator
 
         public IEnumerable<Product> Products => products.Values;
 
+        public Product GetProduct(string id) => TryGet(id, out var product) ? product : null;
+        public List<Product> GetAllProducts() => new List<Product>(products.Values);
+        public bool ReduceStock(string id, int amount) => TryRemoveStock(id, amount);
+
         public event System.Action OnProductsChanged;
 
         public int GetStock(string id) => TryGet(id, out var product) ? product.stock : 0;
@@ -42,7 +46,7 @@ namespace TechStoreSimulator
         public void Replace(IEnumerable<Product> source)
         {
             products.Clear();
-            foreach (var p in source) Register(new Product { id = p.id, displayName = p.displayName, price = p.price, stock = p.stock });
+            foreach (var p in source) Register(new Product { id = p.id, displayName = p.displayName, category = p.category, price = p.price, stock = p.stock });
         }
 
         public bool TryGet(string id, out Product product)

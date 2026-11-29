@@ -196,7 +196,7 @@ namespace TechStoreSimulator
             var player = FindFirstObjectByType<PlayerController>();
             return new StoreSave { money = Money, purchases = ItemsPurchased,
                 revenue = Finance.Revenue, sales = Finance.CompletedSales,
-                products = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(Products.Products, p => new Product { id = p.id, displayName = p.displayName, price = p.price, stock = p.stock })),
+                products = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(Products.Products, p => new Product { id = p.id, displayName = p.displayName, category = p.category, price = p.price, stock = p.stock })),
                 hasPosition = player != null, position = player != null ? player.transform.position : Vector3.zero };
         }
         public void Restore(StoreSave data)

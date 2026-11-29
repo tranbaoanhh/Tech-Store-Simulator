@@ -26,7 +26,8 @@ namespace TechStoreSimulator
                 if (product.price < 0) result.errors.Add("Gia khong hop le: " + id);
                 else total += product.price;
                 var part = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, id, System.StringComparison.OrdinalIgnoreCase));
-                if (part == null || !categories[i].Any(c => string.Equals(c, part.category, System.StringComparison.OrdinalIgnoreCase)))
+                string category = string.IsNullOrWhiteSpace(product.category) ? part?.category : product.category;
+                if (!categories[i].Any(c => string.Equals(c, category, System.StringComparison.OrdinalIgnoreCase)))
                     result.errors.Add("Sai loai hoac thieu metadata: " + id);
             }
             result.totalPrice = (int)System.Math.Min(total, int.MaxValue);

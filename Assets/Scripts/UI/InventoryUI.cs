@@ -4,8 +4,29 @@ namespace TechStoreSimulator
     public class InventoryUI : MonoBehaviour
     {
         bool visible;
+        [SerializeField] GameObject inventoryPanel;
+        [SerializeField] TMPro.TMP_Text inventoryText;
         Vector2 scroll;
         public void Toggle() { visible = !visible; }
+        public void OpenInventory() { visible = true; if (inventoryPanel != null) inventoryPanel.SetActive(true); RefreshInventory(); }
+        public void CloseInventory() { visible = false; if (inventoryPanel != null) inventoryPanel.SetActive(false); }
+        public void ShowProductInfo(Product product) {
+            if (product == null) return;
+            OpenInventory();
+            if (inventoryText != null) inventoryText.text = product.displayName + " | " + product.price.ToString("N0") + " VND | Ton: " + product.stock;
+        }
+        public void RefreshInventory() {
+            if (inventoryText == null || GameManager.Instance == null) return;
+            var text = new System.Text.StringBuilder("TECH STORE - INVENTORY\n");
+            foreach (var p in GameManager.Instance.Products.Products) text.AppendLine(p.displayName + " | " + p.price.ToString("N0") + " VND | Ton: " + p.stock);
+            inventoryText.text = text.ToString();
+        }
+        void Start() {
+            if (GameManager.Instance != null) { service = GameManager.Instance.Products; service.OnProductsChanged += RefreshInventory; }
+            CloseInventory(); RefreshInventory();
+        }
+        ProductService service;
+        void OnDestroy() { if (service != null) service.OnProductsChanged -= RefreshInventory; }
         void Update() { if (Input.GetKeyDown(KeyCode.I)) visible = !visible; }
         void OnGUI()
         {
