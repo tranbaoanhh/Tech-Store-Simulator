@@ -18,6 +18,12 @@ namespace TechStoreSimulator
             products[product.id] = product;
         }
 
+        public void Replace(IEnumerable<Product> source)
+        {
+            products.Clear();
+            foreach (var p in source) Register(new Product { id = p.id, displayName = p.displayName, price = p.price, stock = p.stock });
+        }
+
         public bool TryGet(string id, out Product product)
         {
             return products.TryGetValue(id ?? string.Empty, out product);

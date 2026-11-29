@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace TechStoreSimulator
 {
-    /// <summary>Demo customer: browses a stocked shelf, requests an item, pays, then leaves.</summary>
+    /// <summary>Visits shelves and checkout using complete NavMesh paths only.</summary>
     public class CustomerAI : MonoBehaviour
     {
         [SerializeField] Vector3 checkoutPosition = new Vector3(0f, 1f, 2.2f);
@@ -14,77 +15,157 @@ namespace TechStoreSimulator
         [SerializeField, Min(0f)] float pauseAtCheckout = 0.8f;
         [SerializeField] int minBudget = 100000;
         [SerializeField] int maxBudget = 1000000;
+        [SerializeField, Min(1f)] float journeyTimeout = 45f;
+        [SerializeField, Min(1f)] float stalledTimeout = 8f;
 
-        Vector3 destination;
+        NavMeshAgent agent;
         Customer customer;
-        bool completed;
+        bool arrived;
+        float floorY;
+        public string JourneyState { get; private set; } = "Initializing";
+        public bool HasNavigationFailure { get; private set; }
 
         void Start()
         {
             if (GameManager.Instance == null) { enabled = false; return; }
-            customer = new Customer
-            {
+            customer = new Customer {
                 id = System.Guid.NewGuid().ToString("N"),
                 displayName = "Khach " + Random.Range(100, 999),
-                budget = Random.Range(minBudget, maxBudget + 1)
+                budget = Random.Range(Mathf.Max(0, minBudget), Mathf.Clamp(maxBudget, Mathf.Max(0, minBudget), int.MaxValue - 1) + 1)
             };
-            destination = transform.position;
+            // Do not add an enabled agent off the mesh (Unity would log an error).
+            if (!NavMesh.SamplePosition(transform.position - Vector3.up, out var spawn, 1.5f, NavMesh.AllAreas))
+            {
+                Fail("Khong co NavMesh tai cua vao.");
+                Finish();
+                return;
+            }
+            floorY = spawn.position.y;
+            agent = GetComponent<NavMeshAgent>();
+            if (agent == null) agent = gameObject.AddComponent<NavMeshAgent>();
+            agent.enabled = false;
+            agent.radius = 0.5f;
+            agent.height = 2f;
+            agent.baseOffset = 1f; // Demo capsule's pivot is at its centre.
+            agent.speed = moveSpeed;
+            agent.acceleration = 8f;
+            agent.angularSpeed = 360f;
+            agent.stoppingDistance = 0.12f;
+            agent.autoRepath = true;
+            transform.position = spawn.position + Vector3.up * agent.baseOffset;
+            agent.enabled = true;
+            if (!agent.isOnNavMesh || !agent.Warp(spawn.position + Vector3.up * agent.baseOffset))
+            { Fail("Khong the dat NPC len NavMesh."); Finish(); return; }
             StartCoroutine(VisitStore());
         }
 
-        void Update()
+        public bool TryGetCompletePath(Vector3 destination, out NavMeshPath path)
         {
-            if (completed) return;
-            transform.position = Vector3.MoveTowards(transform.position, destination, moveSpeed * Time.deltaTime);
-            Vector3 direction = destination - transform.position;
-            direction.y = 0f;
-            if (direction.sqrMagnitude > 0.01f) transform.forward = direction.normalized;
+            path = new NavMeshPath();
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh) return false;
+            destination.y = floorY;
+            if (!NavMesh.SamplePosition(destination, out var target, 0.45f, agent.areaMask) || Mathf.Abs(target.position.y - floorY) > 0.25f) return false;
+            return agent.CalculatePath(target.position, path) && path.status == NavMeshPathStatus.PathComplete;
+        }
+
+        public bool TryGetApproachPoint(ProductInteraction display, out Vector3 point)
+        {
+            point = default;
+            if (display == null || agent == null) return false;
+            var renderer = display.GetComponentInChildren<Renderer>();
+            Bounds bounds = renderer != null ? renderer.bounds : new Bounds(display.transform.position, Vector3.one * 0.2f);
+            float clearance = agent.radius + 0.45f;
+            var candidates = new [] {
+                new Vector3(bounds.min.x - clearance, floorY, bounds.center.z),
+                new Vector3(bounds.max.x + clearance, floorY, bounds.center.z),
+                new Vector3(bounds.center.x, floorY, bounds.min.z - clearance),
+                new Vector3(bounds.center.x, floorY, bounds.max.z + clearance)
+            };
+            float shortest = float.PositiveInfinity;
+            bool found = false;
+            foreach (var candidate in candidates)
+            {
+                if (!TryGetCompletePath(candidate, out var path)) continue;
+                float length = 0f;
+                for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+                if (length >= shortest) continue;
+                shortest = length;
+                point = path.corners[path.corners.Length - 1];
+                found = true;
+            }
+            return found;
+        }
+
+        IEnumerator Travel(Vector3 destination, string state)
+        {
+            arrived = false;
+            JourneyState = state;
+            if (!TryGetCompletePath(destination, out var path) || !agent.SetPath(path))
+            { Fail("Khong tim duoc duong den " + state + "."); yield break; }
+            float elapsed = 0f, stalled = 0f;
+            Vector3 lastProgress = transform.position;
+            while (agent != null && agent.enabled && agent.isOnNavMesh && GameManager.Instance != null)
+            {
+                // Pausing the menu/assembly UI also pauses navigation and its timeouts.
+                if (Time.timeScale == 0f) { yield return null; continue; }
+                if (!agent.pathPending)
+                {
+                    if (agent.pathStatus != NavMeshPathStatus.PathComplete) break;
+                    if (agent.remainingDistance <= agent.stoppingDistance + 0.05f) { arrived = true; yield break; }
+                    if (!agent.hasPath) break;
+                }
+                elapsed += Time.deltaTime;
+                if (Vector3.Distance(transform.position, lastProgress) > 0.05f) { lastProgress = transform.position; stalled = 0f; }
+                else stalled += Time.deltaTime;
+                if (elapsed >= journeyTimeout || stalled >= stalledTimeout) break;
+                yield return null;
+            }
+            if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+            Fail("Duong bi chan hoac NPC khong the tiep tuc: " + state + ".");
         }
 
         IEnumerator VisitStore()
         {
-            yield return new WaitUntil(() => GameManager.Instance != null && GameManager.Instance.Products != null);
-
-            List<ProductInteraction> availableDisplays = new List<ProductInteraction>();
-            foreach (ProductInteraction display in FindObjectsOfType<ProductInteraction>())
+            // Product Start callbacks must finish registering stock first.
+            yield return null;
+            if (GameManager.Instance == null) { Finish(); yield break; }
+            var displays = new List<ProductInteraction>(FindObjectsByType<ProductInteraction>(FindObjectsSortMode.None));
+            ProductInteraction chosen = null;
+            Vector3 approach = default;
+            while (displays.Count > 0)
             {
-                if (!display.gameObject.activeInHierarchy) continue;
-                if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.stock > 0)
-                    availableDisplays.Add(display);
+                int index = Random.Range(0, displays.Count);
+                var display = displays[index]; displays.RemoveAt(index);
+                if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.stock > 0 && TryGetApproachPoint(display, out approach))
+                { chosen = display; break; }
             }
-
-            if (availableDisplays.Count == 0)
-            {
-                GameManager.Instance.SetStatus(customer.displayName + " roi di: cua hang het hang.");
-                yield return LeaveStore();
-                yield break;
-            }
-
-            ProductInteraction chosenDisplay = availableDisplays[Random.Range(0, availableDisplays.Count)];
-            destination = new Vector3(chosenDisplay.transform.position.x, transform.position.y, chosenDisplay.transform.position.z - 0.9f);
-            GameManager.Instance.SetStatus(customer.displayName + " dang xem " + chosenDisplay.name + ".");
-            yield return new WaitUntil(() => Vector3.Distance(transform.position, destination) < 0.05f);
+            if (chosen == null) { Fail("Khong co san pham con hang va co duong tiep can."); yield return LeaveStore(); yield break; }
+            Report(customer.displayName + " dang xem " + chosen.name + ".");
+            yield return Travel(approach, "ToProduct");
+            if (!arrived) { yield return LeaveStore(); yield break; }
             yield return new WaitForSeconds(pauseAtShelf);
-
-            destination = checkoutPosition;
-            GameManager.Instance.SetStatus(customer.displayName + " mang hang den quay thanh toan.");
-            yield return new WaitUntil(() => Vector3.Distance(transform.position, destination) < 0.05f);
+            Report(customer.displayName + " mang hang den quay thanh toan.");
+            yield return Travel(checkoutPosition, "ToCheckout");
+            if (!arrived) { yield return LeaveStore(); yield break; }
             yield return new WaitForSeconds(pauseAtCheckout);
-
-            bool success = GameManager.Instance.TrySell(chosenDisplay.ProductId, 1, customer.budget, out Order order, out string error);
-            if (success)
-                GameManager.Instance.SetStatus(customer.displayName + " mua " + chosenDisplay.name + " thanh cong: " + order.total.ToString("N0") + " VND.");
-            else
-                GameManager.Instance.SetStatus(customer.displayName + " khong mua duoc: " + error);
-
+            if (GameManager.Instance == null || chosen == null) { Finish(); yield break; }
+            bool success = GameManager.Instance.TrySell(chosen.ProductId, 1, customer.budget, out Order order, out string error);
+            Report(success ? customer.displayName + " mua " + chosen.name + " thanh cong: " + order.total.ToString("N0") + " VND." : customer.displayName + " khong mua duoc: " + error);
             yield return LeaveStore();
         }
 
         IEnumerator LeaveStore()
         {
-            destination = exitPosition;
-            yield return new WaitUntil(() => Vector3.Distance(transform.position, destination) < 0.05f);
-            completed = true;
+            yield return Travel(exitPosition, "ToExit");
+            Finish(); // No teleport fallback: safely retire an unreachable/stuck customer.
+        }
+
+        void Fail(string reason) { HasNavigationFailure = true; Report(reason); }
+        void Report(string message) { if (GameManager.Instance != null) GameManager.Instance.SetStatus(message); }
+        void Finish()
+        {
+            JourneyState = HasNavigationFailure ? "Retired" : "Completed";
+            if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
             gameObject.SetActive(false);
         }
     }

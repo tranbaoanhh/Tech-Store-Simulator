@@ -7,8 +7,15 @@ namespace TechStoreSimulator
         [SerializeField] string displayName = "Ban phim";
         [SerializeField] int price = 350000;
         [SerializeField] int initialStock = 5;
-        public string DisplayName => displayName + " (" + price.ToString("N0") + " VND)";
-        public string ProductId => displayName.Trim().ToLowerInvariant();
+        public string DisplayName {
+            get {
+                var manager = GameManager.Instance;
+                if (manager != null && manager.Products != null && manager.Products.TryGet(ProductId, out Product product))
+                    return product.displayName + " (" + product.price.ToString("N0") + " VND)";
+                return displayName + " (" + price.ToString("N0") + " VND)";
+            }
+        }
+        public string ProductId => (displayName ?? string.Empty).Trim().ToLowerInvariant();
 
         void Start()
         {
@@ -41,9 +48,7 @@ namespace TechStoreSimulator
         {
             RegisterProduct();
             if (GameManager.Instance == null || !GameManager.Instance.Products.TryGet(ProductId, out Product product)) return;
-            if (product.stock <= 0) { GameManager.Instance.SetStatus("San pham da het hang."); return; }
-            if (!GameManager.Instance.TrySpend(product.price)) return;
-            GameManager.Instance.Products.TryRemoveStock(ProductId, 1);
+            GameManager.Instance.TryBuy(ProductId);
             RefreshVisibility();
         }
     }

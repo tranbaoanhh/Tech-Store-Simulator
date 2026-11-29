@@ -5,6 +5,16 @@ namespace TechStoreSimulator
 {
     public class AssemblyService
     {
+        public AssemblyValidationResult ValidateConfiguration(PCConfiguration configuration, IEnumerable<PCComponentData> catalog, CustomerOrder order, PCComponentData pcCase, PCComponentData psu)
+        {
+            if (configuration == null || catalog == null) { var invalid = new AssemblyValidationResult(); invalid.errors.Add("Thieu cau hinh hoac danh muc."); return invalid; }
+            var parts = new List<PCComponentData> { pcCase, psu };
+            var all = catalog.Where(p => p != null).ToList();
+            foreach (var id in new [] { configuration.cpuId, configuration.mainboardId, configuration.ramId, configuration.gpuId, configuration.ssdId })
+                parts.Add(all.FirstOrDefault(p => p.id == id));
+            return ValidateBuild(parts, order);
+        }
+
         public AssemblyValidationResult ValidateBuild(List<PCComponentData> installedParts, CustomerOrder order)
         {
             var result = new AssemblyValidationResult();
@@ -16,6 +26,12 @@ namespace TechStoreSimulator
                 return result;
             }
 
+            if (installedParts.Any(p => p == null || p.price < 0 || p.performanceScore < 0 || p.wattage < 0 || p.ramCapacityGB < 0))
+            { result.errors.Add("Linh kien khong hop le."); return result; }
+            foreach (var group in installedParts.GroupBy(p => p.type))
+                if (group.Key != ComponentType.RAM && group.Key != ComponentType.Storage && group.Count() > 1)
+                    result.errors.Add("Qua so luong linh kien: " + group.Key);
+            if (order == null) result.errors.Add("Thieu don hang.");
             var cpu = installedParts.FirstOrDefault(p => p.type == ComponentType.CPU);
             var mobo = installedParts.FirstOrDefault(p => p.type == ComponentType.Motherboard);
             var gpu = installedParts.FirstOrDefault(p => p.type == ComponentType.GPU);
@@ -48,6 +64,8 @@ namespace TechStoreSimulator
                 }
             }
 
+            if (installedParts.Sum(p => (long)p.price) > int.MaxValue || installedParts.Sum(p => (long)p.performanceScore) > int.MaxValue || installedParts.Sum(p => (long)p.wattage) > int.MaxValue || rams.Sum(p => (long)p.ramCapacityGB) > int.MaxValue)
+            { result.errors.Add("Thong so vuot gioi han."); return result; }
             result.totalPrice = installedParts.Sum(p => p.price);
             result.totalPerformance = installedParts.Sum(p => p.performanceScore);
             int totalRamGB = rams.Sum(r => r.ramCapacityGB);
