@@ -1,0 +1,94 @@
+ M Assets/Scenes/TechStore.unity
+ M Assets/Scripts/Core/GameManager.cs
+ M Assets/Scripts/Core/PlayerController.cs
+ M Assets/Scripts/Gameplay/CustomerAI.cs
+ M Assets/Scripts/Gameplay/ProductInteraction.cs
+ M Assets/Scripts/Gameplay/TechStoreNpcVisuals.cs
+ M Assets/Scripts/Services/SaveGameService.cs
+ M Assets/Scripts/UI/InventoryUI.cs
+ M Assets/Scripts/UI/MainMenuUI.cs
+ M Assets/Scripts/UI/SalesUI.cs
+ M Assets/Settings/DefaultVolumeProfile.asset
+ M Assets/Settings/PC_RPAsset.asset
+ M Assets/Settings/UniversalRenderPipelineGlobalSettings.asset
+ M Assets/Tests/PlayMode/StoreNavigationTests.cs
+ M "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset"
+ M "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+ M ProjectSettings/EditorBuildSettings.asset
+ M ProjectSettings/GraphicsSettings.asset
+ M ProjectSettings/ProjectSettings.asset
+ M ProjectSettings/ShaderGraphSettings.asset
+ M ProjectSettings/URPProjectSettings.asset
+ M ProjectSettings/UnityConnectSettings.asset
+ M README.md
+?? .vsconfig
+?? Assets/Editor/TechStoreCampaignInstaller.cs
+?? Assets/Editor/TechStoreCampaignInstaller.cs.meta
+?? Assets/Editor/TechStoreMainUpgrade.cs
+?? Assets/Editor/TechStoreMainUpgrade.cs.meta
+?? Assets/Editor/TechStorePremiumDistrict.cs
+?? Assets/Editor/TechStorePremiumDistrict.cs.meta
+?? Assets/Editor/TechStoreUpgradeHandoff.cs
+?? Assets/Editor/TechStoreUpgradeHandoff.cs.meta
+?? Assets/Editor/TechStoreVisualPolish.cs
+?? Assets/Editor/TechStoreVisualPolish.cs.meta
+?? Assets/Scenes/TechStoreCampaignNavigation.asset
+?? Assets/Scenes/TechStoreCampaignNavigation.asset.meta
+?? Assets/Scenes/TechStoreDistrictNavigation.asset
+?? Assets/Scenes/TechStoreDistrictNavigation.asset.meta
+?? Assets/Scenes/TechStoreExpandedNavigation.asset
+?? Assets/Scenes/TechStoreExpandedNavigation.asset.meta
+?? Assets/Scenes/TechStore_VisualPreview.unity
+?? Assets/Scenes/TechStore_VisualPreview.unity.meta
+?? Assets/Scripts/Core/BusinessBalance.cs
+?? Assets/Scripts/Core/BusinessBalance.cs.meta
+?? Assets/Scripts/Core/BusinessCampaign.cs
+?? Assets/Scripts/Core/BusinessCampaign.cs.meta
+?? Assets/Scripts/Core/CampaignRuntimeEvidence.cs
+?? Assets/Scripts/Core/CampaignRuntimeEvidence.cs.meta
+?? Assets/Scripts/Core/TechStoreRuntimeEvidence.cs
+?? Assets/Scripts/Core/TechStoreRuntimeEvidence.cs.meta
+?? Assets/Scripts/Gameplay/BusinessStation.cs
+?? Assets/Scripts/Gameplay/BusinessStation.cs.meta
+?? Assets/Scripts/Gameplay/TechStoreSlidingDoors.cs
+?? Assets/Scripts/Gameplay/TechStoreSlidingDoors.cs.meta
+?? Assets/Scripts/UI/BusinessCampaignUI.cs
+?? Assets/Scripts/UI/BusinessCampaignUI.cs.meta
+?? Assets/Scripts/UI/TechStoreMainMenuCanvas.cs
+?? Assets/Scripts/UI/TechStoreMainMenuCanvas.cs.meta
+?? Assets/Scripts/UI/TechStoreMiniMap.cs
+?? Assets/Scripts/UI/TechStoreMiniMap.cs.meta
+?? Assets/Scripts/UI/TechStorePreviewTheme.cs
+?? Assets/Scripts/UI/TechStorePreviewTheme.cs.meta
+?? "Assets/Settings/Build Profiles.meta"
+?? "Assets/Settings/Build Profiles/"
+?? Assets/Settings/BusinessBalance.asset
+?? Assets/Settings/BusinessBalance.asset.meta
+?? Assets/TechStoreVisuals.meta
+?? Assets/TechStoreVisuals/
+?? Assets/Tests/Editor/BusinessSaveTests.cs
+?? Assets/Tests/Editor/BusinessSaveTests.cs.meta
+?? Assets/Tests/PlayMode/BusinessCampaignTests.cs
+?? Assets/Tests/PlayMode/BusinessCampaignTests.cs.meta
+?? Assets/Tests/PlayMode/MainStoreUpgradeTests.cs
+?? Assets/Tests/PlayMode/MainStoreUpgradeTests.cs.meta
+?? Assets/Tests/PlayMode/PremiumDistrictTests.cs
+?? Assets/Tests/PlayMode/PremiumDistrictTests.cs.meta
+?? Assets/Tests/PlayMode/VisualPreviewNavigationTests.cs
+?? Assets/Tests/PlayMode/VisualPreviewNavigationTests.cs.meta
+?? Backups/
+?? DEVELOPMENT_STATUS.md
+?? Docs/Campaign/
+?? Docs/FullGame-Request.md
+?? Docs/Main-Upgrade-Report.md
+?? Docs/MainUpgrade/
+?? Docs/Premium-District-Report.md
+?? Docs/PremiumDistrict/
+?? Docs/Validation/
+?? Docs/Visual-Upgrade-Report.md
+?? Docs/VisualPreview-1280x720.png
+?? Docs/VisualPreview-1920x1080.png
+?? GAME_BALANCE.md
+?? GAME_DESIGN.md
+?? Open-TechStore-DX11.cmd
+?? TEST_REPORT.md

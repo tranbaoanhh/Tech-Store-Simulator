@@ -7,6 +7,7 @@ namespace TechStoreSimulator
     {
         void OnGUI()
         {
+            global::TechStorePreviewTheme.Apply();
             GameManager manager = GameManager.Instance;
             if (manager == null || manager.Finance == null) return;
 
@@ -26,3 +27,4 @@ namespace TechStoreSimulator
         }
     }
 }
+

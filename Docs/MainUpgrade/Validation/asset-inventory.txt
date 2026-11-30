@@ -1,0 +1,321 @@
+Assets\TutorialInfo.meta
+Assets\Prefabs\Products.meta
+Assets\TutorialInfo\Scripts.meta
+Assets\TutorialInfo\Scripts\Readme.cs.meta
+Assets\TutorialInfo\Scripts\Readme.cs
+Assets\TutorialInfo\Scripts\Editor.meta
+Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs.meta
+Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs
+Assets\Prefabs\Products\SSD.prefab.meta
+Assets\Prefabs\Products\SSD.prefab
+Assets\Prefabs\Products\RAM.prefab.meta
+Assets\Prefabs\Products\RAM.prefab
+Assets\Prefabs\Products\Mainboard.prefab.meta
+Assets\TutorialInfo\Layout.wlt.meta
+Assets\Prefabs\Products\Mainboard.prefab
+Assets\TutorialInfo\Layout.wlt
+Assets\Prefabs\Products\GPU.prefab.meta
+Assets\TutorialInfo\Icons.meta
+Assets\Prefabs\Products\GPU.prefab
+Assets\Prefabs\Products\CPU.prefab.meta
+Assets\Prefabs\Products\CPU.prefab
+Assets\Prefabs\Furniture.meta
+Assets\Prefabs\Customers.meta
+Assets\TutorialInfo\Icons\URP.png.meta
+Assets\TutorialInfo\Icons\URP.png
+Assets\Textures.meta
+Assets\Models3D.meta
+Assets\TextMesh Pro.meta
+Assets\Materials.meta
+Assets\InputSystem_Actions.inputactions.meta
+Assets\TextMesh Pro\Sprites.meta
+Assets\InputSystem_Actions.inputactions
+Assets\Editor.meta
+Assets\TextMesh Pro\Sprites\EmojiOne.png.meta
+Assets\TextMesh Pro\Sprites\EmojiOne.png
+Assets\TextMesh Pro\Sprites\EmojiOne.json.meta
+Assets\TextMesh Pro\Sprites\EmojiOne.json
+Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt.meta
+Assets\TextMesh Pro\Sprites\EmojiOne Attribution.txt
+Assets\TextMesh Pro\Shaders.meta
+Assets\Editor\TechStoreVisualUpgrade.cs.meta
+Assets\Editor\TechStoreVisualUpgrade.cs
+Assets\Editor\TechStoreVisualPolish.cs.meta
+Assets\Editor\TechStoreVisualPolish.cs
+Assets\Editor\TechStoreUpgradeHandoff.cs.meta
+Assets\Editor\TechStoreUpgradeHandoff.cs
+Assets\Editor\TechStoreSceneBuilder.cs.meta
+Assets\Editor\TechStoreSceneBuilder.cs
+Assets\Editor\TechStoreMainUpgrade.cs.meta
+Assets\Editor\TechStoreMainUpgrade.cs
+Assets\Editor\TechStoreLayoutRepair.cs.meta
+Assets\Editor\TechStoreLayoutRepair.cs
+Assets\Audio.meta
+Assets\Animations.meta
+Assets\Scenes.meta
+Assets\Tests.meta
+Assets\Settings\UniversalRenderPipelineGlobalSettings.asset.meta
+Assets\Settings\UniversalRenderPipelineGlobalSettings.asset
+Assets\Settings\SampleSceneProfile.asset.meta
+Assets\Settings\SampleSceneProfile.asset
+Assets\Settings\PC_RPAsset.asset.meta
+Assets\Settings\PC_RPAsset.asset
+Assets\Settings\PC_Renderer.asset.meta
+Assets\Settings\PC_Renderer.asset
+Assets\Settings\Mobile_RPAsset.asset.meta
+Assets\Settings\Mobile_RPAsset.asset
+Assets\Settings\Mobile_Renderer.asset.meta
+Assets\Settings\Mobile_Renderer.asset
+Assets\Settings\DefaultVolumeProfile.asset.meta
+Assets\Settings\DefaultVolumeProfile.asset
+Assets\Settings\Build Profiles.meta
+Assets\Settings\Build Profiles\TechStore-Windows-DX11.asset.meta
+Assets\Settings\Build Profiles\TechStore-Windows-DX11.asset
+Assets\Scripts.meta
+Assets\Tests\PlayMode.meta
+Assets\Scripts\UI.meta
+Assets\TextMesh Pro\Shaders\TMP_Sprite.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_Sprite.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-URP Unlit.shadergraph.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-URP Unlit.shadergraph
+Assets\TextMesh Pro\Shaders\TMP_SDF-URP Lit.shadergraph.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-URP Lit.shadergraph
+Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Surface.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Surface-Mobile.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile-2-Pass.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile SSD.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile SSD.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Overlay.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Masking.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-Mobile Masking.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF-HDRP UNLIT.shadergraph.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-HDRP UNLIT.shadergraph
+Assets\TextMesh Pro\Shaders\TMP_SDF-HDRP LIT.shadergraph.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF-HDRP LIT.shadergraph
+Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF SSD.shader
+Assets\TextMesh Pro\Shaders\TMP_SDF Overlay.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_SDF Overlay.shader
+Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_Bitmap.shader
+Assets\TextMesh Pro\Shaders\TMP_Bitmap-Mobile.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_Bitmap-Mobile.shader
+Assets\TextMesh Pro\Shaders\TMP_Bitmap-Custom-Atlas.shader.meta
+Assets\TextMesh Pro\Shaders\TMP_Bitmap-Custom-Atlas.shader
+Assets\TextMesh Pro\Shaders\TMPro_Surface.cginc.meta
+Assets\TextMesh Pro\Shaders\TMPro_Surface.cginc
+Assets\TextMesh Pro\Shaders\TMPro_Properties.cginc.meta
+Assets\TextMesh Pro\Shaders\TMPro_Properties.cginc
+Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc.meta
+Assets\TextMesh Pro\Shaders\TMPro_Mobile.cginc
+Assets\TextMesh Pro\Shaders\TMPro.cginc.meta
+Assets\TextMesh Pro\Shaders\TMPro.cginc
+Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl.meta
+Assets\TextMesh Pro\Shaders\SDFFunctions.hlsl
+Assets\TextMesh Pro\Resources.meta
+Assets\Scenes\TV4_Assembly_Test.unity.meta
+Assets\Scenes\TV4_Assembly_Test.unity
+Assets\Scenes\TV4_Assembly_Test.meta
+Assets\Tests\PlayMode\VisualPreviewNavigationTests.cs.meta
+Assets\Tests\PlayMode\VisualPreviewNavigationTests.cs
+Assets\Tests\PlayMode\TechStoreSimulator.PlayModeTests.asmdef.meta
+Assets\Tests\PlayMode\TechStoreSimulator.PlayModeTests.asmdef
+Assets\Tests\PlayMode\StoreSceneSmokeTests.cs.meta
+Assets\Tests\PlayMode\StoreSceneSmokeTests.cs
+Assets\Tests\PlayMode\StoreNavigationTests.cs.meta
+Assets\Tests\PlayMode\StoreNavigationTests.cs
+Assets\Tests\PlayMode\MainStoreUpgradeTests.cs.meta
+Assets\Tests\PlayMode\MainStoreUpgradeTests.cs
+Assets\Tests\PlayMode\GameManagerLifecycleTests.cs.meta
+Assets\Tests\PlayMode\GameManagerLifecycleTests.cs
+Assets\Tests\Editor.meta
+Assets\Tests\Editor\StoreIntegrationTests.cs.meta
+Assets\Tests\Editor\StoreIntegrationTests.cs
+Assets\Tests\Editor\GameManagerTests.cs.meta
+Assets\Tests\Editor\GameManagerTests.cs
+Assets\TextMesh Pro\Resources\TMP Settings.asset.meta
+Assets\TechStoreVisuals.meta
+Assets\TextMesh Pro\Resources\TMP Settings.asset
+Assets\TextMesh Pro\Resources\Style Sheets.meta
+Assets\TextMesh Pro\Resources\LineBreaking Following Characters.txt.meta
+Assets\TextMesh Pro\Resources\LineBreaking Following Characters.txt
+Assets\TextMesh Pro\Resources\Fonts & Materials.meta
+Assets\Scripts\UI\TechStorePreviewTheme.cs.meta
+Assets\Scripts\UI\TechStorePreviewTheme.cs
+Assets\Scripts\UI\TechStoreMainMenuCanvas.cs.meta
+Assets\Scripts\UI\TechStoreMainMenuCanvas.cs
+Assets\Scripts\UI\SalesUI.cs.meta
+Assets\Scripts\UI\SalesUI.cs
+Assets\Scripts\UI\PCAssemblyUI.cs.meta
+Assets\Scripts\UI\PCAssemblyUI.cs
+Assets\Scripts\UI\MainMenuUI.cs.meta
+Assets\Scripts\UI\MainMenuUI.cs
+Assets\Scripts\UI\InventoryUI.cs.meta
+Assets\Scripts\UI\InventoryUI.cs
+Assets\Scripts\UI\AssemblyUI.cs.meta
+Assets\Scripts\UI\AssemblyUI.cs
+Assets\Scripts\Services.meta
+Assets\TextMesh Pro\Resources\Style Sheets\Default Style Sheet.asset.meta
+Assets\TextMesh Pro\Resources\Style Sheets\Default Style Sheet.asset
+Assets\TextMesh Pro\Resources\Sprite Assets.meta
+Assets\TechStoreVisuals\ShowroomVolume.asset.meta
+Assets\TechStoreVisuals\ShowroomVolume.asset
+Assets\TechStoreVisuals\Prefabs.meta
+Assets\TextMesh Pro\Resources\Sprite Assets\EmojiOne.asset.meta
+Assets\TextMesh Pro\Resources\Sprite Assets\EmojiOne.asset
+Assets\TextMesh Pro\Resources\LineBreaking Leading Characters.txt.meta
+Assets\TextMesh Pro\Resources\LineBreaking Leading Characters.txt
+Assets\Scenes\TechStoreNavigation.asset
+Assets\Scenes\TechStoreExpandedNavigation.asset.meta
+Assets\Scenes\TechStoreExpandedNavigation.asset
+Assets\Scenes\TechStore.unity.meta
+Assets\Scenes\TechStore.unity
+Assets\Scenes\SampleScene.unity.meta
+Assets\Scenes\SampleScene.unity
+Assets\Scenes\New Material.mat.meta
+Assets\Scenes\New Material.mat
+Assets\Scenes\New Material 3.mat.meta
+Assets\Scenes\New Material 3.mat
+Assets\Scenes\New Material 2.mat.meta
+Assets\Scenes\New Material 2.mat
+Assets\Scenes\New Material 1.mat.meta
+Assets\Scenes\New Material 1.mat
+Assets\Readme.asset.meta
+Assets\Readme.asset
+Assets\Prefabs.meta
+Assets\Scenes\TV4_Assembly_Test\GlobalVolumeProfile.asset
+Assets\Scenes\TV4_Assembly_Test\Emissive.mat.meta
+Assets\Scenes\TV4_Assembly_Test\Emissive.mat
+Assets\Scenes\TV4_Assembly_Test\Black.mat.meta
+Assets\Scenes\TV4_Assembly_Test\Black.mat
+Assets\Scenes\TV4_Assembly_Test\BackgroundMesh.fbx.meta
+Assets\Scenes\TV4_Assembly_Test\BackgroundMesh.fbx
+Assets\Scenes\TechStore_VisualPreview.unity.meta
+Assets\Scenes\TechStore_VisualPreview.unity
+Assets\Scenes\TechStoreNavigation.asset.meta
+Assets\Scenes\TV4_Assembly_Test\Ground.mat.meta
+Assets\Scenes\TV4_Assembly_Test\Ground.mat
+Assets\Scenes\TV4_Assembly_Test\Gold.mat.meta
+Assets\Scenes\TV4_Assembly_Test\Gold.mat
+Assets\Scenes\TV4_Assembly_Test\GlobalVolumeProfile.asset.meta
+Assets\Scenes\TV4_Assembly_Test\Lit.mat
+Assets\Scenes\TV4_Assembly_Test\LightingData.asset.meta
+Assets\Scenes\TV4_Assembly_Test\LightingData.asset
+Assets\Scenes\TV4_Assembly_Test\Lit.mat.meta
+Assets\Scenes\TV4_Assembly_Test\Metal_Black.mat
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF.asset.meta
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF.asset
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Outline.mat.meta
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Outline.mat
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Fallback.asset.meta
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Fallback.asset
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Drop Shadow.mat.meta
+Assets\TextMesh Pro\Resources\Fonts & Materials\LiberationSans SDF - Drop Shadow.mat
+Assets\TextMesh Pro\Fonts.meta
+Assets\Scripts\Services\SaveGameService.cs.meta
+Assets\Scripts\Services\SaveGameService.cs
+Assets\Scripts\Services\SalesService.cs.meta
+Assets\Scripts\Services\SalesService.cs
+Assets\Scripts\Services\ProductService.cs.meta
+Assets\Scripts\Services\ProductService.cs
+Assets\Scripts\Services\FinanceService.cs.meta
+Assets\Scripts\Services\FinanceService.cs
+Assets\Scripts\Services\AssemblyService.cs.meta
+Assets\Scripts\Services\AssemblyService.cs
+Assets\Scripts\Models.meta
+Assets\Scenes\TV4_Assembly_Test\White.mat.meta
+Assets\Scenes\TV4_Assembly_Test\White.mat
+Assets\Scenes\TV4_Assembly_Test\UnityMaterialBall.fbx.meta
+Assets\Scenes\TV4_Assembly_Test\UnityMaterialBall.fbx
+Assets\Scenes\TV4_Assembly_Test\SamplesSpotlightModel.fbx.meta
+Assets\Scenes\TV4_Assembly_Test\SamplesSpotlightModel.fbx
+Assets\Scenes\TV4_Assembly_Test\SamplesFloorSpotlight.fbx.meta
+Assets\Scenes\TV4_Assembly_Test\SamplesFloorSpotlight.fbx
+Assets\Scenes\TV4_Assembly_Test\SamplesFixture.fbx.meta
+Assets\Scenes\TV4_Assembly_Test\SamplesFixture.fbx
+Assets\Scenes\TV4_Assembly_Test\ReflectionProbe-0.exr.meta
+Assets\Scenes\TV4_Assembly_Test\ReflectionProbe-0.exr
+Assets\Scenes\TV4_Assembly_Test\Metal_Black.mat.meta
+Assets\TextMesh Pro\Fonts\LiberationSans.ttf.meta
+Assets\TextMesh Pro\Fonts\LiberationSans.ttf
+Assets\TextMesh Pro\Fonts\LiberationSans - OFL.txt.meta
+Assets\TextMesh Pro\Fonts\LiberationSans - OFL.txt
+Assets\Scripts\Gameplay.meta
+Assets\Scripts\Gameplay\AssemblyController.cs.meta
+Assets\Scripts\Gameplay\AssemblyController.cs
+Assets\Scripts\Core.meta
+Assets\TechStoreVisuals\Prefabs\GamingPC.prefab.meta
+Assets\TechStoreVisuals\Prefabs\GamingPC.prefab
+Assets\TechStoreVisuals\Materials.meta
+Assets\Scripts\Gameplay\TechStoreSlidingDoors.cs.meta
+Assets\Scripts\Gameplay\TechStoreSlidingDoors.cs
+Assets\Scripts\Gameplay\TechStoreNpcVisuals.cs.meta
+Assets\Scripts\Gameplay\TechStoreNpcVisuals.cs
+Assets\Scripts\Gameplay\StoreNavigation.cs.meta
+Assets\Scripts\Gameplay\StoreNavigation.cs
+Assets\Scripts\Gameplay\ShelfController.cs.meta
+Assets\Scripts\Gameplay\ShelfController.cs
+Assets\Scripts\Gameplay\ProductInteraction.cs.meta
+Assets\Scripts\Gameplay\ProductInteraction.cs
+Assets\Scripts\Gameplay\IInteractable.cs.meta
+Assets\Scripts\Gameplay\IInteractable.cs
+Assets\Scripts\Gameplay\CustomerAI.cs.meta
+Assets\Scripts\Gameplay\CustomerAI.cs
+Assets\Settings.meta
+Assets\Scripts\Models\Component.cs
+Assets\Scripts\Models\Component.cs.meta
+Assets\ScriptableObjects.meta
+Assets\Scripts\Models\Customer.cs
+Assets\Scripts\Core\GameManager.cs
+Assets\Scripts\Core\TechStoreRuntimeEvidence.cs.meta
+Assets\Scripts\Core\TechStoreRuntimeEvidence.cs
+Assets\Scripts\Core\PlayerController.cs.meta
+Assets\Scripts\Core\PlayerController.cs
+Assets\Scripts\Core\GameManager.cs.meta
+Assets\TechStoreVisuals\Materials\ArchitecturalGlass.mat.meta
+Assets\TechStoreVisuals\Materials\ArchitecturalGlass.mat
+Assets\TechStoreVisuals\Materials\Counter_Midnight.mat
+Assets\TechStoreVisuals\Materials\Counter_Midnight.mat.meta
+Assets\Scripts\Models\Order.cs.meta
+Assets\Scripts\Models\Order.cs
+Assets\Scripts\Models\Customer.cs.meta
+Assets\Scripts\Models\PCAssemblyModels.cs.meta
+Assets\Scripts\Models\PCAssemblyModels.cs
+Assets\Scripts\Models\PCConfiguration.cs
+Assets\TechStoreVisuals\Materials\Desk_WarmGraphite.mat.meta
+Assets\TechStoreVisuals\Materials\Desk_WarmGraphite.mat
+Assets\Scripts\Models\Product.cs.meta
+Assets\Scripts\Models\Product.cs
+Assets\Scripts\Models\PCConfiguration.cs.meta
+Assets\TechStoreVisuals\Materials\Fixture_Slate.mat
+Assets\TechStoreVisuals\Materials\Fixture_Slate.mat.meta
+Assets\TechStoreVisuals\Materials\Floor_Graphite.mat
+Assets\TechStoreVisuals\Materials\Warehouse_Packaging.mat.meta
+Assets\TechStoreVisuals\Materials\Warehouse_Packaging.mat
+Assets\TechStoreVisuals\Materials\Wall_Navy.mat.meta
+Assets\TechStoreVisuals\Materials\Wall_Navy.mat
+Assets\TechStoreVisuals\Materials\Product_Dark.mat.meta
+Assets\TechStoreVisuals\Materials\Product_Dark.mat
+Assets\TechStoreVisuals\Materials\NPC_VioletJacket.mat.meta
+Assets\TechStoreVisuals\Materials\NPC_VioletJacket.mat
+Assets\TechStoreVisuals\Materials\NPC_Skin.mat.meta
+Assets\TechStoreVisuals\Materials\NPC_Skin.mat
+Assets\TechStoreVisuals\Materials\NPC_Pants.mat.meta
+Assets\TechStoreVisuals\Materials\NPC_Pants.mat
+Assets\TechStoreVisuals\Materials\LED_White.mat.meta
+Assets\TechStoreVisuals\Materials\LED_White.mat
+Assets\TechStoreVisuals\Materials\LED_Cyan.mat
+Assets\TechStoreVisuals\Materials\LED_Purple.mat.meta
+Assets\TechStoreVisuals\Materials\Keys_Charcoal.mat.meta
+Assets\TechStoreVisuals\Materials\LED_Purple.mat
+Assets\TechStoreVisuals\Materials\LED_Cyan.mat.meta
+Assets\TechStoreVisuals\Materials\Floor_Graphite.mat.meta
+Assets\TechStoreVisuals\Materials\Keys_Charcoal.mat

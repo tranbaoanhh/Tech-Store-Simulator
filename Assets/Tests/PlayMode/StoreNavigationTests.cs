@@ -119,7 +119,7 @@ namespace TechStoreSimulator.Tests
             var barrier = new GameObject("Test-only carving barrier");
             barrier.transform.position = new Vector3(0, 1f, 0);
             var obstacle = barrier.AddComponent<NavMeshObstacle>();
-            obstacle.shape = NavMeshObstacleShape.Box; obstacle.size = new Vector3(12f, 2f, 0.5f);
+            obstacle.shape = NavMeshObstacleShape.Box; obstacle.size = new Vector3(GameObject.Find("Floor").GetComponent<Collider>().bounds.size.x, 2f, 0.5f);
             obstacle.carving = true; obstacle.carveOnlyStationary = false;
             yield return new WaitForSeconds(0.5f);
             var args = new object[] { new Vector3(0f, 0f, 4.8f), null };

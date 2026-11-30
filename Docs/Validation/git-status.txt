@@ -1,0 +1,24 @@
+ M Assets/Scripts/Core/PlayerController.cs
+ M Assets/Scripts/Gameplay/TechStoreNpcVisuals.cs
+ M Assets/Scripts/UI/InventoryUI.cs
+ M Assets/Scripts/UI/MainMenuUI.cs
+ M Assets/Scripts/UI/SalesUI.cs
+ M ProjectSettings/EditorBuildSettings.asset
+ M ProjectSettings/ProjectSettings.asset
+ M ProjectSettings/URPProjectSettings.asset
+?? .vsconfig
+?? Assets/Editor/TechStoreVisualPolish.cs
+?? Assets/Editor/TechStoreVisualPolish.cs.meta
+?? Assets/Scenes/TechStore_VisualPreview.unity
+?? Assets/Scenes/TechStore_VisualPreview.unity.meta
+?? Assets/Scripts/UI/TechStorePreviewTheme.cs
+?? Assets/Scripts/UI/TechStorePreviewTheme.cs.meta
+?? Assets/TechStoreVisuals.meta
+?? Assets/TechStoreVisuals/
+?? Assets/Tests/PlayMode/VisualPreviewNavigationTests.cs
+?? Assets/Tests/PlayMode/VisualPreviewNavigationTests.cs.meta
+?? Backups/
+?? Docs/Validation/
+?? Docs/Visual-Upgrade-Report.md
+?? Docs/VisualPreview-1280x720.png
+?? Docs/VisualPreview-1920x1080.png

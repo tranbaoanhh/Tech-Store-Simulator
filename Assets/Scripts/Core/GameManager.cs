@@ -50,7 +50,7 @@ namespace TechStoreSimulator
             if (GetComponent<MainMenuUI>() == null) gameObject.AddComponent<MainMenuUI>();
             if (GetComponent<InventoryUI>() == null) gameObject.AddComponent<InventoryUI>();
             if (FindFirstObjectByType<SalesUI>() == null) gameObject.AddComponent<SalesUI>();
-            StartCoroutine(RunDemoCustomers());
+            if(GetComponent<BusinessCampaign>()==null)StartCoroutine(RunDemoCustomers());
         }
 
         IEnumerator RunDemoCustomers()
@@ -102,6 +102,15 @@ namespace TechStoreSimulator
 
             ApplyState(Money - amount, ItemsPurchased + 1, "Mua thanh cong!");
             return true;
+        }
+        public bool TryDebit(int amount,string message)
+        {
+            if(amount<=0 || Money<amount){SetStatus("Không đủ tiền hoặc chi phí không hợp lệ.");return false;}
+            ApplyState(Money-amount,ItemsPurchased,message);return true;
+        }
+        public bool TryCredit(int amount,string message)
+        {
+            if(amount<=0 || Money>int.MaxValue-amount)return false;ApplyState(Money+amount,ItemsPurchased,message);return true;
         }
 
         /// <summary>Restores a validated balance and purchase count without doing file I/O.</summary>
@@ -194,7 +203,8 @@ namespace TechStoreSimulator
         public StoreSave Capture()
         {
             var player = FindFirstObjectByType<PlayerController>();
-            return new StoreSave { money = Money, purchases = ItemsPurchased,
+            var campaign=GetComponent<BusinessCampaign>();
+            return new StoreSave { version=campaign?2:1,campaign=campaign?campaign.Snapshot():null,money = Money, purchases = ItemsPurchased,
                 revenue = Finance.Revenue, sales = Finance.CompletedSales,
                 products = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(Products.Products, p => new Product { id = p.id, displayName = p.displayName, category = p.category, price = p.price, stock = p.stock })),
                 hasPosition = player != null, position = player != null ? player.transform.position : Vector3.zero };
@@ -205,6 +215,7 @@ namespace TechStoreSimulator
             Products.Replace(data.products);
             Finance.Restore(data.revenue, data.sales);
             TryRestoreState(data.money, data.purchases);
+            var campaign=GetComponent<BusinessCampaign>();if(campaign)campaign.Restore(data.campaign);
             var player = FindFirstObjectByType<PlayerController>();
             if (player != null && data.hasPosition) {
                 var capsule = player.GetComponent<CharacterController>();

@@ -22,12 +22,15 @@ namespace TechStoreSimulator
         Customer customer;
         bool arrived;
         float floorY;
+        BusinessCampaign campaign;
         public string JourneyState { get; private set; } = "Initializing";
         public bool HasNavigationFailure { get; private set; }
 
         void Start()
         {
             if (GameManager.Instance == null) { enabled = false; return; }
+            campaign=GameManager.Instance.GetComponent<BusinessCampaign>();
+            if(campaign && campaign.Data.started){checkoutPosition=campaign.checkoutPoint+Vector3.up;exitPosition=campaign.exitPoint+Vector3.up;journeyTimeout=90;}
             customer = new Customer {
                 id = System.Guid.NewGuid().ToString("N"),
                 displayName = "Khach " + Random.Range(100, 999),
@@ -137,7 +140,7 @@ namespace TechStoreSimulator
                 int index = Random.Range(0, displays.Count);
                 var display = displays[index]; displays.RemoveAt(index);
                 if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.stock > 0 && TryGetApproachPoint(display, out approach))
-                { chosen = display; break; }
+                { if(campaign && campaign.Data.started && customer.budget<product.price)continue;chosen = display; break; }
             }
             if (chosen == null) { Fail("Khong co san pham con hang va co duong tiep can."); yield return LeaveStore(); yield break; }
             Report(customer.displayName + " dang xem " + chosen.name + ".");
@@ -145,8 +148,25 @@ namespace TechStoreSimulator
             if (!arrived) { yield return LeaveStore(); yield break; }
             yield return new WaitForSeconds(pauseAtShelf);
             Report(customer.displayName + " mang hang den quay thanh toan.");
+            CheckoutTicket ticket=null;
+            if(campaign && campaign.Data.started)
+            {
+                ticket=campaign.Enqueue(this,chosen.ProductId,customer.budget);if(ticket==null){yield return LeaveStore();yield break;}
+                checkoutPosition=campaign.QueuePoint(ticket)+Vector3.up;
+            }
             yield return Travel(checkoutPosition, "ToCheckout");
-            if (!arrived) { yield return LeaveStore(); yield break; }
+            if (!arrived) { if(ticket!=null)campaign.Cancel(ticket);yield return LeaveStore(); yield break; }
+            if(ticket!=null)
+            {
+                JourneyState="WaitingForCashier";float wait=0;Vector3 last=campaigNPoint();
+                while(!ticket.completed && !ticket.cancelled && wait<campaign.balance.patienceSeconds)
+                {
+                    if(Time.timeScale>0){wait+=Time.deltaTime;Vector3 point=campaigNPoint();if(Vector3.Distance(last,point)>.1f && TryGetCompletePath(point,out var path)){agent.SetPath(path);last=point;}}
+                    yield return null;
+                }
+                if(!ticket.completed)campaign.Cancel(ticket);yield return LeaveStore();yield break;
+                Vector3 campaigNPoint()=>campaign.QueuePoint(ticket)+Vector3.up*floorY;
+            }
             yield return new WaitForSeconds(pauseAtCheckout);
             if (GameManager.Instance == null || chosen == null) { Finish(); yield break; }
             bool success = GameManager.Instance.TrySell(chosen.ProductId, 1, customer.budget, out Order order, out string error);
@@ -167,6 +187,7 @@ namespace TechStoreSimulator
             JourneyState = HasNavigationFailure ? "Retired" : "Completed";
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
             gameObject.SetActive(false);
+            if(campaign && campaign.Data.started)Destroy(gameObject);
         }
     }
 }

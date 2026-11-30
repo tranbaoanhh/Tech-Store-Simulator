@@ -1,0 +1,6 @@
+Project: D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Assets
+Scene: Assets/Scenes/TechStore.unity
+Unity: 6000.3.29f1
+API: Direct3D11
+Startup store: 6x5m
+Showroom preserved: True

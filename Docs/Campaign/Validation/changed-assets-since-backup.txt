@@ -1,0 +1,14 @@
+Scenes\TechStore.unity
+Scripts\Core\GameManager.cs
+Scripts\Core\PlayerController.cs
+Scripts\Core\TechStoreRuntimeEvidence.cs
+Scripts\Gameplay\CustomerAI.cs
+Scripts\Gameplay\ProductInteraction.cs
+Scripts\Gameplay\TechStoreSlidingDoors.cs
+Scripts\Services\SaveGameService.cs
+Scripts\UI\InventoryUI.cs
+Scripts\UI\MainMenuUI.cs
+Scripts\UI\TechStoreMainMenuCanvas.cs
+Scripts\UI\TechStoreMiniMap.cs
+Scripts\UI\TechStorePreviewTheme.cs
+Tests\PlayMode\MainStoreUpgradeTests.cs

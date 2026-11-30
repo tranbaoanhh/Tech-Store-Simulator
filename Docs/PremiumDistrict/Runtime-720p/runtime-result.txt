@@ -1,0 +1,13 @@
+Project build: TechStoreSimulator
+Scene: Assets/Scenes/TechStore.unity
+Unity: 6000.3.29f1
+Graphics: Direct3D11
+GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU
+Resolution: 1280x720
+MainMenu Canvas: True
+Map area: 672 m2
+Capture: explicit runtime camera render including Canvas; hidden window screen captures are invalid
+FPS: NOT VALIDATED (hidden window can skip normal rendering)
+Completed sales (random NPC budgets): 0
+Products registered: 3
+Runtime error/exception count: 0

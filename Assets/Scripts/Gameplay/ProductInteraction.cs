@@ -8,6 +8,8 @@ namespace TechStoreSimulator
         [SerializeField] int price = 350000;
         [SerializeField] int initialStock = 5;
         [SerializeField] string productId;
+        [SerializeField] bool starterDisplay;
+        public void SetStarterDisplay(){starterDisplay=true;}
         public string DisplayName {
             get {
                 var manager = GameManager.Instance;
@@ -49,6 +51,8 @@ namespace TechStoreSimulator
         public void RefreshVisibility()
         {
             if (GameManager.Instance == null || GameManager.Instance.Products == null) return;
+            var campaign=GameManager.Instance.GetComponent<BusinessCampaign>();
+            if(campaign && campaign.Data.started && (campaign.Data.level<5?!starterDisplay:starterDisplay)){gameObject.SetActive(false);return;}
             if (GameManager.Instance.Products.TryGet(ProductId, out Product product))
                 gameObject.SetActive(product.stock > 0);
         }

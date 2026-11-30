@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 707d339333acc844a99685e328fcbf73, type: 3}
+  m_Name: BusinessBalance
+  m_EditorClassIdentifier: Assembly-CSharp::TechStoreSimulator.BusinessBalance
+  savings: 10000000
+  loan: 50000000
+  monthlyRent: 5000000
+  shipping: 50000
+  operatingCost: 100000
+  deliverySeconds: 20
+  customerInterval: 12
+  patienceSeconds: 90
+  secondsPerGameMinute: 1
+  shelfCapacity: 8
+  catalog:
+  - id: mouse
+    title: "Chu\u1ED9t gaming"
+    cost: 140000
+    retail: 200000
+    unlockLevel: 1
+    icon: {fileID: 6990382995483895913, guid: 279d361ee79dff34e8b4dcd434df49cb, type: 3}
+  - id: keyboard
+    title: "B\xE0n ph\xEDm gaming"
+    cost: 245000
+    retail: 350000
+    unlockLevel: 1
+    icon: {fileID: 9043910422775552154, guid: b0e30af8447c9214c9c4dada78b9dd61, type: 3}
+  - id: ssd
+    title: SSD 1 TB
+    cost: 560000
+    retail: 800000
+    unlockLevel: 1
+    icon: {fileID: -8957654527485403242, guid: a5f89a22f0370f243a64e9eda5949b24, type: 3}
+  - id: ram
+    title: RAM 16 GB
+    cost: 600000
+    retail: 850000
+    unlockLevel: 2
+    icon: {fileID: 0}
+  - id: monitor
+    title: "M\xE0n h\xECnh 144 Hz"
+    cost: 2100000
+    retail: 2900000
+    unlockLevel: 2
+    icon: {fileID: 0}
+  - id: laptop
+    title: Laptop
+    cost: 8000000
+    retail: 10000000
+    unlockLevel: 2
+    icon: {fileID: 0}
+  - id: cpu
+    title: CPU
+    cost: 2800000
+    retail: 3500000
+    unlockLevel: 3
+    icon: {fileID: 0}
+  - id: gpu
+    title: GPU
+    cost: 6500000
+    retail: 8000000
+    unlockLevel: 3
+    icon: {fileID: 0}
+  - id: mainboard
+    title: Mainboard
+    cost: 1600000
+    retail: 2100000
+    unlockLevel: 3
+    icon: {fileID: 0}
+  - id: psu
+    title: "Ngu\u1ED3n PSU"
+    cost: 750000
+    retail: 1000000
+    unlockLevel: 3
+    icon: {fileID: 0}
+  - id: pc
+    title: "PC ho\xE0n ch\u1EC9nh"
+    cost: 12000000
+    retail: 15000000
+    unlockLevel: 4
+    icon: {fileID: 0}
+  - id: accessory
+    title: "Ph\u1EE5 ki\u1EC7n"
+    cost: 70000
+    retail: 100000
+    unlockLevel: 1
+    icon: {fileID: 0}

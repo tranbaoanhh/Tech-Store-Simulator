@@ -1,0 +1,17 @@
+
+
+Algorithm : SHA256
+Hash      : 7E93AC0E11B0A810053D372A2E069E00F508AE29DCD61C9DD4F96DE430A9AE8C
+Path      : D:\Github\Tech-Store-Simulator\Tech-Store-Visual-Test\Assets\Scenes\TechStore.unity
+
+Algorithm : SHA256
+Hash      : 40E7F6BF2A54F9931DFACAFC3A991E1992E6A827E8B9A5B387838BF2A5C70385
+Path      : D:\Github\Tech-Store-Simulator\Tech-Store-Visual-Test\Assets\Scenes\TechStoreExpandedNavigation.asset
+
+Algorithm : SHA256
+Hash      : 422066480148F2688A552210D010008BCC5C212B1CABC28DB190AC527AC1C7D9
+Path      : D:\Github\Tech-Store-Simulator\Tech-Store-Visual-Test\Builds\Windows\TechStoreSimulator.exe
+
+
+
+

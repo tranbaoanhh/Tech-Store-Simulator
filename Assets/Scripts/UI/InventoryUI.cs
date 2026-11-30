@@ -27,9 +27,11 @@ namespace TechStoreSimulator
         }
         ProductService service;
         void OnDestroy() { if (service != null) service.OnProductsChanged -= RefreshInventory; }
-        void Update() { if (Input.GetKeyDown(KeyCode.I)) visible = !visible; }
+        void Update() { if (Input.GetKeyDown(KeyCode.I)){var campaign=GameManager.Instance?GameManager.Instance.GetComponent<BusinessCampaign>():null;if(campaign && campaign.Data.started){campaign.UI.Show("overview");return;}visible = !visible;} }
         void OnGUI()
         {
+            if(GameManager.Instance && GameManager.Instance.GetComponent<BusinessCampaign>())return;
+            global::TechStorePreviewTheme.Apply();
             if (!visible || GameManager.Instance == null) return;
             GUILayout.BeginArea(new Rect(Screen.width - 360, 20, 345, Mathf.Min(500, Screen.height - 40)), GUI.skin.box);
             GUILayout.Label("INVENTORY - I de dong");
@@ -48,3 +50,4 @@ namespace TechStoreSimulator
         }
     }
 }
+

@@ -26,10 +26,13 @@ namespace TechStoreSimulator
         Vector3 standingCenter;
         Vector3 standingCameraLocalPosition;
         string hint = "";
+        public float MouseSensitivity=>mouseSensitivity;
+        public void SetMouseSensitivity(float value){mouseSensitivity=Mathf.Clamp(value,.1f,10);}
 
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            mouseSensitivity=PlayerPrefs.GetFloat("BusinessMouse",mouseSensitivity);AudioListener.volume=PlayerPrefs.GetFloat("BusinessVolume",1);
             if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
             // Preserve the existing capsule's foot position, including offset centers.
             standingHeight = Mathf.Max(standingHeight, controller.radius * 2f);
@@ -50,6 +53,7 @@ namespace TechStoreSimulator
         void Update()
         {
             if (MainMenuUI.IsOpen || Time.timeScale == 0f) return;
+            if(GameManager.Instance && GameManager.Instance.GetComponent<BusinessCampaign>() is BusinessCampaign campaign && campaign.UIOpen)return;
             if (Cursor.lockState != CursorLockMode.Locked) return;
             Look();
             UpdateCrouch();
@@ -68,7 +72,7 @@ namespace TechStoreSimulator
 
         void UpdateCrouch()
         {
-            if (Input.GetKeyDown(KeyCode.C))
+            if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl))
             {
                 if (!isCrouching) isCrouching = true;
                 else if (CanStand()) isCrouching = false;
@@ -125,6 +129,7 @@ namespace TechStoreSimulator
                 yVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             yVelocity += gravity * Time.deltaTime;
             float speed = isCrouching || controller.height < standingHeight ? crouchSpeed : moveSpeed;
+            if(!isCrouching && controller.height>=standingHeight && Input.GetKey(KeyCode.LeftShift))speed*=1.6f;
             CollisionFlags flags = controller.Move((direction * speed + Vector3.up * yVelocity) * Time.deltaTime);
             if ((flags & CollisionFlags.Above) != 0 && yVelocity > 0f) yVelocity = 0f;
         }
@@ -136,11 +141,15 @@ namespace TechStoreSimulator
             Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
             if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
             {
+                var station=hit.collider.GetComponentInParent<global::BusinessStation>();
+                if(station){hint=station.GetInteractionPrompt();if(Input.GetKeyDown(KeyCode.E))station.Interact();return;}
                 // Interactable on hit object or its parent
                 var target = hit.collider.GetComponentInParent<ProductInteraction>();
                 if (target != null)
                 {
                     hint = "[E] Mua " + target.DisplayName;
+                    var business=GameManager.Instance?GameManager.Instance.GetComponent<BusinessCampaign>():null;
+                    if(business && business.Data.started){hint="Sản phẩm trên kệ • Phục vụ khách tại quầy";return;}
                     if (Input.GetKeyDown(KeyCode.E)) target.TryBuy();
                 }
             }
@@ -148,6 +157,7 @@ namespace TechStoreSimulator
 
         void OnGUI()
         {
+            global::TechStorePreviewTheme.Apply();
             GUI.Label(new Rect(Screen.width / 2f - 6, Screen.height / 2f - 8, 40, 30), "+");
             if (!string.IsNullOrEmpty(hint))
                 GUI.Box(new Rect(Screen.width / 2f - 150, Screen.height - 95, 300, 40), hint);
@@ -155,3 +165,4 @@ namespace TechStoreSimulator
         }
     }
 }
+

@@ -1,0 +1,4 @@
+Scene: Assets/Scenes/TechStore_VisualPreview.unity
+Missing scripts: 0
+Missing materials/shaders: 0
+Decorative colliders: 0
