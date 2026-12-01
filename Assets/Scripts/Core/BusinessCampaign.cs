@@ -123,6 +123,17 @@ namespace TechStoreSimulator
             foreach(var item in cart)Data.shipments.Add(new Shipment{id=Guid.NewGuid().ToString("N"),orderId=order,productId=item.Key,quantity=item.Value,due=Data.clock+balance.deliverySeconds,position=slots[index++]});
             Data.orders++;Data.expenses+=balance.shipping;Data.tutorial=Math.Max(Data.tutorial,1);Unlock("first_order");Tell("Order dispatched. Products must be delivered and stocked before sale.");return true;
         }
+        public bool SetSellPrice(string productId,int price)
+        {
+            var offer=Offer(productId);
+            if(!Data.started || offer==null || offer.unlockLevel>Data.level || price<=0 || !Manager.Products.TryGet(productId,out _))
+            {Tell("Cannot set this product price.");return false;}
+            if(queue.Any(ticket=>!ticket.completed&&!ticket.cancelled))
+            {Tell("Finish the current checkout before changing sale prices.");return false;}
+            if(!Manager.Products.UpdatePrice(productId,price))
+            {Tell("Could not update the product price.");return false;}
+            RefreshDisplays();Tell(offer.title+" sale price set to "+price.ToString("N0")+" VND.");return true;
+        }
         public bool PickBox(string id)
         {
             if(!Data.started || HeldBoxId!=null || GetComponent<FurnitureShop>().HeldId!=null || GetComponent<FurnitureShop>().Building)return false;var record=Data.shipments.Find(s=>s.id==id && s.arrived);if(record==null)return false;

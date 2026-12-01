@@ -13,12 +13,12 @@ namespace TechStoreSimulator
         string shopCategory="All";
         float shopPosition=1;
         bool submitting;
-        sealed class ShopItem{public string id,title,category;public int cost,retail;public Sprite icon;}
+        sealed class ShopItem{public string id,title,category;public int cost,retail,sellPrice;public Sprite icon;}
 
         void ShopCatalog(bool furniture)
         {
             var items=furniture?campaign.balance.furniture.Where(d=>d.unlockLevel<=campaign.Data.level).Select(d=>new ShopItem{id=d.id,title=d.title,category=FurnitureCategory(d.kind),cost=d.price,icon=d.icon}).ToArray():
-                campaign.balance.catalog.Where(p=>p.unlockLevel<=campaign.Data.level).Select(p=>new ShopItem{id=p.id,title=p.title,category=p.category,cost=p.cost,retail=p.retail,icon=p.icon}).ToArray();
+                campaign.balance.catalog.Where(p=>p.unlockLevel<=campaign.Data.level).Select(p=>new ShopItem{id=p.id,title=p.title,category=p.category,cost=p.cost,retail=p.retail,sellPrice=GameManager.Instance.Products.GetProduct(p.id)?.price??p.retail,icon=p.icon}).ToArray();
             var basket=furniture?furnitureCart:cart;
             Text(furniture?"FURNITURE / Design your store":"SUPPLIER / Stock your next sale",30,94,850,40,25);
             Button(furniture?"Owned Furniture":"Store Reports",925,94,300,44,()=>Show(furniture?"owned":"overview"));
@@ -26,20 +26,30 @@ namespace TechStoreSimulator
             if(!categories.Contains(shopCategory))shopCategory="All";
             for(int n=0;n<categories.Length;n++){string category=categories[n];ShopButton(panel,(shopCategory==category?"> ":"")+category,30+n*169,145,160,40,()=>{shopCategory=category;shopPosition=1;Render();});}
             var visible=items.Where(i=>shopCategory=="All"||i.category==shopCategory).ToArray();
-            var content=ShopScroll("Catalog grid",panel,30,200,850,620,Mathf.Max(620,((visible.Length+2)/3)*280),out var scroll);
+            var content=ShopScroll("Catalog grid",panel,30,200,850,620,Mathf.Max(620,((visible.Length+2)/3)*310),out var scroll);
             scroll.verticalNormalizedPosition=shopPosition;scroll.onValueChanged.AddListener(v=>shopPosition=v.y);
             for(int n=0;n<visible.Length;n++)
             {
-                var item=visible[n];float x=(n%3)*280,y=(n/3)*280;
-                var card=ShopRect(item.title,content,x,y,268,266,new Color(.065f,.105f,.16f));
+                var item=visible[n];float x=(n%3)*280,y=(n/3)*310;
+                var card=ShopRect(item.title,content,x,y,268,300,new Color(.065f,.105f,.16f));
                 if(item.icon){var icon=ShopRect("Product image",card,14,10,240,95,Color.white).GetComponent<Image>();icon.sprite=item.icon;icon.preserveAspect=true;}
-                ShopText(card,item.title,14,110,240,44,22);
-                string amount=furniture?"VND "+item.cost.ToString("N0"):$"Buy {item.cost:N0} | Sell {item.retail:N0} VND";
-                ShopText(card,amount,14,155,240,42,17);
+                ShopText(card,item.title,14,108,240,38,21);
+                string amount=furniture?"VND "+item.cost.ToString("N0"):$"Supplier: {item.cost:N0} VND";
+                ShopText(card,amount,14,147,240,32,16);
+                if(!furniture)
+                {
+                    int step=Math.Max(1000,item.sellPrice/20);
+                    ShopButton(card,"-",14,181,42,38,()=>{campaign.SetSellPrice(item.id,Math.Max(1,item.sellPrice-step));Render();});
+                    ShopText(card,"Sell: "+item.sellPrice.ToString("N0")+" VND",60,181,146,38,15);
+                    ShopButton(card,"+",212,181,42,38,()=>{long next=(long)item.sellPrice+step;campaign.SetSellPrice(item.id,(int)Math.Min(int.MaxValue,next));Render();});
+                    long margin=(long)item.sellPrice-item.cost;
+                    ShopText(card,"Gross margin per item: "+margin.ToString("+#,##0;-#,##0;0")+" VND",14,220,240,24,14);
+                }
                 int quantity=basket.TryGetValue(item.id,out int q)?q:0;
-                ShopText(card,quantity+" in cart"+(furniture?"":" | Shelf "+GameManager.Instance.Products.GetStock(item.id)),64,211,145,40,17);
-                ShopButton(card,"-",14,211,42,40,()=>{if(basket.TryGetValue(item.id,out int value)){if(value<=1)basket.Remove(item.id);else basket[item.id]=value-1;}Render();});
-                ShopButton(card,"+",212,211,42,40,()=>{basket[item.id]=Math.Min(furniture?10:50,(basket.TryGetValue(item.id,out int value)?value:0)+1);Render();});
+                float cartY=furniture?224:246;
+                ShopText(card,quantity+" in cart"+(furniture?"":" | Shelf "+GameManager.Instance.Products.GetStock(item.id)),64,cartY,145,40,16);
+                ShopButton(card,"-",14,cartY,42,40,()=>{if(basket.TryGetValue(item.id,out int value)){if(value<=1)basket.Remove(item.id);else basket[item.id]=value-1;}Render();});
+                ShopButton(card,"+",212,cartY,42,40,()=>{basket[item.id]=Math.Min(furniture?10:50,(basket.TryGetValue(item.id,out int value)?value:0)+1);Render();});
             }
             Text("YOUR CART",910,205,310,45,26);
             var lines=items.Where(i=>basket.ContainsKey(i.id)).ToArray();
