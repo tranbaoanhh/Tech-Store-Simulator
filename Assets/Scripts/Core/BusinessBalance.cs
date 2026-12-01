@@ -13,7 +13,9 @@ namespace TechStoreSimulator
     public sealed class BusinessBalance : GameBalanceConfig
     {
         public int savings=10000000,loan=50000000,monthlyRent=5000000,shipping=50000,operatingCost=100000;
-        public float deliverySeconds=20,customerInterval=12,patienceSeconds=90,secondsPerGameMinute=1;
+        public float deliverySeconds=20,customerInterval=45,customerIntervalVariation=15,patienceSeconds=90,secondsPerGameMinute=1;
+        [Min(1)] public int maxConcurrentCustomers=2,salesPerLevel=5,maximumStoreLevel=5;
+        [Min(0)] public int customerMinimumBudget=100000,customerBaseMaximumBudget=1000000;
         public int shelfCapacity=8;
         public SupplierProduct[] catalog={
             new SupplierProduct{id="mouse",title="Gaming Mouse",cost=140000,retail=200000},

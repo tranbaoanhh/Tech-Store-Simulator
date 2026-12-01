@@ -88,7 +88,8 @@ namespace TechStoreSimulator
             if(page=="overview" && detail)
             {
                 var d=campaign.Data;string shipping=string.Join("\n",d.shipments.Select(s=>$"{campaign.Offer(s.productId)?.title}: {s.quantity} • {(s.arrived?"Delivered":"In transit")} • ID {s.id.Substring(0,6)}"));
-                detail.text=$"Cash: {GameManager.Instance.Money:N0} VND / Debt: {d.debt:N0} VND\nDay {d.day} / Store {(d.open?"open":"closed")} / Level {d.level}/5\nRevenue: {GameManager.Instance.Finance.Revenue:N0} / Cost of goods: {d.costOfGoods:N0}\nExpenses: {d.expenses:N0} / Net profit: {campaign.NetProfit:N0} VND\n\n{campaign.Objective}\n\n{shipping}\n{d.lastSummary}";
+                string progression=d.level>=campaign.MaximumStoreLevel?"Maximum store level reached.":$"{campaign.SalesToNextLevel} sale(s) until the next store level.";
+                detail.text=$"Cash: {GameManager.Instance.Money:N0} VND / Debt: {d.debt:N0} VND\nDay {d.day} / Store {(d.open?"open":"closed")} / Level {d.level}/{campaign.MaximumStoreLevel}\n{progression}\nRevenue: {GameManager.Instance.Finance.Revenue:N0} / Cost of goods: {d.costOfGoods:N0}\nExpenses: {d.expenses:N0} / Net profit: {campaign.NetProfit:N0} VND\n\n{campaign.Objective}\n\n{shipping}\n{d.lastSummary}";
             }
         }
         TMP_Text Text(string value,float x,float y,float w,float h,float size){var go=new GameObject("Business text",typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);var t=go.GetComponent<TextMeshProUGUI>();t.text=value;t.fontSize=size;t.color=new Color(.88f,.94f,.97f);t.raycastTarget=false;return t;}

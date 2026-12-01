@@ -31,10 +31,26 @@ namespace TechStoreSimulator
             if (GameManager.Instance == null) { enabled = false; return; }
             campaign=GameManager.Instance.GetComponent<BusinessCampaign>();
             if(campaign && campaign.Data.started){checkoutPosition=campaign.checkoutPoint+Vector3.up;exitPosition=campaign.exitPoint+Vector3.up;journeyTimeout=90;}
+            int budgetMinimum = Mathf.Max(0, minBudget);
+            int budgetMaximum = Mathf.Clamp(maxBudget, budgetMinimum, int.MaxValue - 1);
+            if (campaign && campaign.Data.started && campaign.balance != null)
+            {
+                budgetMinimum = Mathf.Max(0, campaign.balance.customerMinimumBudget);
+                budgetMaximum = Mathf.Clamp(campaign.balance.customerBaseMaximumBudget, budgetMinimum, int.MaxValue - 1);
+                if (campaign.balance.catalog != null)
+                {
+                    foreach (var offer in campaign.balance.catalog)
+                    {
+                        if (offer == null || offer.unlockLevel > campaign.Data.level) continue;
+                        int currentPrice = GameManager.Instance.Products.GetProduct(offer.id)?.price ?? offer.retail;
+                        budgetMaximum = Mathf.Max(budgetMaximum, Mathf.Clamp(currentPrice, budgetMinimum, int.MaxValue - 1));
+                    }
+                }
+            }
             customer = new Customer {
                 id = System.Guid.NewGuid().ToString("N"),
                 displayName = "Customer " + Random.Range(100, 999),
-                budget = Random.Range(Mathf.Max(0, minBudget), Mathf.Clamp(maxBudget, Mathf.Max(0, minBudget), int.MaxValue - 1) + 1)
+                budget = Random.Range(budgetMinimum, budgetMaximum + 1)
             };
             // Do not add an enabled agent off the mesh (Unity would log an error).
             if (!NavMesh.SamplePosition(transform.position - Vector3.up, out var spawn, 1.5f, NavMesh.AllAreas))

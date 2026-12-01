@@ -176,9 +176,15 @@ MonoBehaviour:
   shipping: 50000
   operatingCost: 100000
   deliverySeconds: 20
-  customerInterval: 12
+  customerInterval: 45
+  customerIntervalVariation: 15
   patienceSeconds: 90
   secondsPerGameMinute: 1
+  maxConcurrentCustomers: 2
+  salesPerLevel: 5
+  maximumStoreLevel: 5
+  customerMinimumBudget: 100000
+  customerBaseMaximumBudget: 1000000
   shelfCapacity: 8
   catalog:
   - id: mouse

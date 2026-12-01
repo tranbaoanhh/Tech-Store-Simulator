@@ -12,7 +12,7 @@ namespace TechStoreSimulator
     }
     [Serializable] public sealed class BusinessState
     {
-        public bool started,open,bankFundingAccepted;public int level=1,debt,day=1,tutorial;
+        public bool started,open,bankFundingAccepted;public int level=1,debt,day=1,tutorial,salesTowardNextLevel;
         public float clock;public long costOfGoods,expenses;public int orders,served,scans;
         public int dayRevenue;public long dayCost;public string lastSummary="";
         public List<Shipment> shipments=new List<Shipment>();public List<string> achievements=new List<string>();
@@ -44,6 +44,8 @@ namespace TechStoreSimulator
         GameManager Manager=>GetComponent<GameManager>();
         public CheckoutTicket Front=>queue.FirstOrDefault(t=>!t.completed&&!t.cancelled);
         public long NetProfit=>(long)Manager.Finance.Revenue-Data.costOfGoods-Data.expenses;
+        public int MaximumStoreLevel=>Mathf.Clamp(balance.maximumStoreLevel,1,5);
+        public int SalesToNextLevel=>Data.level>=MaximumStoreLevel?0:Math.Max(0,Math.Max(1,balance.salesPerLevel)-Data.salesTowardNextLevel);
         public SupplierProduct Offer(string id)=>balance.catalog.FirstOrDefault(p=>p.id==id);
         public string Objective=>!Data.bankFundingAccepted && Data.debt==0?"Walk to the BANK desk outside the store. Press E to apply for startup funding.":Data.tutorial==0?"Order products at the store computer.":Data.tutorial==1?"Collect and open a delivery box.":Data.tutorial==2?"Stock the matching shelf with an opened box.":Data.tutorial==3?"Open your store at the store sign.":Data.served==0?"Serve your first customer at checkout.":"Continue trading, close the store and end the day.";
         void Awake(){UI=gameObject.AddComponent<BusinessCampaignUI>();UI.campaign=this;if(!GetComponent<FurnitureShop>())gameObject.AddComponent<FurnitureShop>();}
@@ -105,10 +107,14 @@ namespace TechStoreSimulator
                 if (GameplayBindings.Down(KeyCode.F) && furniture.HeldId == null && !furniture.Building && furniture.LastUnpackFrame!=Time.frameCount) OpenHeld();
                 if (GameplayBindings.Down(KeyCode.G) && HeldBoxId != null) DropHeld();
             }
-            if(Data.open && Data.clock>=nextCustomer && FindObjectsByType<CustomerAI>(FindObjectsSortMode.None).Length<3)
+            if(Data.open && Data.clock>=nextCustomer)
             {
-                nextCustomer=Data.clock+balance.customerInterval;
-                var go=GameObject.CreatePrimitive(PrimitiveType.Capsule);go.name="Customer "+UnityEngine.Random.Range(100,999);go.transform.position=exitPoint+Vector3.up;go.AddComponent<CustomerAI>();
+                int activeCustomers=FindObjectsByType<CustomerAI>(FindObjectsSortMode.None).Length;
+                nextCustomer=Data.clock+NextCustomerDelay();
+                if(activeCustomers<Mathf.Max(1,balance.maxConcurrentCustomers))
+                {
+                    var go=GameObject.CreatePrimitive(PrimitiveType.Capsule);go.name="Customer "+UnityEngine.Random.Range(100,999);go.transform.position=exitPoint+Vector3.up;go.AddComponent<CustomerAI>();
+                }
             }
             if(GameplayBindings.Down(KeyCode.Tab) && !MainMenuUI.IsOpen && !(FindFirstObjectByType<global::TechStoreMiniMap>()?.Expanded??false)){if(UIOpen)UI.Close();else UI.Show("overview");}
         }
@@ -185,7 +191,20 @@ namespace TechStoreSimulator
             box.position=p;var go=boxes[box.id];go.transform.SetPositionAndRotation(p,Quaternion.identity);go.GetComponent<Collider>().enabled=true;var nav=go.GetComponent<UnityEngine.AI.NavMeshObstacle>();if(nav)nav.enabled=true;HeldBoxId=null;Tell("Box placed. [E] Pick Up Box");return true;
         }
         public bool RecycleHeld(){var box=Data.shipments.Find(s=>s.id==HeldBoxId);if(box==null || box.quantity!=0){Tell("Only empty boxes can be recycled.");return false;}Data.shipments.Remove(box);if(boxes.TryGetValue(box.id,out var go)){Destroy(go);boxes.Remove(box.id);}HeldBoxId=null;Tell("Empty box recycled.");return true;}
-        public void ToggleStore(){if(!Data.started)return;Data.open=!Data.open;Data.tutorial=Math.Max(Data.tutorial,4);Tell(Data.open?"Store opened. Serve customers at checkout.":"Store closed. Serve remaining customers before ending the day.");}
+        float NextCustomerDelay()
+        {
+            float interval=Mathf.Max(1f,balance.customerInterval);
+            float variation=Mathf.Clamp(balance.customerIntervalVariation,0f,interval-0.1f);
+            return UnityEngine.Random.Range(interval-variation,interval+variation);
+        }
+        public void ToggleStore()
+        {
+            if(!Data.started)return;
+            Data.open=!Data.open;
+            if(Data.open)nextCustomer=Data.clock+NextCustomerDelay();
+            Data.tutorial=Math.Max(Data.tutorial,4);
+            Tell(Data.open?"Store opened. Customers will arrive gradually.":"Store closed. Serve remaining customers before ending the day.");
+        }
         public CheckoutTicket Enqueue(CustomerAI owner,string productId,int budget)
         {
             queue.RemoveAll(t=>(t.completed||t.cancelled)&&!t.owner);
@@ -204,7 +223,9 @@ namespace TechStoreSimulator
             var ticket=Front;if(ticket==null || !AtCounter(ticket) || !ticket.scanned || !ticket.received || !Manager.Products.TryGet(ticket.productId,out var product))return false;
             if(change!=(ticket.card?0:ticket.tender-product.price)){Tell("Incorrect change. Transaction not recorded.");return false;}
             if(!Manager.TrySell(ticket.productId,1,ticket.budget,out _,out string error)){Tell(error);return false;}
-            ticket.completed=true;Data.served++;Data.costOfGoods+=Offer(ticket.productId).cost;Unlock("first_sale");Tell("Checkout completed: "+product.price.ToString("N0")+" VND.");return true;
+            ticket.completed=true;Data.served++;Data.costOfGoods+=Offer(ticket.productId).cost;Unlock("first_sale");
+            string progress=RegisterSaleForProgression();
+            Tell("Checkout completed: "+product.price.ToString("N0")+" VND."+progress);return true;
         }
         public bool EndDay()
         {
@@ -218,6 +239,19 @@ namespace TechStoreSimulator
             var menu=GetComponent<MainMenuUI>();menu.SaveGame();return true;
         }
         void Unlock(string id){if(!Data.achievements.Contains(id))Data.achievements.Add(id);}
+        string RegisterSaleForProgression()
+        {
+            int maximum=MaximumStoreLevel;
+            if(Data.level>=maximum)return string.Empty;
+            Data.salesTowardNextLevel++;
+            int required=Math.Max(1,balance.salesPerLevel);
+            if(Data.salesTowardNextLevel<required)return string.Empty;
+            Data.salesTowardNextLevel-=required;
+            Data.level++;
+            Unlock("store_level_"+Data.level);
+            string newlyUnlocked=string.Join(", ",balance.catalog.Where(item=>item.unlockLevel==Data.level).Select(item=>item.title));
+            return " Store level "+Data.level+" reached!"+(string.IsNullOrEmpty(newlyUnlocked)?string.Empty:" Unlocked: "+newlyUnlocked+".");
+        }
         void RefreshDisplays(){foreach(var p in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include,FindObjectsSortMode.None))p.RefreshVisibility();}
         void SyncBoxes()
         {
@@ -247,7 +281,7 @@ namespace TechStoreSimulator
             if(state==null)return;
             FurnitureShop.Validate(state);
             ValidateShelfAllocations(state,products);
-            if(state.level<1 || state.level>5 || state.debt<0 || state.day<1 || state.clock<0 || float.IsNaN(state.clock) || float.IsInfinity(state.clock) || state.costOfGoods<0 || state.expenses<0 || state.dayCost<0 || state.dayRevenue<0 || state.tutorial<0 || state.scans<0 || state.orders<0 || state.served<0 || state.shipments==null || state.achievements==null || state.achievements.Distinct().Count()!=state.achievements.Count)throw new System.IO.InvalidDataException("Invalid business progress.");
+            if(state.level<1 || state.level>5 || state.debt<0 || state.day<1 || state.clock<0 || float.IsNaN(state.clock) || float.IsInfinity(state.clock) || state.costOfGoods<0 || state.expenses<0 || state.dayCost<0 || state.dayRevenue<0 || state.tutorial<0 || state.scans<0 || state.orders<0 || state.served<0 || state.salesTowardNextLevel<0 || state.shipments==null || state.achievements==null || state.achievements.Distinct().Count()!=state.achievements.Count)throw new System.IO.InvalidDataException("Invalid business progress.");
             var ids=new HashSet<string>();var catalog=new HashSet<string>(products.Select(p=>p.id));foreach(var box in state.shipments)if(box==null || string.IsNullOrWhiteSpace(box.id) || !ids.Add(box.id) || string.IsNullOrWhiteSpace(box.orderId) || !catalog.Contains(box.productId) || box.quantity<0 || box.quantity>50 || float.IsNaN(box.due) || float.IsInfinity(box.due) || float.IsNaN(box.position.sqrMagnitude) || float.IsInfinity(box.position.sqrMagnitude))throw new System.IO.InvalidDataException("Invalid delivery box.");
         }
     }
