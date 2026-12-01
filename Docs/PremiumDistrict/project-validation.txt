@@ -1,0 +1,8 @@
+Project: D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Assets
+Unity: 6000.3.29f1
+Graphics: Direct3D11
+Scene: Assets/Scenes/TechStore.unity
+District: 120 x 100 m
+World sign count: 16
+Legacy TextMesh count: 0
+Mini map regions: 15

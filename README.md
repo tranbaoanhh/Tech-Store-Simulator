@@ -1,6 +1,8 @@
 
 # TECH STORE SIMULATOR
 
+> Full-game development checkpoint: branch `feature/full-game-development-20261130`. Scene chính `Assets/Scenes/TechStore.unity` hiện có cửa hàng khởi nghiệp 30 m², nhập/giao/bê thùng/xếp kệ và thu ngân thủ công. **Chưa hoàn thành full game**: xem [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md), [TEST_REPORT.md](TEST_REPORT.md), [GAME_DESIGN.md](GAME_DESIGN.md), [GAME_BALANCE.md](GAME_BALANCE.md). Mở đúng project bằng `Open-TechStore-DX11.cmd`; Play → Trò chơi mới → xác nhận vay và thuê. Bản Windows nằm tại `Builds/Windows/TechStoreSimulator.exe` cùng thư mục đi kèm.
+
 ### ĐỒ ÁN THỰC TẾ CÔNG NGHỆ PHẦN MỀM
 
 **Tech Store Simulator** là trò chơi mô phỏng quản lý cửa hàng thiết bị công nghệ và lắp ráp máy tính PC, được phát triển bằng Unity 6 và ngôn ngữ C#.
@@ -231,3 +233,6 @@ Trong các phiên bản tiếp theo, dự án có thể bổ sung:
 *Software Engineering Student Project*
 
 **Developed with Unity 6.3 LTS and C#**
+# Furniture Shop increment
+
+The main gameplay scene includes an online furniture shop via the management computer, physical deliveries, owned-furniture Build Mode, free arrangement/storage, one-time resale and persistent ownership. See [Furniture Shop controls and scope](Docs/FurnitureShop/README.md) and [actual verification](Docs/FurnitureShop/Verification.md). The comprehensive campaign remains unfinished; this increment does not claim its later progression or ending.

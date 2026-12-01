@@ -1,0 +1,4 @@
+Project: D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Assets
+Editor: 6000.3.29f1
+Graphics before restart: Direct3D11
+Unsaved scenes copied to Backups/OpenScenes-20261130-202231

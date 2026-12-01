@@ -103,7 +103,7 @@ namespace TechStoreSimulator.Tests
             Assert.That(manager.Money, Is.EqualTo(money));
             Assert.That(manager.ItemsPurchased, Is.EqualTo(purchases));
             AssertEvents(new[] { money }, new[] { purchases }, new string[0]);
-            Assert.That(manager.Status, Is.EqualTo("Da khoi phuc tien va so luot mua."));
+            Assert.That(manager.Status, Is.EqualTo("Money and purchase count restored."));
         }
 
         [TestCase(-1, 3)]
@@ -119,7 +119,7 @@ namespace TechStoreSimulator.Tests
 
             Assert.That(manager.Money, Is.EqualTo(500000));
             Assert.That(manager.ItemsPurchased, Is.EqualTo(3));
-            AssertEvents(new int[0], new int[0], new[] { "Du lieu khoi phuc khong hop le!" });
+            AssertEvents(new int[0], new int[0], new[] { "Invalid restore data!" });
             Assert.That(manager.Status, Is.EqualTo(statusEvents[0]));
         }
 
@@ -159,14 +159,14 @@ namespace TechStoreSimulator.Tests
 
             Assert.That(manager.Money, Is.EqualTo(remaining));
             Assert.That(manager.ItemsPurchased, Is.EqualTo(4));
-            AssertEvents(new[] { remaining }, new[] { 4 }, new[] { "Mua thanh cong!" });
+            AssertEvents(new[] { remaining }, new[] { 4 }, new[] { "Purchase successful!" });
             Assert.That(manager.Status, Is.EqualTo(statusEvents[0]));
         }
 
-        [TestCase(0, "Gia mua phai lon hon 0!")]
-        [TestCase(-1, "Gia mua phai lon hon 0!")]
-        [TestCase(int.MinValue, "Gia mua phai lon hon 0!")]
-        [TestCase(500001, "Khong du tien!")]
+        [TestCase(0, "Purchase price must be greater than zero!")]
+        [TestCase(-1, "Purchase price must be greater than zero!")]
+        [TestCase(int.MinValue, "Purchase price must be greater than zero!")]
+        [TestCase(500001, "Insufficient funds!")]
         public void FailedPurchase_OnlyPublishesChangedStatus(int price, string expectedStatus)
         {
             manager.TryRestoreState(500000, 3);
@@ -191,7 +191,7 @@ namespace TechStoreSimulator.Tests
 
             Assert.That(manager.Money, Is.EqualTo(500000));
             Assert.That(manager.ItemsPurchased, Is.EqualTo(int.MaxValue));
-            AssertEvents(new int[0], new int[0], new[] { "Da dat gioi han so luot mua!" });
+            AssertEvents(new int[0], new int[0], new[] { "Purchase count limit reached!" });
         }
 
         [TestCase(true)]
@@ -201,7 +201,7 @@ namespace TechStoreSimulator.Tests
             manager.TryRestoreState(500000, 3);
             int expectedMoney = restore ? 700000 : 400000;
             int expectedPurchases = restore ? 5 : 4;
-            string expectedStatus = restore ? "Da khoi phuc tien va so luot mua." : "Mua thanh cong!";
+            string expectedStatus = restore ? "Money and purchase count restored." : "Purchase successful!";
             if (restore) manager.TrySpend(1); // Ensure the restoration also changes status.
             int callbacks = 0;
             System.Action checkState = () =>

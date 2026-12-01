@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="32" result="Passed" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0,4195407">
+  <test-suite type="TestSuite" id="1000" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.419541" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1041" name="Assembly-CSharp-Editor.dll" fullname="D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.406858" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18088" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1042" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.396224" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1043" name="Tests" fullname="TechStoreSimulator.Tests" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.394823" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="GameManagerTests" fullname="TechStoreSimulator.Tests.GameManagerTests" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="19" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.065354" total="19" passed="19" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1026" name="Events_ObserveFullyUpdatedState" fullname="TechStoreSimulator.Tests.GameManagerTests.Events_ObserveFullyUpdatedState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.029597" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1024" name="Events_ObserveFullyUpdatedState(True)" fullname="TechStoreSimulator.Tests.GameManagerTests.Events_ObserveFullyUpdatedState(True)" methodname="Events_ObserveFullyUpdatedState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="269238727" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.021080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="Events_ObserveFullyUpdatedState(False)" fullname="TechStoreSimulator.Tests.GameManagerTests.Events_ObserveFullyUpdatedState(False)" methodname="Events_ObserveFullyUpdatedState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1346198310" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000573" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1022" name="FailedPurchase_OnlyPublishesChangedStatus" fullname="TechStoreSimulator.Tests.GameManagerTests.FailedPurchase_OnlyPublishesChangedStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.007117" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1018" name="FailedPurchase_OnlyPublishesChangedStatus(0,&quot;Gia mua phai lon hon 0!&quot;)" fullname="TechStoreSimulator.Tests.GameManagerTests.FailedPurchase_OnlyPublishesChangedStatus(0,&quot;Gia mua phai lon hon 0!&quot;)" methodname="FailedPurchase_OnlyPublishesChangedStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="42785057" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.003102" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="FailedPurchase_OnlyPublishesChangedStatus(-1,&quot;Gia mua phai lon hon 0!&quot;)" fullname="TechStoreSimulator.Tests.GameManagerTests.FailedPurchase_OnlyPublishesChangedStatus(-1,&quot;Gia mua phai lon hon 0!&quot;)" methodname="FailedPurchase_OnlyPublishesChangedStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="433641782" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000406" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="FailedPurchase_OnlyPublishesChangedStatus(int.MinValue,&quot;Gia mua phai lon hon 0!&quot;)" fullname="TechStoreSimulator.Tests.GameManagerTests.FailedPurchase_OnlyPublishesChangedStatus(int.MinValue,&quot;Gia mua phai lon hon 0!&quot;)" methodname="FailedPurchase_OnlyPublishesChangedStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="683757500" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="FailedPurchase_OnlyPublishesChangedStatus(500001,&quot;Khong du tien!&quot;)" fullname="TechStoreSimulator.Tests.GameManagerTests.FailedPurchase_OnlyPublishesChangedStatus(500001,&quot;Khong du tien!&quot;)" methodname="FailedPurchase_OnlyPublishesChangedStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1008690840" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000374" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1023" name="PurchaseAtMaximumCount_RejectsWithoutOverflow" fullname="TechStoreSimulator.Tests.GameManagerTests.PurchaseAtMaximumCount_RejectsWithoutOverflow" methodname="PurchaseAtMaximumCount_RejectsWithoutOverflow" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="656781129" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000525" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1010" name="RestoreNegativeState_RejectsWithoutChangingFinancialState" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreNegativeState_RejectsWithoutChangingFinancialState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.003170" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1006" name="RestoreNegativeState_RejectsWithoutChangingFinancialState(-1,3)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreNegativeState_RejectsWithoutChangingFinancialState(-1,3)" methodname="RestoreNegativeState_RejectsWithoutChangingFinancialState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="946575842" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000784" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="RestoreNegativeState_RejectsWithoutChangingFinancialState(500000,-1)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreNegativeState_RejectsWithoutChangingFinancialState(500000,-1)" methodname="RestoreNegativeState_RejectsWithoutChangingFinancialState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="481768596" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000349" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="RestoreNegativeState_RejectsWithoutChangingFinancialState(-1,-1)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreNegativeState_RejectsWithoutChangingFinancialState(-1,-1)" methodname="RestoreNegativeState_RejectsWithoutChangingFinancialState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="239071280" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000396" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="RestoreNegativeState_RejectsWithoutChangingFinancialState(int.MinValue,0)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreNegativeState_RejectsWithoutChangingFinancialState(int.MinValue,0)" methodname="RestoreNegativeState_RejectsWithoutChangingFinancialState" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1605397452" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000358" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1014" name="RestoreOneChangedField_OnlyPublishesThatField" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreOneChangedField_OnlyPublishesThatField" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001763" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1012" name="RestoreOneChangedField_OnlyPublishesThatField(600000,3,True,False)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreOneChangedField_OnlyPublishesThatField(600000,3,True,False)" methodname="RestoreOneChangedField_OnlyPublishesThatField" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="50029057" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000785" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="RestoreOneChangedField_OnlyPublishesThatField(500000,4,False,True)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreOneChangedField_OnlyPublishesThatField(500000,4,False,True)" methodname="RestoreOneChangedField_OnlyPublishesThatField" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1084745842" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000310" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1011" name="RestoreSameState_DoesNotPublishDuplicateEvents" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreSameState_DoesNotPublishDuplicateEvents" methodname="RestoreSameState_DoesNotPublishDuplicateEvents" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1596979860" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000454" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1005" name="RestoreValidState_UpdatesValuesAndPublishesNewValues" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreValidState_UpdatesValuesAndPublishesNewValues" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001972" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="RestoreValidState_UpdatesValuesAndPublishesNewValues(500000,3)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreValidState_UpdatesValuesAndPublishesNewValues(500000,3)" methodname="RestoreValidState_UpdatesValuesAndPublishesNewValues" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="217802376" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000612" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="RestoreValidState_UpdatesValuesAndPublishesNewValues(0,0)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreValidState_UpdatesValuesAndPublishesNewValues(0,0)" methodname="RestoreValidState_UpdatesValuesAndPublishesNewValues" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1387815816" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000275" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="RestoreValidState_UpdatesValuesAndPublishesNewValues(int.MaxValue,int.MaxValue)" fullname="TechStoreSimulator.Tests.GameManagerTests.RestoreValidState_UpdatesValuesAndPublishesNewValues(int.MaxValue,int.MaxValue)" methodname="RestoreValidState_UpdatesValuesAndPublishesNewValues" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="1793456955" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000255" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1017" name="SuccessfulPurchase_PublishesBalanceCountAndStatus" fullname="TechStoreSimulator.Tests.GameManagerTests.SuccessfulPurchase_PublishesBalanceCountAndStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001563" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1015" name="SuccessfulPurchase_PublishesBalanceCountAndStatus(350000,150000)" fullname="TechStoreSimulator.Tests.GameManagerTests.SuccessfulPurchase_PublishesBalanceCountAndStatus(350000,150000)" methodname="SuccessfulPurchase_PublishesBalanceCountAndStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="2079922305" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000610" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="SuccessfulPurchase_PublishesBalanceCountAndStatus(500000,0)" fullname="TechStoreSimulator.Tests.GameManagerTests.SuccessfulPurchase_PublishesBalanceCountAndStatus(500000,0)" methodname="SuccessfulPurchase_PublishesBalanceCountAndStatus" classname="TechStoreSimulator.Tests.GameManagerTests" runstate="Runnable" seed="980670789" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000355" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1027" name="StoreIntegrationTests" fullname="TechStoreSimulator.Tests.StoreIntegrationTests" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.326413" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1035" name="AssemblyRejectsDuplicateCpuAndOverflow" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.AssemblyRejectsDuplicateCpuAndOverflow" methodname="AssemblyRejectsDuplicateCpuAndOverflow" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="174161570" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.006577" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1034" name="AssemblyValidatesSocketAndBudget" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.AssemblyValidatesSocketAndBudget" methodname="AssemblyValidatesSocketAndBudget" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="1093640422" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000692" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1033" name="FileRoundTripAndCorruptionPreserveLiveState" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.FileRoundTripAndCorruptionPreserveLiveState" methodname="FileRoundTripAndCorruptionPreserveLiveState" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="2027712996" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.015284" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1030" name="InvalidRestorePreservesCurrentState" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.InvalidRestorePreservesCurrentState" methodname="InvalidRestorePreservesCurrentState" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="673891260" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.002783" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1032" name="JsonRoundTripValidatesSnapshot" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.JsonRoundTripValidatesSnapshot" methodname="JsonRoundTripValidatesSnapshot" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="951206349" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001216" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1036" name="NullAssemblyPartIsRejected" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.NullAssemblyPartIsRejected" methodname="NullAssemblyPartIsRejected" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="240225005" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000473" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="PurchaseAndSaleUseSameStock" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.PurchaseAndSaleUseSameStock" methodname="PurchaseAndSaleUseSameStock" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="20471780" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000998" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1031" name="SaleOverflowPreservesStockAndMoney" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.SaleOverflowPreservesStockAndMoney" methodname="SaleOverflowPreservesStockAndMoney" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="336825371" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.000397" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="ScenesAndProductPrefabsHaveNoMissingScripts" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.ScenesAndProductPrefabsHaveNoMissingScripts" methodname="ScenesAndProductPrefabsHaveNoMissingScripts" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="1130759152" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.277327" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Lighting data asset ‘LightingData’ is incompatible with the current Unity version because the scene it was baked for was not serialized. Please use Generate Lighting to rebuild the lighting data, or assign the target scene to the Lighting Data Asset in the inspector.
+]]></output>
+            </test-case>
+            <test-case id="1037" name="SharedCatalogAssemblyUsesLivePricesStockAndMetadata" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.SharedCatalogAssemblyUsesLivePricesStockAndMetadata" methodname="SharedCatalogAssemblyUsesLivePricesStockAndMetadata" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="750937384" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.006817" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="SnapshotIsIndependentAndRestoresAllCounters" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.SnapshotIsIndependentAndRestoresAllCounters" methodname="SnapshotIsIndependentAndRestoresAllCounters" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="1202340032" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001876" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1038" name="StockOverflowIsRejectedAndNotificationsReachConsumers" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.StockOverflowIsRejectedAndNotificationsReachConsumers" methodname="StockOverflowIsRejectedAndNotificationsReachConsumers" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="1296041349" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001679" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1039" name="Tv2AliasesAndCategorySurviveSaveAndRestore" fullname="TechStoreSimulator.Tests.StoreIntegrationTests.Tv2AliasesAndCategorySurviveSaveAndRestore" methodname="Tv2AliasesAndCategorySurviveSaveAndRestore" classname="TechStoreSimulator.Tests.StoreIntegrationTests" runstate="Runnable" seed="448238743" result="Passed" start-time="2026-11-30 13:30:32Z" end-time="2026-11-30 13:30:32Z" duration="0.001866" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/Admin/AppData/LocalLow/DefaultCompany/TechStoreSimulator\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

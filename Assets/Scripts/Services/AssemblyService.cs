@@ -10,8 +10,8 @@ namespace TechStoreSimulator
         {
             var result = new AssemblyValidationResult();
             if (configuration == null || products == null || metadata == null)
-            { result.errors.Add("Thieu cau hinh, kho hoac metadata linh kien."); return result; }
-            if (budget < 0) result.errors.Add("Ngan sach khong hop le.");
+            { result.errors.Add("Missing configuration, inventory or component metadata."); return result; }
+            if (budget < 0) result.errors.Add("Invalid budget.");
             var ids = new[] { configuration.cpuId, configuration.mainboardId, configuration.ramId, configuration.gpuId, configuration.ssdId };
             var categories = new[] { new[] { "CPU", "Processor" }, new[] { "Mainboard", "Motherboard" }, new[] { "RAM", "Memory" }, new[] { "GPU", "Graphics Card", "Graphics" }, new[] { "SSD", "Storage" } };
             long total = 0;
@@ -20,30 +20,30 @@ namespace TechStoreSimulator
             {
                 string id = ids[i]?.Trim();
                 if (string.IsNullOrWhiteSpace(id) || !products.TryGet(id, out var product))
-                { result.errors.Add("Thieu linh kien: " + categories[i][0]); continue; }
-                if (!selected.Add(id)) result.errors.Add("Trung ID linh kien: " + id);
-                if (product.stock <= 0) result.errors.Add("Het hang: " + id);
-                if (product.price < 0) result.errors.Add("Gia khong hop le: " + id);
+                { result.errors.Add("Missing component: " + categories[i][0]); continue; }
+                if (!selected.Add(id)) result.errors.Add("Duplicate component ID: " + id);
+                if (product.stock <= 0) result.errors.Add("Out of stock: " + id);
+                if (product.price < 0) result.errors.Add("Invalid price: " + id);
                 else total += product.price;
                 var part = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, id, System.StringComparison.OrdinalIgnoreCase));
                 string category = string.IsNullOrWhiteSpace(product.category) ? part?.category : product.category;
                 if (!categories[i].Any(c => string.Equals(c, category, System.StringComparison.OrdinalIgnoreCase)))
-                    result.errors.Add("Sai loai hoac thieu metadata: " + id);
+                    result.errors.Add("Wrong type or missing metadata: " + id);
             }
             result.totalPrice = (int)System.Math.Min(total, int.MaxValue);
-            if (total > int.MaxValue) result.errors.Add("Tong gia vuot gioi han.");
-            else if (total > budget) result.errors.Add("Vuot ngan sach.");
+            if (total > int.MaxValue) result.errors.Add("Total price exceeds the limit.");
+            else if (total > budget) result.errors.Add("Over budget.");
             var cpu = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, configuration.cpuId?.Trim(), System.StringComparison.OrdinalIgnoreCase));
             var board = metadata.FirstOrDefault(p => p != null && string.Equals(p.id, configuration.mainboardId?.Trim(), System.StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrWhiteSpace(cpu?.socket) || string.IsNullOrWhiteSpace(board?.socket)) result.errors.Add("Thieu du lieu socket.");
-            else if (!string.Equals(cpu.socket.Trim(), board.socket.Trim(), System.StringComparison.OrdinalIgnoreCase)) result.errors.Add("Lech socket CPU/Mainboard.");
+            if (string.IsNullOrWhiteSpace(cpu?.socket) || string.IsNullOrWhiteSpace(board?.socket)) result.errors.Add("Missing socket data.");
+            else if (!string.Equals(cpu.socket.Trim(), board.socket.Trim(), System.StringComparison.OrdinalIgnoreCase)) result.errors.Add("CPU and motherboard sockets do not match.");
             result.isValid = result.errors.Count == 0;
             return result;
         }
 
         public AssemblyValidationResult ValidateConfiguration(PCConfiguration configuration, IEnumerable<PCComponentData> catalog, CustomerOrder order, PCComponentData pcCase, PCComponentData psu)
         {
-            if (configuration == null || catalog == null) { var invalid = new AssemblyValidationResult(); invalid.errors.Add("Thieu cau hinh hoac danh muc."); return invalid; }
+            if (configuration == null || catalog == null) { var invalid = new AssemblyValidationResult(); invalid.errors.Add("Missing configuration or catalog."); return invalid; }
             var parts = new List<PCComponentData> { pcCase, psu };
             var all = catalog.Where(p => p != null).ToList();
             foreach (var id in new [] { configuration.cpuId, configuration.mainboardId, configuration.ramId, configuration.gpuId, configuration.ssdId })
@@ -58,16 +58,16 @@ namespace TechStoreSimulator
             if (installedParts == null || installedParts.Count == 0)
             {
                 result.isValid = false;
-                result.errors.Add("Chua lap bat ky linh kien nao vao thung may.");
+                result.errors.Add("No components installed in the case.");
                 return result;
             }
 
             if (installedParts.Any(p => p == null || p.price < 0 || p.performanceScore < 0 || p.wattage < 0 || p.ramCapacityGB < 0))
-            { result.errors.Add("Linh kien khong hop le."); return result; }
+            { result.errors.Add("Invalid component."); return result; }
             foreach (var group in installedParts.GroupBy(p => p.type))
                 if (group.Key != ComponentType.RAM && group.Key != ComponentType.Storage && group.Count() > 1)
-                    result.errors.Add("Qua so luong linh kien: " + group.Key);
-            if (order == null) result.errors.Add("Thieu don hang.");
+                    result.errors.Add("Too many components: " + group.Key);
+            if (order == null) result.errors.Add("Missing order.");
             var cpu = installedParts.FirstOrDefault(p => p.type == ComponentType.CPU);
             var mobo = installedParts.FirstOrDefault(p => p.type == ComponentType.Motherboard);
             var gpu = installedParts.FirstOrDefault(p => p.type == ComponentType.GPU);
@@ -76,17 +76,17 @@ namespace TechStoreSimulator
             var pcCase = installedParts.FirstOrDefault(p => p.type == ComponentType.Case);
             var rams = installedParts.Where(p => p.type == ComponentType.RAM).ToList();
 
-            if (pcCase == null) result.errors.Add("Thieu Vo may (Case).");
-            if (mobo == null) result.errors.Add("Thieu Bo mach chu (Motherboard).");
-            if (cpu == null) result.errors.Add("Thieu Vi xu ly (CPU).");
-            if (rams.Count == 0) result.errors.Add("Thieu Bo nho trong (RAM).");
-            if (gpu == null) result.errors.Add("Thieu Card do hoa (GPU).");
-            if (storage == null) result.errors.Add("Thieu O cung (Storage).");
-            if (psu == null) result.errors.Add("Thieu Bo nguon (PSU).");
+            if (pcCase == null) result.errors.Add("Missing case.");
+            if (mobo == null) result.errors.Add("Missing motherboard.");
+            if (cpu == null) result.errors.Add("Missing CPU.");
+            if (rams.Count == 0) result.errors.Add("Missing RAM.");
+            if (gpu == null) result.errors.Add("Missing GPU.");
+            if (storage == null) result.errors.Add("Missing storage.");
+            if (psu == null) result.errors.Add("Missing power supply.");
 
             if (cpu != null && mobo != null && cpu.cpuSocket != mobo.cpuSocket)
             {
-                result.errors.Add($"Lech Socket: CPU ({cpu.cpuSocket}) khong lap vua Mainboard ({mobo.cpuSocket}).");
+                result.errors.Add($"Socket mismatch: CPU ({cpu.cpuSocket}) does not fit motherboard ({mobo.cpuSocket}).");
             }
 
             if (mobo != null && rams.Count > 0)
@@ -95,13 +95,13 @@ namespace TechStoreSimulator
                 {
                     if (ram.ramType != mobo.ramType)
                     {
-                        result.errors.Add($"Sai chuan RAM: Thanh {ram.componentName} ({ram.ramType}) khong tuong thich Mainboard ({mobo.ramType}).");
+                        result.errors.Add($"RAM mismatch: {ram.componentName} ({ram.ramType}) is incompatible with motherboard ({mobo.ramType}).");
                     }
                 }
             }
 
             if (installedParts.Sum(p => (long)p.price) > int.MaxValue || installedParts.Sum(p => (long)p.performanceScore) > int.MaxValue || installedParts.Sum(p => (long)p.wattage) > int.MaxValue || rams.Sum(p => (long)p.ramCapacityGB) > int.MaxValue)
-            { result.errors.Add("Thong so vuot gioi han."); return result; }
+            { result.errors.Add("Specifications exceed the limit."); return result; }
             result.totalPrice = installedParts.Sum(p => p.price);
             result.totalPerformance = installedParts.Sum(p => p.performanceScore);
             int totalRamGB = rams.Sum(r => r.ramCapacityGB);
@@ -113,22 +113,22 @@ namespace TechStoreSimulator
 
             if (psu != null && result.totalPowerDraw > result.psuCapacity)
             {
-                result.errors.Add($"Qua tai nguon: He thong tieu thu {result.totalPowerDraw}W nhung PSU chi dap ung {result.psuCapacity}W.");
+                result.errors.Add($"Power overload: system needs {result.totalPowerDraw}W but PSU supplies {result.psuCapacity}W.");
             }
 
             if (order != null)
             {
                 if (result.totalPrice > order.budget)
                 {
-                    result.errors.Add($"Vuot ngan sach: Tong chi phi ${result.totalPrice} vuot muc toi da ${order.budget} cua khach.");
+                    result.errors.Add($"Over budget: total ${result.totalPrice} exceeds the customer limit of ${order.budget}.");
                 }
                 if (result.totalPerformance < order.requiredPerformanceScore)
                 {
-                    result.errors.Add($"Chua dat hieu nang: Diem cau hinh ({result.totalPerformance}) thap hon yeu cau ({order.requiredPerformanceScore}).");
+                    result.errors.Add($"Insufficient performance: build score ({result.totalPerformance}) is below the requirement ({order.requiredPerformanceScore}).");
                 }
                 if (totalRamGB < order.requiredRamGB)
                 {
-                    result.errors.Add($"Thieu dung luong RAM: Hien co {totalRamGB}GB, khach yeu cau toi thieu {order.requiredRamGB}GB.");
+                    result.errors.Add($"Insufficient RAM: installed {totalRamGB}GB, customer requires at least {order.requiredRamGB}GB.");
                 }
             }
 

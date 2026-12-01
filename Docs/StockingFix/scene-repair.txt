@@ -1,0 +1,1 @@
+Bound two existing shelf colliders to existing product displays. No map or NavMesh rebuild.

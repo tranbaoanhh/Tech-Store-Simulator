@@ -1,0 +1,5 @@
+Project: D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Assets
+Unity: 6000.3.29f1
+Graphics: Direct3D11
+Scene: Assets/Scenes/TechStore.unity
+Floor: 24 x 28 = 672 m2 (original 144 m2), ratio 4.6667

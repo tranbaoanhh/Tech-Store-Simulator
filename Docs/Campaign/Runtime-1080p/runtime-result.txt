@@ -1,0 +1,16 @@
+Scene: Assets/Scenes/TechStore.unity
+Unity: 6000.3.29f1
+Graphics: Direct3D11
+Resolution: 1920x1080
+Ordered: True
+Picked/opened physical box: True
+Stocked two units: True
+NPC arrived physically: True
+Served: 1
+Revenue: 200000
+Money before checkout: 54425000
+Money after checkout: 54625000
+Save/load: True/True
+Shelf mouse stock: 1
+Errors: 0
+FPS not validated (hidden window).

@@ -15,11 +15,11 @@ namespace TechStoreSimulator
 
             if (result.isValid)
             {
-                resultText.text = "Cau hinh hop le! Tong gia: " + result.totalPrice.ToString("N0") + " VND";
+                resultText.text = "Valid build! Total price: " + result.totalPrice.ToString("N0") + " VND";
                 return;
             }
 
-            var message = new StringBuilder("Cau hinh chua hop le:");
+            var message = new StringBuilder("Invalid build:");
             foreach (string error in result.errors)
                 message.AppendLine().Append("- ").Append(error);
 

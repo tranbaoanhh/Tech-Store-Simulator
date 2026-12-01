@@ -1,0 +1,48 @@
+MODIFIED RELATIVE TO THE PRE-EDIT BACKUP
+Assets/Editor/TechStoreCampaignInstaller.cs
+Assets/Editor/TechStoreFurnitureInstaller.cs
+Assets/Scenes/TechStore.unity
+Assets/Scripts/Core/BusinessBalance.cs
+Assets/Scripts/Core/BusinessCampaign.cs
+Assets/Scripts/Core/FurnitureShop.cs
+Assets/Scripts/Core/GameManager.cs
+Assets/Scripts/Core/GameplayBindings.cs
+Assets/Scripts/Core/PlayerController.cs
+Assets/Scripts/Gameplay/AssemblyController.cs
+Assets/Scripts/Gameplay/BusinessStation.cs
+Assets/Scripts/Gameplay/CustomerAI.cs
+Assets/Scripts/Gameplay/ProductInteraction.cs
+Assets/Scripts/Gameplay/ShelfController.cs
+Assets/Scripts/Models/PCAssemblyModels.cs
+Assets/Scripts/Services/AssemblyService.cs
+Assets/Scripts/Services/SalesService.cs
+Assets/Scripts/Services/SaveGameService.cs
+Assets/Scripts/UI/AssemblyUI.cs
+Assets/Scripts/UI/InventoryUI.cs
+Assets/Scripts/UI/MainMenuUI.cs
+Assets/Scripts/UI/PCAssemblyUI.cs
+Assets/Scripts/UI/SalesUI.cs
+Assets/Scripts/UI/TechStoreMainMenuCanvas.cs
+Assets/Scripts/UI/TechStoreMiniMap.cs
+Assets/Tests/Editor/GameManagerTests.cs
+Assets/Tests/PlayMode/BusinessCampaignTests.cs
+
+ADDED UNITY FILES
+Assets/Scripts/Gameplay/DeliveryBoxVisual.cs
+Assets/Scripts/Gameplay/DeliveryBoxVisual.cs.meta
+Assets/Editor/StockingSceneRepair.cs
+Assets/Editor/StockingSceneRepair.cs.meta
+Assets/Tests/Editor/StockingEnglishTests.cs
+Assets/Tests/Editor/StockingEnglishTests.cs.meta
+Assets/Tests/PlayMode/StockingInteractionTests.cs
+Assets/Tests/PlayMode/StockingInteractionTests.cs.meta
+
+REPORT AND EVIDENCE
+Docs/StockingFix/REPORT.txt
+Docs/StockingFix/translate.py
+Docs/StockingFix/translated-files.json
+Docs/StockingFix/scene-repair.txt
+Docs/StockingFix/editmode.xml
+Docs/StockingFix/playmode.xml
+Docs/StockingFix/stocking-final.xml
+Corresponding Unity .log files

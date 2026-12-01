@@ -1,0 +1,6 @@
+Result: Succeeded
+Errors: 0
+Warnings: 0
+Bytes: 205864124
+Duration: 00:00:11.2230131
+Graphics: Direct3D11 only

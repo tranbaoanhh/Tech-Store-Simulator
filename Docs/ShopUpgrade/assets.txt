@@ -1,0 +1,5 @@
+Products=15
+Furniture=15
+All product prefabs/icons=True
+All furniture prefabs/icons=True
+No NavMesh bake or scene generator executed.

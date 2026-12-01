@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="30" result="Failed(Child)" total="30" passed="29" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:14:23Z" duration="79,6271156">
+  <test-suite type="TestSuite" id="1045" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="30" result="Failed" site="Child" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:14:23Z" duration="79.627116" total="30" passed="29" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1039" name="TechStoreSimulator.PlayModeTests.dll" fullname="D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Library/ScriptAssemblies/TechStoreSimulator.PlayModeTests.dll" runstate="Runnable" testcasecount="30" result="Failed" site="Child" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:14:23Z" duration="79.618314" total="30" passed="29" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4380" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1040" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="30" result="Failed" site="Child" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:14:23Z" duration="79.617124" total="30" passed="29" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1041" name="Tests" fullname="TechStoreSimulator.Tests" runstate="Runnable" testcasecount="30" result="Failed" site="Child" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:14:23Z" duration="79.616526" total="30" passed="29" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1001" name="BusinessCampaignTests" fullname="TechStoreSimulator.Tests.BusinessCampaignTests" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:13:31Z" duration="27.671563" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1004" name="CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" methodname="CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="2146567725" result="Passed" start-time="2026-11-30 20:13:03Z" end-time="2026-11-30 20:13:04Z" duration="1.072824" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" methodname="DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="1296220448" result="Passed" start-time="2026-11-30 20:13:04Z" end-time="2026-11-30 20:13:05Z" duration="0.658123" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" methodname="LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="2019928351" result="Passed" start-time="2026-11-30 20:13:05Z" end-time="2026-11-30 20:13:06Z" duration="0.737313" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="OpenWrongShelfFullAndEmptyConserveUnits" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.OpenWrongShelfFullAndEmptyConserveUnits" methodname="OpenWrongShelfFullAndEmptyConserveUnits" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="79899127" result="Passed" start-time="2026-11-30 20:13:06Z" end-time="2026-11-30 20:13:07Z" duration="0.674878" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="ShelfFrameAndExistingProductResolveSameSection" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.ShelfFrameAndExistingProductResolveSameSection" methodname="ShelfFrameAndExistingProductResolveSameSection" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="253635298" result="Passed" start-time="2026-11-30 20:13:07Z" end-time="2026-11-30 20:13:07Z" duration="0.667969" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="StreetCustomerWaitsForRealCashierBeforeAnyIncome" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.StreetCustomerWaitsForRealCashierBeforeAnyIncome" methodname="StreetCustomerWaitsForRealCashierBeforeAnyIncome" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="1437039843" result="Passed" start-time="2026-11-30 20:13:07Z" end-time="2026-11-30 20:13:31Z" duration="23.845962" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1008" name="FurnitureShopTests" fullname="TechStoreSimulator.Tests.FurnitureShopTests" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-30 20:13:31Z" end-time="2026-11-30 20:13:49Z" duration="18.087961" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1011" name="CarriedPackageCanBeDroppedAndPickedWithoutCloning" fullname="TechStoreSimulator.Tests.FurnitureShopTests.CarriedPackageCanBeDroppedAndPickedWithoutCloning" methodname="CarriedPackageCanBeDroppedAndPickedWithoutCloning" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="1880838072" result="Passed" start-time="2026-11-30 20:13:31Z" end-time="2026-11-30 20:13:32Z" duration="0.629136" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="ComfortIsBoundedAndRemovedWhenStored" fullname="TechStoreSimulator.Tests.FurnitureShopTests.ComfortIsBoundedAndRemovedWhenStored" methodname="ComfortIsBoundedAndRemovedWhenStored" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="806486824" result="Passed" start-time="2026-11-30 20:13:32Z" end-time="2026-11-30 20:13:32Z" duration="0.619805" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="FunctionalComputerBenchToolsAndMaintenanceHaveRealCosts" fullname="TechStoreSimulator.Tests.FurnitureShopTests.FunctionalComputerBenchToolsAndMaintenanceHaveRealCosts" methodname="FunctionalComputerBenchToolsAndMaintenanceHaveRealCosts" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="528372828" result="Passed" start-time="2026-11-30 20:13:32Z" end-time="2026-11-30 20:13:33Z" duration="0.771467" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="LockedAndInsufficientFundsNeverCreateOwnership" fullname="TechStoreSimulator.Tests.FurnitureShopTests.LockedAndInsufficientFundsNeverCreateOwnership" methodname="LockedAndInsufficientFundsNeverCreateOwnership" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="1695112100" result="Passed" start-time="2026-11-30 20:13:33Z" end-time="2026-11-30 20:13:33Z" duration="0.401796" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1015" name="PurchasedCounterServesNavigatingCustomerThroughExistingSalesService" fullname="TechStoreSimulator.Tests.FurnitureShopTests.PurchasedCounterServesNavigatingCustomerThroughExistingSalesService" methodname="PurchasedCounterServesNavigatingCustomerThroughExistingSalesService" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="426293333" result="Passed" start-time="2026-11-30 20:13:33Z" end-time="2026-11-30 20:13:47Z" duration="13.565564" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="PurchaseDeliveryCarryPlaceMoveStoreAndSingleResaleConserveWallet" fullname="TechStoreSimulator.Tests.FurnitureShopTests.PurchaseDeliveryCarryPlaceMoveStoreAndSingleResaleConserveWallet" methodname="PurchaseDeliveryCarryPlaceMoveStoreAndSingleResaleConserveWallet" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="411234031" result="Passed" start-time="2026-11-30 20:13:47Z" end-time="2026-11-30 20:13:48Z" duration="0.617277" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="SaveLoadPreservesOwnershipPoseAndRejectsDuplicateIds" fullname="TechStoreSimulator.Tests.FurnitureShopTests.SaveLoadPreservesOwnershipPoseAndRejectsDuplicateIds" methodname="SaveLoadPreservesOwnershipPoseAndRejectsDuplicateIds" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="1633253772" result="Passed" start-time="2026-11-30 20:13:48Z" end-time="2026-11-30 20:13:48Z" duration="0.601575" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="ToolsReduceMaintenanceAndPendingRepairSurvivesSaveLoad" fullname="TechStoreSimulator.Tests.FurnitureShopTests.ToolsReduceMaintenanceAndPendingRepairSurvivesSaveLoad" methodname="ToolsReduceMaintenanceAndPendingRepairSurvivesSaveLoad" classname="TechStoreSimulator.Tests.FurnitureShopTests" runstate="Runnable" seed="1027766166" result="Passed" start-time="2026-11-30 20:13:48Z" end-time="2026-11-30 20:13:49Z" duration="0.878787" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1017" name="GameManagerLifecycleTests" fullname="TechStoreSimulator.Tests.GameManagerLifecycleTests" classname="TechStoreSimulator.Tests.GameManagerLifecycleTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 20:13:49Z" end-time="2026-11-30 20:13:49Z" duration="0.004235" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1018" name="RuntimeLifecycle_DestroyDuplicatePreservesInstance_DestroyOwnerClearsInstance" fullname="TechStoreSimulator.Tests.GameManagerLifecycleTests.RuntimeLifecycle_DestroyDuplicatePreservesInstance_DestroyOwnerClearsInstance" methodname="RuntimeLifecycle_DestroyDuplicatePreservesInstance_DestroyOwnerClearsInstance" classname="TechStoreSimulator.Tests.GameManagerLifecycleTests" runstate="Runnable" seed="1797713272" result="Passed" start-time="2026-11-30 20:13:49Z" end-time="2026-11-30 20:13:49Z" duration="0.003330" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1019" name="MainStoreUpgradeTests" fullname="TechStoreSimulator.Tests.MainStoreUpgradeTests" classname="TechStoreSimulator.Tests.MainStoreUpgradeTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-11-30 20:13:49Z" end-time="2026-11-30 20:13:50Z" duration="0.429747" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1020" name="MainMapHasExpandedFloorCanvasMenuAndNavigableNewZones" fullname="TechStoreSimulator.Tests.MainStoreUpgradeTests.MainMapHasExpandedFloorCanvasMenuAndNavigableNewZones" methodname="MainMapHasExpandedFloorCanvasMenuAndNavigableNewZones" classname="TechStoreSimulator.Tests.MainStoreUpgradeTests" runstate="Runnable" seed="315879379" result="Failed" start-time="2026-11-30 20:13:49Z" end-time="2026-11-30 20:13:50Z" duration="0.429105" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+                <stack-trace><![CDATA[at TechStoreSimulator.Tests.MainStoreUpgradeTests+<MainMapHasExpandedFloorCanvasMenuAndNavigableNewZones>d__0.MoveNext () [0x000ba] in D:\Github\Tech-Store-Simulator\Tech-Store-Visual-Test\Assets\Tests\PlayMode\MainStoreUpgradeTests.cs:21
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+              </failure>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1021" name="PremiumDistrictTests" fullname="TechStoreSimulator.Tests.PremiumDistrictTests" classname="TechStoreSimulator.Tests.PremiumDistrictTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 20:13:50Z" end-time="2026-11-30 20:13:58Z" duration="8.288578" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1022" name="DistrictRoutesAndMapTrackPlayerAndHeading" fullname="TechStoreSimulator.Tests.PremiumDistrictTests.DistrictRoutesAndMapTrackPlayerAndHeading" methodname="DistrictRoutesAndMapTrackPlayerAndHeading" classname="TechStoreSimulator.Tests.PremiumDistrictTests" runstate="Runnable" seed="148367992" result="Passed" start-time="2026-11-30 20:13:50Z" end-time="2026-11-30 20:13:50Z" duration="0.519497" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1023" name="PlayerCanExitGlassDoorWalkToRoadAndStayInsideBoundary" fullname="TechStoreSimulator.Tests.PremiumDistrictTests.PlayerCanExitGlassDoorWalkToRoadAndStayInsideBoundary" methodname="PlayerCanExitGlassDoorWalkToRoadAndStayInsideBoundary" classname="TechStoreSimulator.Tests.PremiumDistrictTests" runstate="Runnable" seed="25064955" result="Passed" start-time="2026-11-30 20:13:50Z" end-time="2026-11-30 20:13:58Z" duration="7.768008" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1024" name="StoreNavigationTests" fullname="TechStoreSimulator.Tests.StoreNavigationTests" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 20:13:58Z" end-time="2026-11-30 20:14:15Z" duration="16.706500" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1026" name="CustomerWalksAroundFurnitureBuysOnceAndLeaves" fullname="TechStoreSimulator.Tests.StoreNavigationTests.CustomerWalksAroundFurnitureBuysOnceAndLeaves" methodname="CustomerWalksAroundFurnitureBuysOnceAndLeaves" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" seed="2017336625" result="Passed" start-time="2026-11-30 20:13:58Z" end-time="2026-11-30 20:14:10Z" duration="12.049750" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="DisconnectedDestinationRejectsPartialPath" fullname="TechStoreSimulator.Tests.StoreNavigationTests.DisconnectedDestinationRejectsPartialPath" methodname="DisconnectedDestinationRejectsPartialPath" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" seed="1141799673" result="Passed" start-time="2026-11-30 20:14:10Z" end-time="2026-11-30 20:14:11Z" duration="0.928345" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" fullname="TechStoreSimulator.Tests.StoreNavigationTests.MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" methodname="MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" seed="926567232" result="Passed" start-time="2026-11-30 20:14:11Z" end-time="2026-11-30 20:14:11Z" duration="0.499122" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="ProductBoundsRestOnShelfAndStayInsideItsEdges" fullname="TechStoreSimulator.Tests.StoreNavigationTests.ProductBoundsRestOnShelfAndStayInsideItsEdges" methodname="ProductBoundsRestOnShelfAndStayInsideItsEdges" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" seed="2125481657" result="Passed" start-time="2026-11-30 20:14:11Z" end-time="2026-11-30 20:14:12Z" duration="0.491967" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="UnreachableCheckoutRetiresWithoutRecordingASale" fullname="TechStoreSimulator.Tests.StoreNavigationTests.UnreachableCheckoutRetiresWithoutRecordingASale" methodname="UnreachableCheckoutRetiresWithoutRecordingASale" classname="TechStoreSimulator.Tests.StoreNavigationTests" runstate="Runnable" seed="242620379" result="Passed" start-time="2026-11-30 20:14:12Z" end-time="2026-11-30 20:14:15Z" duration="2.735513" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1030" name="StoreSceneSmokeTests" fullname="TechStoreSimulator.Tests.StoreSceneSmokeTests" classname="TechStoreSimulator.Tests.StoreSceneSmokeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 20:14:15Z" end-time="2026-11-30 20:14:15Z" duration="0.479493" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1031" name="MainSceneInitializesSharedServicesAndMouseMenu" fullname="TechStoreSimulator.Tests.StoreSceneSmokeTests.MainSceneInitializesSharedServicesAndMouseMenu" methodname="MainSceneInitializesSharedServicesAndMouseMenu" classname="TechStoreSimulator.Tests.StoreSceneSmokeTests" runstate="Runnable" seed="207011036" result="Passed" start-time="2026-11-30 20:14:15Z" end-time="2026-11-30 20:14:15Z" duration="0.478542" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1032" name="VisualPreviewNavigationTests" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-30 20:14:15Z" end-time="2026-11-30 20:14:23Z" duration="7.946368" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1035" name="CustomerWalksAroundFurnitureBuysOnceAndLeaves" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.CustomerWalksAroundFurnitureBuysOnceAndLeaves" methodname="CustomerWalksAroundFurnitureBuysOnceAndLeaves" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="73203317" result="Passed" start-time="2026-11-30 20:14:15Z" end-time="2026-11-30 20:14:18Z" duration="3.294809" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1037" name="DisconnectedDestinationRejectsPartialPath" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.DisconnectedDestinationRejectsPartialPath" methodname="DisconnectedDestinationRejectsPartialPath" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="561100346" result="Passed" start-time="2026-11-30 20:14:18Z" end-time="2026-11-30 20:14:19Z" duration="0.810463" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1038" name="MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" methodname="MissingNavMeshRetiresSafelyWithoutAnEnabledAgent" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="272950075" result="Passed" start-time="2026-11-30 20:14:19Z" end-time="2026-11-30 20:14:19Z" duration="0.293927" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1033" name="PreviewHudAndAssemblyUseExistingServices" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.PreviewHudAndAssemblyUseExistingServices" methodname="PreviewHudAndAssemblyUseExistingServices" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="1301456305" result="Passed" start-time="2026-11-30 20:14:19Z" end-time="2026-11-30 20:14:21Z" duration="1.490970" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1034" name="ProductBoundsRestOnShelfAndStayInsideItsEdges" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.ProductBoundsRestOnShelfAndStayInsideItsEdges" methodname="ProductBoundsRestOnShelfAndStayInsideItsEdges" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="997814803" result="Passed" start-time="2026-11-30 20:14:21Z" end-time="2026-11-30 20:14:21Z" duration="0.292821" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1036" name="UnreachableCheckoutRetiresWithoutRecordingASale" fullname="TechStoreSimulator.Tests.VisualPreviewNavigationTests.UnreachableCheckoutRetiresWithoutRecordingASale" methodname="UnreachableCheckoutRetiresWithoutRecordingASale" classname="TechStoreSimulator.Tests.VisualPreviewNavigationTests" runstate="Runnable" seed="392548474" result="Passed" start-time="2026-11-30 20:14:21Z" end-time="2026-11-30 20:14:23Z" duration="1.761477" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/Admin/AppData/LocalLow/DefaultCompany/TechStoreSimulator\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,6 @@
+Scenes\TechStore.unity
+Scripts\UI\MainMenuUI.cs
+Settings\DefaultVolumeProfile.asset
+Settings\PC_RPAsset.asset
+Settings\UniversalRenderPipelineGlobalSettings.asset
+Tests\PlayMode\StoreNavigationTests.cs

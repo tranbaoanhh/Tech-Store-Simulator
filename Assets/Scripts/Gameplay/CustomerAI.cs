@@ -22,21 +22,24 @@ namespace TechStoreSimulator
         Customer customer;
         bool arrived;
         float floorY;
+        BusinessCampaign campaign;
         public string JourneyState { get; private set; } = "Initializing";
         public bool HasNavigationFailure { get; private set; }
 
         void Start()
         {
             if (GameManager.Instance == null) { enabled = false; return; }
+            campaign=GameManager.Instance.GetComponent<BusinessCampaign>();
+            if(campaign && campaign.Data.started){checkoutPosition=campaign.checkoutPoint+Vector3.up;exitPosition=campaign.exitPoint+Vector3.up;journeyTimeout=90;}
             customer = new Customer {
                 id = System.Guid.NewGuid().ToString("N"),
-                displayName = "Khach " + Random.Range(100, 999),
+                displayName = "Customer " + Random.Range(100, 999),
                 budget = Random.Range(Mathf.Max(0, minBudget), Mathf.Clamp(maxBudget, Mathf.Max(0, minBudget), int.MaxValue - 1) + 1)
             };
             // Do not add an enabled agent off the mesh (Unity would log an error).
             if (!NavMesh.SamplePosition(transform.position - Vector3.up, out var spawn, 1.5f, NavMesh.AllAreas))
             {
-                Fail("Khong co NavMesh tai cua vao.");
+                Fail("No NavMesh at the entrance.");
                 Finish();
                 return;
             }
@@ -55,7 +58,7 @@ namespace TechStoreSimulator
             transform.position = spawn.position + Vector3.up * agent.baseOffset;
             agent.enabled = true;
             if (!agent.isOnNavMesh || !agent.Warp(spawn.position + Vector3.up * agent.baseOffset))
-            { Fail("Khong the dat NPC len NavMesh."); Finish(); return; }
+            { Fail("Cannot place NPC on the NavMesh."); Finish(); return; }
             StartCoroutine(VisitStore());
         }
 
@@ -101,7 +104,7 @@ namespace TechStoreSimulator
             arrived = false;
             JourneyState = state;
             if (!TryGetCompletePath(destination, out var path) || !agent.SetPath(path))
-            { Fail("Khong tim duoc duong den " + state + "."); yield break; }
+            { Fail("Cannot find a path to " + state + "."); yield break; }
             float elapsed = 0f, stalled = 0f;
             Vector3 lastProgress = transform.position;
             while (agent != null && agent.enabled && agent.isOnNavMesh && GameManager.Instance != null)
@@ -121,7 +124,7 @@ namespace TechStoreSimulator
                 yield return null;
             }
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
-            Fail("Duong bi chan hoac NPC khong the tiep tuc: " + state + ".");
+            Fail("Path blocked or NPC cannot continue: " + state + ".");
         }
 
         IEnumerator VisitStore()
@@ -137,20 +140,37 @@ namespace TechStoreSimulator
                 int index = Random.Range(0, displays.Count);
                 var display = displays[index]; displays.RemoveAt(index);
                 if (GameManager.Instance.Products.TryGet(display.ProductId, out Product product) && product.stock > 0 && TryGetApproachPoint(display, out approach))
-                { chosen = display; break; }
+                { if(campaign && campaign.Data.started && customer.budget<product.price)continue;chosen = display; break; }
             }
-            if (chosen == null) { Fail("Khong co san pham con hang va co duong tiep can."); yield return LeaveStore(); yield break; }
-            Report(customer.displayName + " dang xem " + chosen.name + ".");
+            if (chosen == null) { Fail("No stocked products with an accessible path."); yield return LeaveStore(); yield break; }
+            Report(customer.displayName + " is browsing " + chosen.name + ".");
             yield return Travel(approach, "ToProduct");
             if (!arrived) { yield return LeaveStore(); yield break; }
             yield return new WaitForSeconds(pauseAtShelf);
-            Report(customer.displayName + " mang hang den quay thanh toan.");
+            Report(customer.displayName + " is taking a product to checkout.");
+            CheckoutTicket ticket=null;
+            if(campaign && campaign.Data.started)
+            {
+                ticket=campaign.Enqueue(this,chosen.ProductId,customer.budget);if(ticket==null){yield return LeaveStore();yield break;}
+                checkoutPosition=campaign.QueuePoint(ticket)+Vector3.up;
+            }
             yield return Travel(checkoutPosition, "ToCheckout");
-            if (!arrived) { yield return LeaveStore(); yield break; }
+            if (!arrived) { if(ticket!=null)campaign.Cancel(ticket);yield return LeaveStore(); yield break; }
+            if(ticket!=null)
+            {
+                JourneyState="WaitingForCashier";float wait=0;Vector3 last=campaigNPoint();
+                while(!ticket.completed && !ticket.cancelled && wait<campaign.balance.patienceSeconds*(campaign.GetComponent<FurnitureShop>()?campaign.GetComponent<FurnitureShop>().PatienceMultiplier:1))
+                {
+                    if(Time.timeScale>0){wait+=Time.deltaTime;Vector3 point=campaigNPoint();if(Vector3.Distance(last,point)>.1f && TryGetCompletePath(point,out var path)){agent.SetPath(path);last=point;}}
+                    yield return null;
+                }
+                if(!ticket.completed)campaign.Cancel(ticket);yield return LeaveStore();yield break;
+                Vector3 campaigNPoint()=>campaign.QueuePoint(ticket)+Vector3.up*floorY;
+            }
             yield return new WaitForSeconds(pauseAtCheckout);
             if (GameManager.Instance == null || chosen == null) { Finish(); yield break; }
             bool success = GameManager.Instance.TrySell(chosen.ProductId, 1, customer.budget, out Order order, out string error);
-            Report(success ? customer.displayName + " mua " + chosen.name + " thanh cong: " + order.total.ToString("N0") + " VND." : customer.displayName + " khong mua duoc: " + error);
+            Report(success ? customer.displayName + " bought " + chosen.name + " successfully: " + order.total.ToString("N0") + " VND." : customer.displayName + " could not buy: " + error);
             yield return LeaveStore();
         }
 
@@ -167,6 +187,7 @@ namespace TechStoreSimulator
             JourneyState = HasNavigationFailure ? "Retired" : "Completed";
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
             gameObject.SetActive(false);
+            if(campaign && campaign.Data.started)Destroy(gameObject);
         }
     }
 }

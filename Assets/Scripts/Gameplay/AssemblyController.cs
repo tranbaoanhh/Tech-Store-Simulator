@@ -4,10 +4,10 @@ using TechStoreSimulator;
 
 public class AssemblyController : MonoBehaviour
 {
-    [Header("Don dat hang hien tai")]
+    [Header("Current customer order")]
     public CustomerOrder currentOrder;
 
-    [Header("Danh sach linh kien dang lap trong may")]
+    [Header("Installed components")]
     public List<PCComponentData> installedComponents = new List<PCComponentData>();
 
     private readonly AssemblyService _assemblyService = new AssemblyService();
@@ -36,21 +36,21 @@ public class AssemblyController : MonoBehaviour
         }
     }
 
-    [ContextMenu("Test: Kiem tra cau hinh hien tai")]
+    [ContextMenu("Test: Validate current build")]
     public void CheckCurrentBuild()
     {
         AssemblyValidationResult result = _assemblyService.ValidateBuild(installedComponents, currentOrder);
 
-        Debug.Log($"=== KIEM TRA DON HANG CUA: {currentOrder.customerName} ===");
-        Debug.Log($"Tong tien: ${result.totalPrice} / Ngan sach: ${currentOrder.budget} | Hieu nang: {result.totalPerformance}/{currentOrder.requiredPerformanceScore} | Cong suat: {result.totalPowerDraw}W/{result.psuCapacity}W");
+        Debug.Log($"=== VALIDATING ORDER FOR: {currentOrder.customerName} ===");
+        Debug.Log($"Total: ${result.totalPrice} / Budget: ${currentOrder.budget} | Performance: {result.totalPerformance}/{currentOrder.requiredPerformanceScore} | Power draw: {result.totalPowerDraw}W/{result.psuCapacity}W");
 
         if (result.isValid)
         {
-            Debug.Log("<color=green><b>[THANH CONG]</b> May hoat dong tot va dat moi yeu cau cua khach.</color>");
+            Debug.Log("<color=green><b>[SUCCESS]</b> Build works and meets all customer requirements.</color>");
         }
         else
         {
-            Debug.LogWarning($"<color=red><b>[LOI LAP RAP]</b> Phat hien {result.errors.Count} van de:</color>");
+            Debug.LogWarning($"<color=red><b>[BUILD ERROR]</b> Found {result.errors.Count} issues:</color>");
             foreach (string err in result.errors)
             {
                 Debug.LogError(" - " + err);
@@ -58,28 +58,28 @@ public class AssemblyController : MonoBehaviour
         }
     }
 
-    [ContextMenu("Demo 1: Nap cau hinh HOP LE va chay thu")]
+    [ContextMenu("Demo 1: Load and test valid build")]
     public void RunValidBuildDemo()
     {
         SetupValidDemoOrder();
         CheckCurrentBuild();
     }
 
-    [ContextMenu("Demo 2: Nap cau hinh LOI (Sai Socket & Vuot ngan sach)")]
+    [ContextMenu("Demo 2: Load invalid build (socket mismatch and over budget)")]
     public void RunInvalidBuildDemo()
     {
         currentOrder = new CustomerOrder
         {
-            customerName = "Tran Minh (Sinh vien)",
+            customerName = "Tran Minh (Student)",
             budget = 900,
             requiredPerformanceScore = 1500,
             requiredRamGB = 16,
-            note = "Can may hoc tap va choi game nhe duoi $900"
+            note = "Study and casual gaming PC under $900"
         };
 
         installedComponents = new List<PCComponentData>
         {
-            new PCComponentData { id = "case_01", componentName = "Vo Case NZXT H5", type = ComponentType.Case, price = 80, wattage = 0 },
+            new PCComponentData { id = "case_01", componentName = "Case NZXT H5", type = ComponentType.Case, price = 80, wattage = 0 },
             new PCComponentData { id = "cpu_01", componentName = "Intel Core i5-13400F", type = ComponentType.CPU, price = 200, performanceScore = 600, wattage = 65, cpuSocket = CpuSocket.LGA1700 },
             new PCComponentData { id = "mb_01", componentName = "ASUS B650M (AM5)", type = ComponentType.Motherboard, price = 150, performanceScore = 100, wattage = 30, cpuSocket = CpuSocket.AM5, ramType = RamType.DDR5 },
             new PCComponentData { id = "ram_01", componentName = "Corsair 16GB DDR5", type = ComponentType.RAM, price = 70, performanceScore = 150, wattage = 10, ramType = RamType.DDR5, ramCapacityGB = 16 },
@@ -99,12 +99,12 @@ public class AssemblyController : MonoBehaviour
             budget = 1200,
             requiredPerformanceScore = 1600,
             requiredRamGB = 16,
-            note = "PC Gaming 2K muot ma"
+            note = "Smooth 1440p gaming PC"
         };
 
         installedComponents = new List<PCComponentData>
         {
-            new PCComponentData { id = "case_01", componentName = "Vo Case Lian Li", type = ComponentType.Case, price = 90, wattage = 0 },
+            new PCComponentData { id = "case_01", componentName = "Case Lian Li", type = ComponentType.Case, price = 90, wattage = 0 },
             new PCComponentData { id = "cpu_01", componentName = "Intel Core i5-13400F", type = ComponentType.CPU, price = 200, performanceScore = 600, wattage = 65, cpuSocket = CpuSocket.LGA1700 },
             new PCComponentData { id = "mb_01", componentName = "MSI B760M Pro (LGA1700)", type = ComponentType.Motherboard, price = 140, performanceScore = 100, wattage = 30, cpuSocket = CpuSocket.LGA1700, ramType = RamType.DDR4 },
             new PCComponentData { id = "ram_01", componentName = "Kingston Fury 16GB DDR4", type = ComponentType.RAM, price = 50, performanceScore = 150, wattage = 10, ramType = RamType.DDR4, ramCapacityGB = 16 },
