@@ -21,25 +21,25 @@ namespace TechStoreSimulator
         public bool TrySell(string productId, int quantity, int customerBudget, out Order order, out string error)
         {
             order = null;
-            if (quantity <= 0) { error = "So luong mua phai lon hon 0."; return false; }
-            if (!products.TryGet(productId, out Product product)) { error = "Khong tim thay san pham."; return false; }
-            if (product.price <= 0) { error = "Gia san pham khong hop le."; return false; }
-            if (product.stock < quantity) { error = "San pham da het hang."; return false; }
-            if ((long)product.price * quantity > int.MaxValue) { error = "Tong tien vuot gioi han."; return false; }
+            if (quantity <= 0) { error = "Quantity must be greater than zero."; return false; }
+            if (!products.TryGet(productId, out Product product)) { error = "Product not found."; return false; }
+            if (product.price <= 0) { error = "Invalid product price."; return false; }
+            if (product.stock < quantity) { error = "Product is out of stock."; return false; }
+            if ((long)product.price * quantity > int.MaxValue) { error = "Total exceeds the limit."; return false; }
 
             int total = product.price * quantity;
-            if (customerBudget < total) { error = "Khach khong du ngan sach."; return false; }
-            if (!products.TryRemoveStock(productId, quantity)) { error = "Khong the cap nhat ton kho."; return false; }
+            if (customerBudget < total) { error = "Customer has insufficient funds."; return false; }
+            if (!products.TryRemoveStock(productId, quantity)) { error = "Cannot update stock."; return false; }
             if (!finance.TryRecordSale(total))
             {
                 // Restore stock if finance rejects the transaction.
                 product.stock += quantity;
-                error = "Khong the ghi nhan doanh thu.";
+                error = "Cannot record revenue.";
                 return false;
             }
 
             order = new Order { id = Guid.NewGuid().ToString("N"), total = total, completed = true };
-            error = "Giao dich thanh cong.";
+            error = "Transaction completed.";
             return true;
         }
     }

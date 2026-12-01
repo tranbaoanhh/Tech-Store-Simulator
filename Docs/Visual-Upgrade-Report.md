@@ -104,3 +104,6 @@ Log Unity có thông báo licensing/access token/entitlement của môi trườn
 - Không xác nhận thủ công tất cả thao tác save/load, nhập tồn kho, assembly và player chống kẹt. Cần chạy checklist chơi thật trước đưa preview vào Build Settings.
 
 ![Visual preview](VisualPreview-1920x1080.png)
+## Furniture Shop — 2026-12-01
+
+Scene chính `Assets/Scenes/TechStore.unity` đã được tích hợp Furniture Shop, 12 prefab/ảnh danh mục, giao kiện thực tế, Build Mode cho nội thất sở hữu, bán lại 60%, cấu hình giá/mở khóa và lưu schema 3. Kiểm thử: 40/40 Edit Mode, 27/27 Play Mode; Windows x64 DirectX 11 build thành công, kiểm tra tự động tại 1080p và 720p có 0 lỗi harness. Hướng dẫn, ảnh thực tế, giới hạn và danh sách file: [Furniture Shop](FurnitureShop/Verification.md). Yêu cầu full campaign trước đó vẫn chưa hoàn tất.

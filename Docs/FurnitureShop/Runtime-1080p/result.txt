@@ -1,0 +1,7 @@
+Unity=6000.3.29f1
+API=Direct3D11
+Resolution=1920x1080
+MainScene=Assets/Scenes/TechStore.unity
+Errors=0
+
+Automated public gameplay callbacks and CharacterController walking; no hardware input/FPS claim.

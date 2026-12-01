@@ -107,3 +107,13 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local safety copies, editor preferences and machine save data
+/[Bb]ackups/
+/[Ll]ocal[Bb]ackup*/
+/.vscode/
+/.vsconfig
+*.bak
+**/isolated-*-save.json
+**/isolated-*-save.json.*
+**/furniture-proof.json

@@ -1,0 +1,20 @@
+[
+  "Assets\\Tests\\Editor\\GameManagerTests.cs",
+  "Assets\\Scripts\\Core\\BusinessBalance.cs",
+  "Assets\\Scripts\\Core\\BusinessCampaign.cs",
+  "Assets\\Scripts\\Core\\FurnitureShop.cs",
+  "Assets\\Scripts\\Core\\GameManager.cs",
+  "Assets\\Scripts\\Gameplay\\AssemblyController.cs",
+  "Assets\\Scripts\\Gameplay\\BusinessStation.cs",
+  "Assets\\Scripts\\Gameplay\\CustomerAI.cs",
+  "Assets\\Scripts\\Gameplay\\ProductInteraction.cs",
+  "Assets\\Scripts\\Services\\AssemblyService.cs",
+  "Assets\\Scripts\\Services\\SalesService.cs",
+  "Assets\\Scripts\\Services\\SaveGameService.cs",
+  "Assets\\Scripts\\UI\\AssemblyUI.cs",
+  "Assets\\Scripts\\UI\\InventoryUI.cs",
+  "Assets\\Scripts\\UI\\MainMenuUI.cs",
+  "Assets\\Scripts\\UI\\PCAssemblyUI.cs",
+  "Assets\\Scripts\\UI\\SalesUI.cs",
+  "Assets\\Scripts\\UI\\TechStoreMiniMap.cs"
+]

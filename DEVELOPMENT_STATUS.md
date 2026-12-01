@@ -5,7 +5,11 @@ Project: `D:\Github\Tech-Store-Simulator\Tech-Store-Visual-Test`.
 Main scene: `Assets/Scenes/TechStore.unity`.
 Unity 6000.3.29f1, URP retained, DirectX 11, Windows x64.
 
-**The full-game request is NOT complete. This is a playable Phase 1 checkpoint, not the final game.** The complete Vietnamese specification is preserved verbatim in [Docs/FullGame-Request.md](Docs/FullGame-Request.md).
+**The full-game request is NOT complete. This checkpoint includes Phase 1 and Furniture Shop, not the final campaign.** The original Vietnamese specification and the Furniture Shop supplement are in [Docs/FullGame-Request.md](Docs/FullGame-Request.md).
+
+## Furniture Shop increment
+
+Implemented in the current main scene: twelve configured prefab/Sprite catalog entries; real wallet purchases, level gates and insufficient-funds rejection; shared receiving slots; physical package carrying/unpacking; owned storage; Build Mode with rotation, collision/entrance/path checks and NavMesh carving; free arrangement; one-time resale at 60% original price; functional management PC, cashier, capacity shelves, lamp and paid/timed furniture maintenance with tool discounts; capped passive decor effects; schema-3 save/load with schema-1/2 compatibility. This does not complete campaign level progression or customer-device repairs. See [usage and scope](Docs/FurnitureShop/README.md) and [verification](Docs/FurnitureShop/Verification.md).
 
 ## Implemented and integrated
 
@@ -20,7 +24,7 @@ Unity 6000.3.29f1, URP retained, DirectX 11, Windows x64.
 - Street customer follows NavMesh to stocked startup shelves, reserves a queue position, waits at the counter and exits through the street after payment or patience timeout. Closed stores do not spawn new customers.
 - Player checkout: scan → receive payment → enter exact change (card: zero) → confirm. Existing SalesService commits stock/revenue only on valid completion. Repeated confirmation cannot pay the same ticket twice.
 - Day/time, opening/closing, a basic end-day operating charge/summary and end-day save exist. Full recurring finance, interest, arrears and bankruptcy are not implemented.
-- Schema 2 persists campaign debt/day/clock, shipments/box positions, costs and the two implemented achievements. Legacy schema 1 remains readable by SaveGameService. Campaign saves use `tech-store-campaign-v2.json`; the previous `tech-store.json` is preserved, not silently converted into campaign progression.
+- Schema 3 persists campaign data and furniture ownership/pose/status. Schemas 1 and 2 remain readable by SaveGameService. Campaign saves retain `tech-store-campaign-v2.json` for migration in place; the previous `tech-store.json` is preserved, not silently converted into campaign progression.
 - Main/pause menu has Vietnamese controls and working settings for volume, sensitivity, resolution, fullscreen and quality. Shift runs; Ctrl or C crouches. UI locks look controls. Mini map marks the startup shop and receiving area.
 
 ## Phase coverage
@@ -28,7 +32,7 @@ Unity 6000.3.29f1, URP retained, DirectX 11, Windows x64.
 | Phase | Actual status |
 |---|---|
 | 1 — core business loop | Integrated and automatically tested; physical NPC/cashier loop also executed in Windows development build. Manual acceptance of every control/UI combination remains. |
-| 2 — used devices, diagnosis/repair, resale, campaign PC assembly, Build Mode | **Not implemented.** Repair table is a prop. Existing TV4 assembly remains in source/legacy scenes; campaign access is gated and its stock/cost integration is not complete. |
+| 2 — used devices, diagnosis/repair, resale, campaign PC assembly, Build Mode | **Partial:** purchased-furniture Build Mode and furniture maintenance implemented. Used devices/customer repairs remain absent. Existing TV4 assembly remains in source/legacy scenes; campaign access is gated and its stock/cost integration is not complete. |
 | 3 — employees, complete finance/debt schedule, reputation, quests, Level 1→5, property purchase | **Not implemented.** Initial loan/day/cost fields are foundations only. No paid upgrades, staff AI or property ownership UI exists. |
 | 4 — full achievements, all ten end conditions, completion/bankruptcy, cinematics, victory/game-over | **Not implemented.** Only first-order and first-sale achievements exist. No TECH EMPIRE achievement, GameCompleted or final ending is claimed. |
 | 5 — product polish/performance/release | Existing district, signage and map retained; campaign UI/boxes improved. Audio, final cinematic, full localization of remaining legacy screens, performance profiling and release acceptance remain. Build supplied is a **development** build. |
@@ -46,7 +50,7 @@ Unity 6000.3.29f1, URP retained, DirectX 11, Windows x64.
 1. Inspect `BusinessCampaign`, `BusinessCampaignUI`, `BusinessBalance`, `BusinessStation`, `TechStoreCampaignInstaller`, schema-2 SaveGameService and the new tests. Do not re-run the older demo/main-map/preview generators; they predate campaign integration.
 2. Finish manual Phase 1 acceptance and expand tests for cash change, full receiving pad, cancelled queue, save while holding, simultaneous queue shifts and day rollover with pending delivery.
 3. Phase 2: add persistent used-device IDs and physical transfer states; negotiate through an actual seller NPC; consume existing ProductService parts for repairs; use one-way repair/retest/list/sell transitions. Integrate actual existing AssemblyService compatibility rules, shared stock and cost before exposing campaign assembly.
-4. Build Mode needs persistent furniture IDs, collision/door/aisle validation, cancellation rollback, stocked-shelf handling and dynamic navigation. Do not implement it as a cosmetic ghost without accounting or persistence.
+4. Extend purchased-furniture Build Mode to future expansion footprints and wall/ceiling attachments. Existing product display shelves remain fixed; purchased reserve shelves change capacity without duplicating ProductService stock.
 5. Before Phase 3 economy, widen FinanceService's lifetime revenue and the corresponding save fields beyond Int32: the current revenue cap can prevent a 1b cumulative-profit end condition at normal wholesale margins. Keep GameManager as the single wallet and provide a tested schema migration.
 6. Configure five paid upgrades/areas, employees that perform actual work, recurring rent/debt/interest, ledger/reports, reputation, quests and property purchase. Preserve existing showroom as the final shop; do not expose Level 6.
 7. Only then implement and test all ten conjunctive victory conditions from the supplied specification, reject developer/test statistics, persist completion, stop all business simulation and add actual ending/game-over flows.

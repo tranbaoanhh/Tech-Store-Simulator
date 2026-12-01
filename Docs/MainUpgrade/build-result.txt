@@ -1,6 +1,6 @@
 Result: Succeeded
 Errors: 0
 Warnings: 185
-Bytes: 206059040
-Duration: 00:00:06.3297793
+Bytes: 206346457
+Duration: 00:00:16.3373360
 Graphics: Direct3D11 only

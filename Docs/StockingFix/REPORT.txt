@@ -1,0 +1,98 @@
+TECH STORE VISUAL TEST - ENGLISH UI AND SHELF STOCKING REPAIR
+
+Scope
+Only Tech-Store-Visual-Test was edited. No scene generator, Create Demo Store,
+map rebuild, NavMesh bake, Git push or merge was run.
+Pre-edit backup: Backups/StockingEnglish-20261201-025252/Assets
+Additional scene backup: Backups/StockingSceneRepair/
+All pre-existing working-tree changes were retained.
+
+Root causes
+1. PlayerController used the first Physics.Raycast collider. The enclosing startup
+   shelf collider intercepted the much smaller BusinessStation stocking collider.
+   These frames did not have ShelfController section bindings.
+2. A visible ProductInteraction intercepted the stocking target and the campaign
+   interaction branch returned a display-only hint instead of stocking.
+3. Scene TMP strings were stored as escaped Unicode. Translating scripts alone
+   did not translate existing CHECKOUT, OPEN/CLOSE, KEYBOARD and MOUSE signs.
+4. OpenHeld toggled a flag without moving a lid. Repeated F closed the box again.
+5. The drop ray started three metres above the camera and could hit the roof
+   rather than the indoor floor.
+
+Implementation
+- Bound the two existing startup shelf frame colliders to their existing mouse,
+  keyboard and SSD display sections. Existing models and positions were retained.
+- Interaction uses a sorted sphere cast with small aim tolerance, ignores player
+  and held-box colliders, and resolves shelf/product components on parents.
+  Walls still block interaction. Product hits route to stocking before buying.
+- E or left click transfers exactly one unit. Right click still returns a unit
+  to a matching open box. Simultaneous E and left click perform one transfer.
+- Closed box, wrong type, full shelf and empty box reject transfers with clear
+  English messages. F is idempotent and moves a real lid; G drops the box.
+- The carried-box HUD shows the product, quantity and contextual keys.
+- ProductService remains the shared saleable shelf stock. Shipment.quantity is
+  goods remaining in that shipment; undelivered shipments remain in transit.
+  There is no additional warehouse quantity in the current campaign schema.
+  Stocking transfers box -> shelf without changing money or order totals.
+- Existing ProductInteraction models are enabled when stock becomes positive;
+  no ProductInteraction or product model is cloned by stocking.
+- The existing save schema keeps box IDs, quantity, position, opened flag and
+  shelf stock. Loading a held box places the same box at its last saved supported
+  world position. It does not restore a floating held object or duplicate goods.
+- Old campaign product display names are refreshed from the English catalog on
+  load, without changing IDs, quantities or save keys.
+- Translated runtime, legacy UI, PC assembly validation, NPC notifications,
+  inventory, error messages, scene labels and scene-generation source strings.
+
+Automated validation (Unity 6000.3.29f1, batchmode/headless)
+- Edit Mode: 45 passed, 0 failed.
+- Full Play Mode: 29 passed, 1 failed, 30 total.
+- Final campaign/box/shelf suite: 6 passed, 0 failed.
+- The remaining full-suite failure is
+  MainStoreUpgradeTests.MainMapHasExpandedFloorCanvasMenuAndNavigableNewZones,
+  line 21: expects GameObject.Find("MainMenuCanvas") to be non-null.
+  The pre-edit backup scene also has no GameObject with that name. The project
+  uses TechStoreMainMenuCanvas. This unrelated legacy assertion was left intact.
+- Covered: real scene shelf-ray resolution, stock visibility through child
+  renderers, duplicate-model prevention, wall occlusion, real lid rotation,
+  repeat-open rejection, wrong shelf, full shelf, empty box, conservation of
+  units, drop/pick, JSON file Save/Load, opened state and visible shelf restore,
+  campaign financial flow, checkout and NPC navigation regression tests.
+- Static tests scan runtime literals and serialized scene/prefab text for
+  Vietnamese, including Unity's escaped Unicode strings.
+- Input action methods and raycast paths were tested programmatically. Physical
+  E/F/G key presses and rendered Game View appearance were not manually tested.
+  No manual PASS is claimed.
+
+Evidence
+Docs/StockingFix/editmode.xml
+Docs/StockingFix/playmode.xml
+Docs/StockingFix/stocking-final.xml
+Corresponding .log files contain Unity compilation and test output.
+modified-files.txt lists changed source/assets and newly added Unity files.
+
+Unity manual test
+1. Open this project in Unity 6000.3.29f1, then Assets/Scenes/TechStore.unity.
+   Let imports finish. Enter Play Mode and click Game View to focus it.
+2. Start New Game. Visit BANK, accept funding and order mouse/keyboard stock
+   using the store computer. Wait for delivery. Existing Continue saves work too.
+3. Aim at a delivery box and press E. Confirm the carried HUD product/count.
+4. Press F. Confirm the lid opens. Press F again: Box Already Open; no extra stock.
+5. Bring mouse stock to the right startup shelf, keyboard stock to the keyboard
+   section of the left shelf (SSD has its own section on the same shelf).
+   Aim at the shelf frame or product and confirm [E] Stock Shelf.
+6. Press E once. Confirm an existing product model appears, In Box decreases by
+   one and saleable shelf stock increases by one. Repeat without exceeding the
+   capacity. Box stock + shelf stock must remain constant before any sale.
+7. Try the other product section: Wrong Shelf Type. Fill a shelf: Shelf Full.
+   Try a closed box: Press F to Open Box. Drain the box: Box Empty.
+8. Press G on a clear floor, walk away and press E to pick up the same box.
+   Verify quantity and opened state remain unchanged.
+9. ESC -> Save Game with an open partly used box and stocked shelves. Load Game
+   or return to Main Menu -> Continue Game. Verify quantities, opened lid and
+   visible shelf display; pick the saved box up from its saved floor position.
+10. Inspect all signs, menus, bank, inventory, tutorial and PC assembly text.
+    Default controls: E pick/interact/stock; F open; G drop; ESC pause/help.
+    If a previous session rebound keys, use ESC -> Settings -> Reset to Default.
+11. In Window -> General -> Test Runner, run EditMode and PlayMode. The known
+    MainMenuCanvas legacy failure above is reported separately, never as PASS.

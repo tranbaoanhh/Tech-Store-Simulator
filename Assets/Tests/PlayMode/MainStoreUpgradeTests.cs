@@ -18,7 +18,7 @@ namespace TechStoreSimulator.Tests
             for(int i=0;i<6;i++)yield return null;
             var floor=GameObject.Find("Floor").GetComponent<Collider>().bounds;
             Assert.GreaterOrEqual(floor.size.x*floor.size.z,144*4);
-            Assert.IsNotNull(GameObject.Find("MainMenuCanvas"));
+            Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType(Type.GetType("TechStoreMainMenuCanvas, Assembly-CSharp",true)),"The installed main/pause menu controller must exist");
             var hud=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).FirstOrDefault(t=>t.name=="Live store HUD");
             Assert.IsNotNull(hud,"HUD must exist, including when intentionally hidden behind the campaign menu");
             Assert.IsNotNull(GameObject.Find("Automatic glass entrance"));Assert.IsNotNull(GameObject.Find("Stockroom partition left"));

@@ -25,7 +25,7 @@ namespace TechStoreSimulator
         public event Action<int> ItemsPurchasedChanged;
         public event Action<string> StatusChanged;
 
-        const string InitialStatus = "Cham E vao san pham de mua.";
+        const string InitialStatus = "Press E on a product to buy.";
         string status = InitialStatus;
 
         void Awake()
@@ -86,26 +86,26 @@ namespace TechStoreSimulator
         {
             if (amount <= 0)
             {
-                ApplyState(Money, ItemsPurchased, "Gia mua phai lon hon 0!");
+                ApplyState(Money, ItemsPurchased, "Purchase price must be greater than zero!");
                 return false;
             }
             if (Money < amount)
             {
-                ApplyState(Money, ItemsPurchased, "Khong du tien!");
+                ApplyState(Money, ItemsPurchased, "Insufficient funds!");
                 return false;
             }
             if (ItemsPurchased == int.MaxValue)
             {
-                ApplyState(Money, ItemsPurchased, "Da dat gioi han so luot mua!");
+                ApplyState(Money, ItemsPurchased, "Purchase count limit reached!");
                 return false;
             }
 
-            ApplyState(Money - amount, ItemsPurchased + 1, "Mua thanh cong!");
+            ApplyState(Money - amount, ItemsPurchased + 1, "Purchase successful!");
             return true;
         }
         public bool TryDebit(int amount,string message)
         {
-            if(amount<=0 || Money<amount){SetStatus("Không đủ tiền hoặc chi phí không hợp lệ.");return false;}
+            if(amount<=0 || Money<amount){SetStatus("Insufficient funds or invalid cost.");return false;}
             ApplyState(Money-amount,ItemsPurchased,message);return true;
         }
         public bool TryCredit(int amount,string message)
@@ -118,11 +118,11 @@ namespace TechStoreSimulator
         {
             if (money < 0 || itemsPurchased < 0)
             {
-                ApplyState(Money, ItemsPurchased, "Du lieu khoi phuc khong hop le!");
+                ApplyState(Money, ItemsPurchased, "Invalid restore data!");
                 return false;
             }
 
-            ApplyState(money, itemsPurchased, "Da khoi phuc tien va so luot mua.");
+            ApplyState(money, itemsPurchased, "Money and purchase count restored.");
             return true;
         }
 
@@ -155,7 +155,7 @@ namespace TechStoreSimulator
 
         public bool TrySell(string productId, int quantity, out Order order, out string error)
         {
-            if (Sales == null) { order = null; error = "Dich vu ban hang chua san sang."; SetStatus(error); return false; }
+            if (Sales == null) { order = null; error = "Sales service is not ready."; SetStatus(error); return false; }
             bool success = Sales.TrySell(productId, quantity, int.MaxValue - Money, out order, out error);
             SetStatus(error);
             if (success)
@@ -168,7 +168,7 @@ namespace TechStoreSimulator
 
         public bool TrySell(string productId, int quantity, int customerBudget, out Order order, out string error)
         {
-            if (Sales == null) { order = null; error = "Dich vu ban hang chua san sang."; SetStatus(error); return false; }
+            if (Sales == null) { order = null; error = "Sales service is not ready."; SetStatus(error); return false; }
             bool success = Sales.TrySell(productId, quantity, Mathf.Min(customerBudget, int.MaxValue - Money), out order, out error);
             SetStatus(error);
             if (success)
@@ -182,7 +182,7 @@ namespace TechStoreSimulator
         public bool TryBuy(string id)
         {
             if (!Products.TryGet(id, out Product p) || p.price <= 0 || p.stock < 1 || Money < p.price || ItemsPurchased == int.MaxValue)
-            { SetStatus("Khong the mua: kiem tra tien, gia va ton kho."); return false; }
+            { SetStatus("Cannot buy: check money, price and stock."); return false; }
             // Commit stock before publishing wallet events.
             if (!Products.TryRemoveStock(id, 1)) return false;
             TrySpend(p.price);
@@ -192,9 +192,9 @@ namespace TechStoreSimulator
 
         public bool Restock(string id)
         {
-            if (!Products.TryGet(id, out Product p) || p.stock == int.MaxValue || p.price <= 0 || Money < p.price) { SetStatus("Khong the nhap hang."); return false; }
+            if (!Products.TryGet(id, out Product p) || p.stock == int.MaxValue || p.price <= 0 || Money < p.price) { SetStatus("Cannot order stock."); return false; }
             if (!Products.AddStock(id, 1)) return false;
-            ApplyState(Money - p.price, ItemsPurchased, "Da nhap them 1 san pham.");
+            ApplyState(Money - p.price, ItemsPurchased, "Ordered one product.");
             foreach (var display in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (display.ProductId == id) display.RefreshVisibility();
             return true;
@@ -204,7 +204,7 @@ namespace TechStoreSimulator
         {
             var player = FindFirstObjectByType<PlayerController>();
             var campaign=GetComponent<BusinessCampaign>();
-            return new StoreSave { version=campaign?2:1,campaign=campaign?campaign.Snapshot():null,money = Money, purchases = ItemsPurchased,
+            return new StoreSave { version=campaign?3:1,campaign=campaign?campaign.Snapshot():null,money = Money, purchases = ItemsPurchased,
                 revenue = Finance.Revenue, sales = Finance.CompletedSales,
                 products = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(Products.Products, p => new Product { id = p.id, displayName = p.displayName, category = p.category, price = p.price, stock = p.stock })),
                 hasPosition = player != null, position = player != null ? player.transform.position : Vector3.zero };
@@ -212,6 +212,7 @@ namespace TechStoreSimulator
         public void Restore(StoreSave data)
         {
             SaveGameService.Validate(data);
+            if(data.campaign!=null && GetComponent<BusinessCampaign>())FurnitureShop.Validate(data.campaign,GetComponent<BusinessCampaign>().balance);
             Products.Replace(data.products);
             Finance.Restore(data.revenue, data.sales);
             TryRestoreState(data.money, data.purchases);
@@ -233,9 +234,9 @@ namespace TechStoreSimulator
 
         void OnGUI()
         {
-            if (!showPrototypeHUD || Instance != this) return;
+            if (!showPrototypeHUD || Instance != this || MainMenuUI.IsOpen) return;
             GUI.Box(new Rect(15, 15, 360, 92), "TECH STORE SIMULATOR - PROTOTYPE");
-            GUI.Label(new Rect(30, 42, 330, 22), "Tien: " + Money.ToString("N0") + " VND | Da mua: " + ItemsPurchased);
+            GUI.Label(new Rect(30, 42, 330, 22), "Money: " + Money.ToString("N0") + " VND | Purchased: " + ItemsPurchased);
             GUI.Label(new Rect(30, 66, 330, 22), status);
         }
     }

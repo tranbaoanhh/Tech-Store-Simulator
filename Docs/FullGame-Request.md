@@ -1033,3 +1033,19 @@ Tech Store Simulator phải là một game có hành trình hoàn chỉnh, từ 
 Khi đạt đủ các điều kiện thành tựu cuối cùng, người chơi chính thức phá đảo game và kết thúc hành trình.
 
 Hãy bắt đầu phân tích project hiện tại và triển khai trực tiếp ngay bây giờ.
+
+## Bổ sung bắt buộc — Furniture Shop (yêu cầu tích hợp tiếp theo)
+
+Tích hợp trực tiếp vào game hiện tại; không xây dựng lại game và không làm mất các chức năng đã có.
+
+- Cửa hàng nội thất trực tuyến truy cập từ máy tính quản lý: bàn, ghế, kệ hàng, tủ kính, quầy thanh toán, máy tính, bàn sửa chữa, dụng cụ kỹ thuật, đèn, cây và đồ trang trí.
+- Mỗi mặt hàng có tên, ảnh, giá, kích thước, công dụng, cấp mở khóa và prefab. Tất cả giá và điều kiện mở khóa chỉnh trong GameBalanceConfig.
+- Xác nhận mua trừ tiền từ tài khoản hiện có; thiếu tiền phải từ chối. Không tạo ví hay dịch vụ dữ liệu trùng lặp.
+- Giao kiện tới khu nhận hàng; người chơi trực tiếp mang kiện vào cửa hàng, mở kiện và lắp qua Build Mode.
+- Chỉ đặt đồ đã sở hữu. Di chuyển, xoay và sắp xếp đồ sở hữu miễn phí; kiểm tra collider, cửa, lối đi và NavMesh.
+- Thu hồi vào kho hoặc bán lại mặc định 60% giá mua ban đầu; mỗi ID chỉ được bán một lần, không hoàn tiền lặp.
+- Máy tính, quầy thanh toán, bàn bảo trì và dụng cụ phải có chức năng thực tế. Phạm vi bảo trì nội thất không thay thế yêu cầu hệ thống sửa chữa thiết bị khách hàng trong phần phát triển đầy đủ.
+- Đồ cao cấp khóa theo cấp cửa hàng. Đồ trang trí tăng nhẹ hài lòng/uy tín có giới hạn; không cộng thưởng vĩnh viễn khi đặt/thu hồi liên tục.
+- Lưu toàn bộ quyền sở hữu, trạng thái kiện/kho/đã đặt/đã bán, vị trí, góc xoay và tình trạng thiết bị trong Save Game hiện có. Nâng schema có tương thích bản lưu cũ.
+- Tích hợp chi phí nội thất vào tài chính; kiểm thử thiếu tiền, khóa cấp, nhận hàng, vị trí đặt, di chuyển miễn phí, bán lại, lưu/tải, chống nhân bản và hồi quy gameplay.
+- Thực thi Editor Script nếu dùng, lưu Scene chính Assets/Scenes/TechStore.unity, chạy Unity 6000.3.29f1 DirectX 11, Play Mode và Windows x64 nếu hỗ trợ. Báo cáo đúng bằng chứng và hạn chế; không push/merge hay xóa backup.

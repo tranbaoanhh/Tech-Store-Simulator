@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27,6296207">
+  <test-suite type="TestSuite" id="1045" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27.629621" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1039" name="TechStoreSimulator.PlayModeTests.dll" fullname="D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Library/ScriptAssemblies/TechStoreSimulator.PlayModeTests.dll" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27.621236" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="16244" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1040" name="TechStoreSimulator" fullname="TechStoreSimulator" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27.620335" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1041" name="Tests" fullname="TechStoreSimulator.Tests" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27.619745" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="BusinessCampaignTests" fullname="TechStoreSimulator.Tests.BusinessCampaignTests" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:35Z" duration="27.618114" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1004" name="CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" methodname="CampaignSnapshotRestoresBoxesWithoutDuplicatingStock" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="269807964" result="Passed" start-time="2026-11-30 20:29:07Z" end-time="2026-11-30 20:29:08Z" duration="1.029508" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" methodname="DropPickAndDiskSaveRestoreOpenedBoxAndVisibleShelf" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="1216436751" result="Passed" start-time="2026-11-30 20:29:08Z" end-time="2026-11-30 20:29:09Z" duration="0.713163" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" methodname="LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="2105410541" result="Passed" start-time="2026-11-30 20:29:09Z" end-time="2026-11-30 20:29:10Z" duration="0.677449" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="OpenWrongShelfFullAndEmptyConserveUnits" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.OpenWrongShelfFullAndEmptyConserveUnits" methodname="OpenWrongShelfFullAndEmptyConserveUnits" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="1969721110" result="Passed" start-time="2026-11-30 20:29:10Z" end-time="2026-11-30 20:29:11Z" duration="0.679051" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="ShelfFrameAndExistingProductResolveSameSection" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.ShelfFrameAndExistingProductResolveSameSection" methodname="ShelfFrameAndExistingProductResolveSameSection" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="1460085846" result="Passed" start-time="2026-11-30 20:29:11Z" end-time="2026-11-30 20:29:11Z" duration="0.708435" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="StreetCustomerWaitsForRealCashierBeforeAnyIncome" fullname="TechStoreSimulator.Tests.BusinessCampaignTests.StreetCustomerWaitsForRealCashierBeforeAnyIncome" methodname="StreetCustomerWaitsForRealCashierBeforeAnyIncome" classname="TechStoreSimulator.Tests.BusinessCampaignTests" runstate="Runnable" seed="276117962" result="Passed" start-time="2026-11-30 20:29:11Z" end-time="2026-11-30 20:29:35Z" duration="23.796671" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/Admin/AppData/LocalLow/DefaultCompany/TechStoreSimulator\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

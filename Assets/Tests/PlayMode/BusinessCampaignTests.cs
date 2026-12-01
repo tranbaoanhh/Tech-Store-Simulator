@@ -9,7 +9,7 @@ using UnityEngine.TestTools;
 
 namespace TechStoreSimulator.Tests
 {
-    public sealed class BusinessCampaignTests
+    public sealed partial class BusinessCampaignTests
     {
         Component campaign,manager;Type campaignType,managerType;object balance;float oldDelivery,oldInterval;
         object Get(object obj,string field)=>obj.GetType().GetField(field).GetValue(obj);
@@ -23,6 +23,14 @@ namespace TechStoreSimulator.Tests
             campaignType=Type.GetType("TechStoreSimulator.BusinessCampaign, Assembly-CSharp",true);managerType=Type.GetType("TechStoreSimulator.GameManager, Assembly-CSharp",true);manager=(Component)managerType.GetProperty("Instance").GetValue(null);campaign=manager.GetComponent(campaignType);
             balance=Get(campaign,"balance");oldDelivery=(float)Get(balance,"deliverySeconds");oldInterval=(float)Get(balance,"customerInterval");balance.GetType().GetField("deliverySeconds").SetValue(balance,.1f);balance.GetType().GetField("customerInterval").SetValue(balance,100f);
             var menu=manager.GetComponent(Type.GetType("TechStoreSimulator.MainMenuUI, Assembly-CSharp",true));Call(menu,"BeginAcceptedCampaign");yield return null;
+            Assert.AreEqual((int)Get(balance,"savings"),Money,"Starting must not automatically borrow or pay rent");
+            Assert.AreEqual(0,Get(State,"debt"));
+            var stationType=Type.GetType("BusinessStation, Assembly-CSharp",true);
+            Component bank=null;foreach(Component station in UnityEngine.Object.FindObjectsByType(stationType,FindObjectsSortMode.None))if(Get(station,"kind").ToString()=="Bank")bank=station;
+            Assert.IsNotNull(bank);
+            var player=(Component)UnityEngine.Object.FindFirstObjectByType(Type.GetType("TechStoreSimulator.PlayerController, Assembly-CSharp",true));
+            var body=player.GetComponent<CharacterController>();body.enabled=false;player.transform.position=bank.transform.position+Vector3.back*2;body.enabled=true;
+            Assert.IsTrue((bool)Call(campaign,"AcceptBankFunding"));
         }
         [UnityTest] public IEnumerator LoanDeliveryStockingAndManualCheckoutConserveGoodsAndMoney()
         {
@@ -56,7 +64,7 @@ namespace TechStoreSimulator.Tests
             Call(campaign,"Order",new Dictionary<string,int>{{"keyboard",3}});yield return new WaitForSeconds(.2f);
             var shipments=(IList)Get(State,"shipments");string id=(string)Get(shipments[0],"id");Call(campaign,"PickBox",id);Call(campaign,"OpenHeld");Call(campaign,"StockHeld","keyboard");var snapshot=Call(manager,"Capture");
             Call(campaign,"StockHeld","keyboard");Assert.AreEqual(2,Stock("keyboard"));Call(manager,"Restore",snapshot);yield return null;Assert.AreEqual(1,Stock("keyboard"));
-            var restored=(IList)Get(State,"shipments");Assert.AreEqual(1,restored.Count);Assert.AreEqual(id,Get(restored[0],"id"));Assert.AreEqual(2,Get(restored[0],"quantity"));Assert.AreEqual(2,Get(snapshot,"version"));
+            var restored=(IList)Get(State,"shipments");Assert.AreEqual(1,restored.Count);Assert.AreEqual(id,Get(restored[0],"id"));Assert.AreEqual(2,Get(restored[0],"quantity"));Assert.AreEqual(3,Get(snapshot,"version"));
             var validate=Type.GetType("TechStoreSimulator.SaveGameService, Assembly-CSharp",true).GetMethod("Validate");Assert.DoesNotThrow(()=>validate.Invoke(null,new[]{snapshot}));
         }
         [UnityTearDown] public IEnumerator Cleanup()

@@ -233,3 +233,6 @@ Trong các phiên bản tiếp theo, dự án có thể bổ sung:
 *Software Engineering Student Project*
 
 **Developed with Unity 6.3 LTS and C#**
+# Furniture Shop increment
+
+The main gameplay scene includes an online furniture shop via the management computer, physical deliveries, owned-furniture Build Mode, free arrangement/storage, one-time resale and persistent ownership. See [Furniture Shop controls and scope](Docs/FurnitureShop/README.md) and [actual verification](Docs/FurnitureShop/Verification.md). The comprehensive campaign remains unfinished; this increment does not claim its later progression or ending.

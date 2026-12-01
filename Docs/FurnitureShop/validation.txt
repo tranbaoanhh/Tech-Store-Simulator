@@ -1,0 +1,5 @@
+Project=D:/Github/Tech-Store-Simulator/Tech-Store-Visual-Test/Assets
+Scene=Assets/Scenes/TechStore.unity
+DuplicateGUIDGroups=0
+MissingSceneMaterials=0
+MainSceneEnabled=True

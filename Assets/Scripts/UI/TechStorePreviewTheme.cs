@@ -55,7 +55,7 @@ public sealed class TechStorePreviewTheme : MonoBehaviour
             if(campaign && campaign.Data.started)
             {
                 int minutes=480+(int)(campaign.Data.clock/campaign.balance.secondsPerGameMinute);
-                hud.text=$"<color=#29E8E0>{manager.Money:N0} VNĐ</color>\nNgày {campaign.Data.day} • {minutes/60%24:00}:{minutes%60:00} • {(campaign.Data.open?"Đang mở cửa":"Đang đóng cửa")}\n{campaign.Objective}";
+                hud.text=$"<color=#29E8E0>{manager.Money:N0} VND</color>\nDay {campaign.Data.day} • {minutes/60%24:00}:{minutes%60:00} • {(campaign.Data.open?"Open":"Closed")}\n{campaign.Objective}";
                 return;
             }
             var text=new System.Text.StringBuilder("<color=#29E8E0>STORE OPERATIONS</color>\n");

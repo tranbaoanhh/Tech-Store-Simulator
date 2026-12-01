@@ -36,7 +36,7 @@ public class PCComponentData
     public int performanceScore;
     public int wattage;
 
-    [Header("Thong so tuong thich (Chi dien theo loai linh kien)")]
+    [Header("Compatibility specifications (per component type)")]
     public CpuSocket cpuSocket;
     public RamType ramType;
     public int ramCapacityGB;

@@ -27,7 +27,10 @@ Images are offscreen camera/Canvas renders from the real player. They do not pro
 
 - Manual acceptance of all UI/control combinations, keyboard remapping, held-box edge cases, accessibility and prolonged sessions.
 - Full load migration from legacy showroom progress into a campaign. Legacy save is preserved instead.
-- Used-device/repair/Build Mode/employee/progression/ending flows: not implemented, no PASS claimed.
+- Used-device/customer-device repair/employee/progression/ending flows: not implemented, no PASS claimed. Purchased-furniture Build Mode and maintenance have separate implementation and test evidence in [Furniture Shop verification](Docs/FurnitureShop/Verification.md).
 - All ten victory conditions, bankruptcy, ending cinematics, final release build and real-window 60 FPS at 1080p: not implemented or not verified.
 
 See [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) for precise continuation work. This report does not certify the full-game request as complete.
+# Furniture Shop verification — 2026-12-01
+
+Latest complete suites: **40/40 Edit Mode** and **27/27 Play Mode** passed. Windows x64 Development build succeeded, DirectX 11 only, 0 build errors / 185 warnings. Automated exe runs completed with 0 harness errors at 1920×1080 and 1280×720, including physical delivery transport, placement, persistent ownership and one-time 60% resale. Actual screenshots, XML, limitations and full evidence: [Furniture Shop verification](Docs/FurnitureShop/Verification.md). Sustained FPS and hardware-input acceptance are unverified.

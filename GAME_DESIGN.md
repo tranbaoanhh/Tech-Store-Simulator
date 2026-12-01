@@ -20,6 +20,11 @@ The campaign filename is separate from the legacy showroom save to avoid falsely
 
 ## Full target still to implement
 
-Used-device seller NPCs, repair/diagnosis and resale, shared-stock PC assembly, furniture placement, optional working employees, five paid shop stages, property acquisition, debt schedule, reputation/quests, all achievements, bankruptcy and ending cinematics remain future work. The final target has no Level 6 or endless mode.
+Used-device seller NPCs, customer-device repair/diagnosis and resale, shared-stock PC assembly, optional working employees, five paid shop stages, property acquisition, debt schedule, full reputation/quests, all achievements, bankruptcy and ending cinematics remain future work. Purchased-furniture placement and capped decor reputation are implemented in the Furniture Shop increment below. The final target has no Level 6 or endless mode.
 
 Victory must eventually require all ten conditions simultaneously: Level 5; debt zero; property owned; 1b VNĐ cumulative net profit; reputation 95; 500 customers; 50 repaired devices sold; 20 assembled PCs sold; full primary catalog unlocked; 30 consecutive profitable days. None of that completion flow is currently exposed or reported as working.
+# Furniture Shop increment
+
+The management computer now links to an online furniture catalog. Buy → delayed delivery → E carry package → F unpack indoors → B choose owned item → Build Mode → arrange/store/sell. R rotates, left click places, right click/Esc cancels. Placement requires a closed, empty store and clear entrance/shelf/cashier paths. Purchased objects use real colliders and NavMesh obstacles.
+
+Computer and checkout devices connect to existing management/payment services; repair benches perform paid, timed maintenance of owned furniture, assisted by technical tools. Shelves extend existing stock capacity with a cap. Decor bonuses are derived from current placed ownership rather than cumulative placement events. This increment does not implement customer-device repair jobs or the remaining campaign progression. Detailed behavior: [Furniture Shop](Docs/FurnitureShop/README.md).

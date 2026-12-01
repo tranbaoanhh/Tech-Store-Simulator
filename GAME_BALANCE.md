@@ -31,3 +31,8 @@ Loan/capital credits do not count as sales. Supplier product costs are cash spen
 A proof order of two mice and one keyboard costs 575,000 VNĐ including shipping: 55,000,000 → 54,425,000 cash. One mouse sale adds 200,000: 54,625,000 cash, 200,000 revenue and 140,000 COGS. One mouse remains on the shelf and the keyboard remains boxed.
 
 Still unimplemented: recurring monthly rent, interest, amortization/debt payments, wages, upgrade/property prices, arrears/grace recovery and complete weekly/monthly reports. The full-game thresholds remain in the supplied specification and must be moved into tested configuration during later phases; the current class does not implement a final victory check.
+# Furniture Shop balance
+
+`BusinessBalance : GameBalanceConfig` preserves the single asset `Assets/Settings/BusinessBalance.asset`. Per-definition fields: ID, name, purpose, floor footprint/height, purchase price, unlock level, prefab, icon and comfort. Global defaults: resale 60% original purchase price; delivery 30,000 VNĐ and 20 game seconds; maintenance 20,000 VNĐ / 8 game seconds; placed tool cart halves maintenance costs/time; maximum comfort 5, maximum rewarded copies per definition 2; patience uplift capped at 8%. Shelves/cabinets add 2 capacity each, capped at +8.
+
+Furniture purchase value is an asset cash outflow rather than product cost-of-goods. Delivery and maintenance are expenses. Resale adds wallet cash without recording product revenue; disposal loss is original cost minus resale. Existing records retain original price/resale across balance edits. No additional wallet exists.
