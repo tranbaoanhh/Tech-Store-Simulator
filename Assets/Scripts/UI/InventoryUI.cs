@@ -14,12 +14,12 @@ namespace TechStoreSimulator
         public void ShowProductInfo(Product product) {
             if (product == null) return;
             OpenInventory();
-            if (inventoryText != null) inventoryText.text = product.displayName + " | " + product.price.ToString("N0") + " VND | On Shelf: " + product.stock;
+            if (inventoryText != null) inventoryText.text = GameLanguage.ProductName(product.id,product.displayName) + " | " + product.price.ToString("N0") + " VND | Trên kệ: " + product.stock;
         }
         public void RefreshInventory() {
             if (inventoryText == null || GameManager.Instance == null) return;
-            var text = new System.Text.StringBuilder("TECH STORE - INVENTORY\n");
-            foreach (var p in GameManager.Instance.Products.Products) text.AppendLine(p.displayName + " | " + p.price.ToString("N0") + " VND | On Shelf: " + p.stock);
+            var text = new System.Text.StringBuilder("KHO HÀNG CỬA HÀNG CÔNG NGHỆ\n");
+            foreach (var p in GameManager.Instance.Products.Products) text.AppendLine(GameLanguage.ProductName(p.id,p.displayName) + " | " + p.price.ToString("N0") + " VND | Trên kệ: " + p.stock);
             inventoryText.text = text.ToString();
         }
         void Start() {
@@ -35,15 +35,15 @@ namespace TechStoreSimulator
             global::TechStorePreviewTheme.Apply();
             if (!visible || GameManager.Instance == null) return;
             GUILayout.BeginArea(new Rect(Screen.width - 360, 20, 345, Mathf.Min(500, Screen.height - 40)), GUI.skin.box);
-            GUILayout.Label("INVENTORY - I to close");
+            GUILayout.Label("KHO HÀNG - Nhấn I để đóng");
             scroll = GUILayout.BeginScrollView(scroll);
             foreach (var p in GameManager.Instance.Products.Products) {
-                GUILayout.Label(p.displayName + " | " + p.price.ToString("N0") + " VND | On Shelf: " + p.stock);
+                GUILayout.Label(GameLanguage.ProductName(p.id,p.displayName) + " | " + p.price.ToString("N0") + " VND | Trên kệ: " + p.stock);
                 if (MainMenuUI.IsOpen) {
                     GUILayout.BeginHorizontal();
-                    if (GUILayout.Button("Order +1")) GameManager.Instance.Restock(p.id);
-                    if (GUILayout.Button("Price +10,000") && p.price <= int.MaxValue - 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price + 10000);
-                    if (GUILayout.Button("Price -10,000") && p.price > 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price - 10000);
+                    if (GUILayout.Button("Nhập thêm 1")) GameManager.Instance.Restock(p.id);
+                    if (GUILayout.Button("Giá +10.000") && p.price <= int.MaxValue - 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price + 10000);
+                    if (GUILayout.Button("Giá -10.000") && p.price > 10000) GameManager.Instance.Products.UpdatePrice(p.id, p.price - 10000);
                     GUILayout.EndHorizontal();
                 }
             }

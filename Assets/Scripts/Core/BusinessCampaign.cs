@@ -7,18 +7,24 @@ namespace TechStoreSimulator
 {
     [Serializable] public sealed class Shipment
     {
-        public string id,orderId,productId;public int quantity;public float due;public bool arrived,opened;
+        public string id,orderId,productId;public int quantity;public float due,remainingDeliverySeconds;public bool arrived,opened,deliveryTimerStarted;
         public Vector3 position;
     }
+    [Serializable] public sealed class StarterShelfPlacement
+    {public string shelfName;public Vector3 position;public float yaw;}
     [Serializable] public sealed class BusinessState
     {
-        public bool started,open,bankFundingAccepted;public int level=1,debt,day=1,tutorial,salesTowardNextLevel;
+        public bool started,open,bankFundingAccepted,expansionPurchased,cashierHired;public int level=1,debt,day=1,tutorial,salesTowardNextLevel,expansionLevel;
         public float clock;public long costOfGoods,expenses;public int orders,served,scans;
-        public int dayRevenue;public long dayCost;public string lastSummary="";
+        public int dayRevenue;public long dayCost,dayCostOfGoods,dayRentCost,dayElectricityCost,dayWagesCost;public int rentDaysRemaining;public bool rentScheduleInitialized;public string lastSummary="";
+        public string marketProductId="gpu",marketHeadline="Thị trường ổn định";public float marketCostMultiplier=1f;
+        public int licenseSchemaVersion;public List<string> licenses;
         public List<Shipment> shipments=new List<Shipment>();public List<string> achievements=new List<string>();
         public List<ShelfStockAllocation> shelves=new List<ShelfStockAllocation>();
         public List<FurnitureRecord> furniture=new List<FurnitureRecord>();
-        public long furnitureSpent,furnitureResale;
+        public List<StarterShelfPlacement> starterShelfPlacements=new List<StarterShelfPlacement>();
+        public bool starterCheckoutMoved;public Vector3 starterCheckoutPosition;public float starterCheckoutYaw;
+        public long furnitureSpent,furnitureResale,expansionSpent;
         public string activeCheckout="";
     }
     public sealed class CheckoutTicket
@@ -30,6 +36,7 @@ namespace TechStoreSimulator
     // Owns campaign workflow, never a second wallet or product inventory.
     public sealed partial class BusinessCampaign : MonoBehaviour
     {
+        public const int RentCycleDays=30;
         public BusinessBalance balance;
         public BusinessState Data {get;private set;}=new BusinessState();
         public bool UIOpen {get;private set;}
@@ -40,18 +47,57 @@ namespace TechStoreSimulator
         public BusinessCampaignUI UI {get;private set;}
         readonly List<CheckoutTicket> queue=new List<CheckoutTicket>();
         readonly Dictionary<string,GameObject> boxes=new Dictionary<string,GameObject>();
+        GameObject expansionShell;
         float nextCustomer;
+        int pendingCustomerArrivals;
+        float cashierServiceTimer;
         GameManager Manager=>GetComponent<GameManager>();
         public CheckoutTicket Front=>queue.FirstOrDefault(t=>!t.completed&&!t.cancelled);
         public long NetProfit=>(long)Manager.Finance.Revenue-Data.costOfGoods-Data.expenses;
         public int MaximumStoreLevel=>Mathf.Clamp(balance.maximumStoreLevel,1,5);
+        public int MaximumExpansionLevel=>Mathf.Clamp(balance.maximumStoreExpansionLevel,1,8);
+        public int NextExpansionCost=>(int)Math.Min(int.MaxValue,(long)Mathf.Max(1,balance.storeExpansionCost)*(Data.expansionLevel+1));
+        public float StoreWidth=>7f+2f*Mathf.Clamp(Data.expansionLevel,0,MaximumExpansionLevel);
+        public float StoreDepth=>6f+2f*Mathf.Clamp(Data.expansionLevel,0,MaximumExpansionLevel);
         public int SalesToNextLevel=>Data.level>=MaximumStoreLevel?0:Math.Max(0,Math.Max(1,balance.salesPerLevel)-Data.salesTowardNextLevel);
+        public string CurrentTime
+        {
+            get
+            {
+                int openHour=Mathf.Clamp(balance.openingHour,0,22);
+                int closeHour=Mathf.Clamp(balance.closingHour,openHour+1,23);
+                float secondsPerMinute=Mathf.Max(.01f,balance.secondsPerGameMinute);
+                int elapsedMinutes=Mathf.FloorToInt(Data.clock/secondsPerMinute);
+                int totalMinutes=Mathf.Min(closeHour*60,openHour*60+elapsedMinutes);
+                return (totalMinutes/60).ToString("00")+":"+(totalMinutes%60).ToString("00");
+            }
+        }
+        float ClosingTimeSeconds
+        {
+            get
+            {
+                int openHour=Mathf.Clamp(balance.openingHour,0,22);
+                int closeHour=Mathf.Clamp(balance.closingHour,openHour+1,23);
+                return (closeHour-openHour)*60f*Mathf.Max(.01f,balance.secondsPerGameMinute);
+            }
+        }
         public SupplierProduct Offer(string id)=>balance.catalog.FirstOrDefault(p=>p.id==id);
-        public string Objective=>!Data.bankFundingAccepted && Data.debt==0?"Walk to the BANK desk outside the store. Press E to apply for startup funding.":Data.tutorial==0?"Order products at the store computer.":Data.tutorial==1?"Collect and open a delivery box.":Data.tutorial==2?"Stock the matching shelf with an opened box.":Data.tutorial==3?"Open your store at the store sign.":Data.served==0?"Serve your first customer at checkout.":"Continue trading, close the store and end the day.";
+        public SupplierLicense License(string id)=>balance.licenses?.FirstOrDefault(license=>license.id==id);
+        public bool HasLicense(string id)=>string.IsNullOrEmpty(id)||Data.licenses!=null&&Data.licenses.Contains(id);
+        public bool CanAccessProduct(string productId)
+        {
+            var offer=Offer(productId);
+            return offer!=null&&offer.unlockLevel<=Data.level&&HasLicense(offer.licenseId);
+        }
+        public string Objective=>!Data.bankFundingAccepted && Data.debt==0?"Đến quầy ngân hàng bên ngoài cửa hàng. Nhấn E để nhận khoản vay khởi nghiệp.":Data.tutorial==0?"Đặt sản phẩm bằng máy tính trong cửa hàng.":Data.tutorial==1?"Nhận và mở một thùng hàng.":Data.tutorial==2?"Mua kệ rồi xếp sản phẩm từ thùng đã mở.":Data.tutorial==3?"Đến bảng cửa hàng và mở cửa.":Data.served==0?"Phục vụ vị khách đầu tiên tại quầy thanh toán.":"Tiếp tục kinh doanh, đóng cửa và kết thúc ngày.";
         void Awake(){UI=gameObject.AddComponent<BusinessCampaignUI>();UI.campaign=this;if(!GetComponent<FurnitureShop>())gameObject.AddComponent<FurnitureShop>();}
         public void Begin()
         {
-            ClearRuntime();Data=new BusinessState{started=true};
+            ClearRuntime();Data=new BusinessState{started=true,marketProductId="gpu",marketHeadline="Thị trường ổn định",marketCostMultiplier=1f,licenseSchemaVersion=1,licenses=new List<string>()};
+            HideLegacyDisplayFixtures();
+            GetComponent<FurnitureShop>().RestoreStarterShelfPlacements(Data.starterShelfPlacements);
+            GetComponent<FurnitureShop>().RestoreStarterCheckoutPlacement();
+            ApplyStoreExpansionArea();
             GetComponent<FurnitureShop>().RestoreCheckout();
             Manager.Products.Replace(balance.catalog.Select(p=>new Product{id=p.id,displayName=p.title,category=p.category,price=p.retail,stock=0}));
             Manager.TryRestoreState(balance.savings,0);Manager.Finance.Restore(0,0);
@@ -60,6 +106,21 @@ namespace TechStoreSimulator
             RefreshDisplays();Tell("Walk to the BANK desk outside the store to apply for startup funding.");
         }
         public void SetUI(bool value){UIOpen=value;StoreUIInput.RefreshCursor();}
+        public bool PurchaseLicense(string licenseId)
+        {
+            var license=License(licenseId);
+            if(!Data.started||license==null||string.IsNullOrWhiteSpace(license.id)||license.price<0||license.requiredLevel<1)
+            {Tell("Không tìm thấy giấy phép hợp lệ.");return false;}
+            if(Data.licenses==null){Tell("Dữ liệu giấy phép bị thiếu. Hãy tải lại trò chơi.");return false;}
+            if(Data.licenses.Contains(license.id)){Tell("Bạn đã sở hữu giấy phép này.");return false;}
+            if(Data.level<license.requiredLevel){Tell("Cần cửa hàng cấp "+license.requiredLevel+" để mua giấy phép này.");return false;}
+            if(Data.expenses>long.MaxValue-license.price){Tell("Không thể ghi nhận chi phí giấy phép.");return false;}
+            if(license.price>0&&!Manager.TryDebit(license.price,"Mua giấy phép bán hàng: "+license.title))
+            {Tell("Không đủ tiền mua giấy phép này.");return false;}
+            Data.licenses.Add(license.id);Data.expenses+=license.price;
+            Tell("Đã mua "+license.title+". Các sản phẩm được cấp phép đã mở khóa.");
+            return true;
+        }
         public bool AcceptBankFunding()
         {
             if(!Data.started || Data.bankFundingAccepted || Data.debt>0)return false;
@@ -71,24 +132,79 @@ namespace TechStoreSimulator
             if(balance.loan<=0 || balance.monthlyRent<0 || (long)Manager.Money+balance.loan>int.MaxValue || (long)Manager.Money+balance.loan<balance.monthlyRent)return false;
             if(!Manager.TryCredit(balance.loan,"Startup loan received."))return false;
             Manager.TryDebit(balance.monthlyRent,"First month rent paid.");
-            Data.bankFundingAccepted=true;Data.debt=balance.loan;Data.expenses+=balance.monthlyRent;
+            Data.bankFundingAccepted=true;Data.debt=balance.loan;Data.expenses+=balance.monthlyRent;Data.dayRentCost+=balance.monthlyRent;Data.rentDaysRemaining=RentCycleDays;Data.rentScheduleInitialized=true;
             Tell("Bank funding accepted. Order products at the store computer.");return true;
         }
         void Start()
         {
-            foreach(var desk in FindObjectsByType<global::BusinessStation>(FindObjectsSortMode.None))if(desk.kind==global::BusinessStation.Kind.Bank)return;
-            var go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name="BANK - Startup Funding Desk";
-            go.transform.position=exitPoint+new Vector3(2,0.65f,2);go.transform.localScale=new Vector3(1.8f,1.3f,.8f);
-            go.AddComponent<global::BusinessStation>().kind=global::BusinessStation.Kind.Bank;
-            var sign=new GameObject("BANK sign",typeof(TextMesh));sign.transform.SetParent(go.transform,false);sign.transform.localPosition=new Vector3(0,1,-.6f);
-            var text=sign.GetComponent<TextMesh>();text.text="BANK\n[E] Startup Funding";text.anchor=TextAnchor.MiddleCenter;text.characterSize=.12f;text.fontSize=48;
+            var bankStations=FindObjectsByType<global::BusinessStation>(FindObjectsSortMode.None)
+                .Where(station=>station.kind==global::BusinessStation.Kind.Bank).ToArray();
+            Transform desk=bankStations.Length>0?bankStations[0].transform:null;
+            if(desk==null)
+            {
+                var go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name="BANK - Startup Funding Desk";
+                go.transform.position=exitPoint+new Vector3(2,0.65f,2);go.transform.localScale=new Vector3(1.8f,1.3f,.8f);
+                go.AddComponent<global::BusinessStation>().kind=global::BusinessStation.Kind.Bank;
+                desk=go.transform;
+                var sign=new GameObject("BANK sign",typeof(TextMesh));sign.transform.SetParent(go.transform,false);sign.transform.localPosition=new Vector3(0,1,-.6f);
+                var text=sign.GetComponent<TextMesh>();text.text="NGÂN HÀNG\n[E] VAY KHỞI NGHIỆP";text.anchor=TextAnchor.MiddleCenter;text.characterSize=.12f;text.fontSize=48;
+            }
+
+            // A visible teller gives the loan interaction a clear target instead of leaving the desk empty.
+            if(desk.Find("Bank Teller - Startup Funding")==null)
+                CreateBankTeller(desk.position+new Vector3(0,-.65f,-1.05f));
         }
-        public void Tell(string text){Notice=text;Manager.SetStatus(text);}
+        static void CreateBankTeller(Vector3 position)
+        {
+            var teller=new GameObject("Bank Teller - Startup Funding");
+            teller.transform.position=position;
+            teller.transform.rotation=Quaternion.identity;
+            teller.AddComponent<global::BusinessStation>().kind=global::BusinessStation.Kind.Bank;
+            var bodyCollider=teller.AddComponent<BoxCollider>();bodyCollider.center=new Vector3(0,.92f,0);bodyCollider.size=new Vector3(.72f,1.84f,.55f);
+
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Navy jacket",new Vector3(0,1.08f,0),new Vector3(.48f,.53f,.34f),new Color(.08f,.16f,.28f));
+            CreateTellerPart(teller.transform,PrimitiveType.Sphere,"Head",new Vector3(0,1.72f,0),new Vector3(.3f,.32f,.3f),new Color(.78f,.56f,.4f));
+            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Hair",new Vector3(0,1.88f,-.015f),new Vector3(.3f,.12f,.3f),new Color(.12f,.09f,.08f));
+            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Tie",new Vector3(0,1.18f,.18f),new Vector3(.09f,.32f,.035f),new Color(.16f,.62f,.76f));
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left arm",new Vector3(-.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f));
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right arm",new Vector3(.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f));
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left trouser leg",new Vector3(-.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right trouser leg",new Vector3(.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
+            var label=new GameObject("Teller name",typeof(TextMesh));label.transform.SetParent(teller.transform,false);label.transform.localPosition=new Vector3(0,2.16f,0);
+            var name=label.GetComponent<TextMesh>();name.text="NHÂN VIÊN NGÂN HÀNG";name.anchor=TextAnchor.MiddleCenter;name.alignment=TextAlignment.Center;name.characterSize=.075f;name.fontSize=32;name.color=new Color(.9f,.96f,1f);
+        }
+        static void CreateTellerPart(Transform parent,PrimitiveType shape,string name,Vector3 localPosition,Vector3 localScale,Color color)
+        {
+            var part=GameObject.CreatePrimitive(shape);part.name=name;part.transform.SetParent(parent,false);part.transform.localPosition=localPosition;part.transform.localScale=localScale;
+            var collider=part.GetComponent<Collider>();if(collider)Destroy(collider);
+            var renderer=part.GetComponent<Renderer>();if(renderer)
+            {
+                var properties=new MaterialPropertyBlock();renderer.GetPropertyBlock(properties);properties.SetColor("_BaseColor",color);properties.SetColor("_Color",color);renderer.SetPropertyBlock(properties);
+            }
+        }
+        public void Tell(string text){text=GameLanguage.Translate(text);Notice=text;Manager.SetStatus(text);}
+        public static void HideLegacyDisplayFixtures()
+        {
+            foreach(var item in FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None))
+            {
+                string n=item.name;
+                if(n=="Starter repair workbench"||n=="Starter left shelf"||n=="Starter right shelf"||n.StartsWith("Starter left shelf ",StringComparison.Ordinal)||n.StartsWith("Starter right shelf ",StringComparison.Ordinal)||n.StartsWith("Starter Keyboard",StringComparison.Ordinal)||n.StartsWith("Starter Mouse",StringComparison.Ordinal)||n.StartsWith("Starter SSD",StringComparison.Ordinal)||n.StartsWith("Shelf label ",StringComparison.Ordinal)||n.StartsWith("Shelf stocking ",StringComparison.Ordinal)||n=="Shelf Left"||n.StartsWith("Shelf Left ",StringComparison.Ordinal)||n.StartsWith("Shelf left",StringComparison.Ordinal)||n=="Shelf Right"||n.StartsWith("Shelf Right ",StringComparison.Ordinal)||n.StartsWith("Shelf right",StringComparison.Ordinal)||n.StartsWith("Component Display",StringComparison.Ordinal)||n.StartsWith("Display board ",StringComparison.Ordinal)||n.StartsWith("Retail accessory carton",StringComparison.Ordinal)||n.StartsWith("Carton graphic",StringComparison.Ordinal)||n.StartsWith("Accessory gallery",StringComparison.Ordinal)||n=="Gallery title"||n.StartsWith("Gallery shelf LED",StringComparison.Ordinal))item.gameObject.SetActive(false);
+            }
+        }
         void Update()
         {
             if(!Data.started || Time.timeScale==0)return;
-            Data.clock+=Time.deltaTime;
-            foreach(var shipment in Data.shipments)if(!shipment.arrived && Data.clock>=shipment.due){shipment.arrived=true;Tell("Your delivery has arrived beside the store.");}
+            if(Data.open)
+            {
+                Data.clock=Mathf.Min(ClosingTimeSeconds,Data.clock+Time.deltaTime);
+                if(Data.clock>=ClosingTimeSeconds)
+                {
+                    Data.open=false;
+                    pendingCustomerArrivals=0;
+                    Tell("It is "+CurrentTime+". The store is closed for today; serve the remaining customers, then end the day.");
+                }
+            }
+            foreach(var shipment in Data.shipments)if(!shipment.arrived){if(!shipment.deliveryTimerStarted){shipment.remainingDeliverySeconds=Mathf.Max(0,shipment.due-Data.clock);shipment.deliveryTimerStarted=true;}shipment.remainingDeliverySeconds=Mathf.Max(0,shipment.remainingDeliverySeconds-Time.deltaTime);if(shipment.remainingDeliverySeconds<=0){shipment.arrived=true;Tell("Your delivery has arrived beside the store.");}}
             SyncBoxes();
             ReconcileShelves();
             if(!string.IsNullOrEmpty(HeldBoxId))
@@ -110,12 +226,22 @@ namespace TechStoreSimulator
             if(Data.open && Data.clock>=nextCustomer)
             {
                 int activeCustomers=FindObjectsByType<CustomerAI>(FindObjectsSortMode.None).Length;
-                nextCustomer=Data.clock+NextCustomerDelay();
-                if(activeCustomers<Mathf.Max(1,balance.maxConcurrentCustomers))
+                int concurrentLimit=Mathf.Clamp(balance.maxConcurrentCustomers,1,2);
+                if(pendingCustomerArrivals==0)
+                    pendingCustomerArrivals=Mathf.Min(UnityEngine.Random.Range(1,3),Mathf.Max(0,concurrentLimit-activeCustomers));
+                if(pendingCustomerArrivals>0 && activeCustomers<concurrentLimit)
                 {
-                    var go=GameObject.CreatePrimitive(PrimitiveType.Capsule);go.name="Customer "+UnityEngine.Random.Range(100,999);go.transform.position=exitPoint+Vector3.up;go.AddComponent<CustomerAI>();
+                    SpawnCustomer();
+                    pendingCustomerArrivals--;
+                    nextCustomer=Data.clock+(pendingCustomerArrivals>0?2.5f:NextCustomerDelay());
+                }
+                else
+                {
+                    pendingCustomerArrivals=0;
+                    nextCustomer=Data.clock+NextCustomerDelay();
                 }
             }
+            ProcessCashier(Time.deltaTime);
             if(GameplayBindings.Down(KeyCode.Tab) && !MainMenuUI.IsOpen && !(FindFirstObjectByType<global::TechStoreMiniMap>()?.Expanded??false)){if(UIOpen)UI.Close();else UI.Show("overview");}
         }
         public bool Order(Dictionary<string,int> cart)
@@ -123,23 +249,80 @@ namespace TechStoreSimulator
             if(!Data.started || cart==null || cart.Count==0 || balance.shipping<0 || !float.IsFinite(balance.deliverySeconds) || balance.deliverySeconds<0)return false;
             var slots=AvailableDeliverySlots();
             if(slots.Count<cart.Count){Tell("Delivery area is full. Clear existing packages before ordering.");return false;}
-            long total=balance.shipping;foreach(var item in cart){var p=Offer(item.Key);if(p==null || p.cost<=0 || p.unlockLevel>Data.level || item.Value<1 || item.Value>50)return false;total+=(long)p.cost*item.Value;}
+            long total=balance.shipping;
+            foreach(var item in cart)
+            {
+                var p=Offer(item.Key);if(p==null||item.Value<1||item.Value>50)return false;
+                if(p.unlockLevel>Data.level){Tell("Cần cửa hàng cấp "+p.unlockLevel+" để nhập "+p.title+".");return false;}
+                if(!HasLicense(p.licenseId)){Tell("Cần mua giấy phép bán hàng trước khi nhập "+p.title+".");return false;}
+                int cost=MarketCost(item.Key);if(cost<=0)return false;total+=(long)cost*item.Value;
+            }
             if(total>int.MaxValue || !Manager.TryDebit((int)total,"Supplier order placed.")){Tell("Insufficient funds for this order.");return false;}
             string order=Guid.NewGuid().ToString("N");int index=0;
-            foreach(var item in cart)Data.shipments.Add(new Shipment{id=Guid.NewGuid().ToString("N"),orderId=order,productId=item.Key,quantity=item.Value,due=Data.clock+balance.deliverySeconds,position=slots[index++]});
+            foreach(var item in cart)Data.shipments.Add(new Shipment{id=Guid.NewGuid().ToString("N"),orderId=order,productId=item.Key,quantity=item.Value,due=Data.clock+balance.deliverySeconds,remainingDeliverySeconds=Mathf.Max(0,balance.deliverySeconds),deliveryTimerStarted=true,position=slots[index++]});
             Data.orders++;Data.expenses+=balance.shipping;Data.tutorial=Math.Max(Data.tutorial,1);Unlock("first_order");Tell("Order dispatched. Products must be delivered and stocked before sale.");return true;
         }
         public bool SetSellPrice(string productId,int price)
         {
             var offer=Offer(productId);
-            if(!Data.started || offer==null || offer.unlockLevel>Data.level || price<=0 || !Manager.Products.TryGet(productId,out _))
-            {Tell("Cannot set this product price.");return false;}
+            if(!Data.started||offer==null||!CanAccessProduct(productId)||price<=0||!Manager.Products.TryGet(productId,out _))
+            {Tell("Chưa có quyền kinh doanh sản phẩm này hoặc giá bán không hợp lệ.");return false;}
             if(queue.Any(ticket=>!ticket.completed&&!ticket.cancelled))
             {Tell("Finish the current checkout before changing sale prices.");return false;}
             if(!Manager.Products.UpdatePrice(productId,price))
             {Tell("Could not update the product price.");return false;}
             RefreshDisplays();Tell(offer.title+" sale price set to "+price.ToString("N0")+" VND.");return true;
         }
+        public bool PurchaseExpansion()
+        {
+            if(!Data.started || Data.expansionLevel>=MaximumExpansionLevel)
+            {Tell(!Data.started?"Start a campaign before expanding the store.":"Your shop is already at its maximum size.");return false;}
+            int cost=NextExpansionCost;
+            if(!Manager.TryDebit(cost,"Store expansion purchased."))
+            {Tell("Not enough money for the store expansion ("+cost.ToString("N0")+" VND).");return false;}
+            Data.expansionLevel++;Data.expansionPurchased=true;
+            Data.expansionSpent+=cost;
+            ApplyStoreExpansionArea();
+            Tell("Shop expanded to "+StoreWidth.ToString("0")+" x "+StoreDepth.ToString("0")+" m. Next upgrade costs "+(Data.expansionLevel<MaximumExpansionLevel?NextExpansionCost.ToString("N0")+" VND":"maximum level reached")+".");
+            return true;
+        }
+        void ApplyStoreExpansionArea()
+        {
+            int tier=Mathf.Clamp(Data.expansionLevel,0,MaximumExpansionLevel);const float roomHeight=3.8f;float width=7f+2f*tier,depth=6f+2f*tier;
+            var floor=FindScenePart("Startup floor 42m2")??FindScenePart("Startup floor 30m2");var left=FindScenePart("Startup left wall");var right=FindScenePart("Startup right wall");var back=FindScenePart("Startup back wall");var ceiling=FindScenePart("Startup ceiling");
+            Material floorMaterial=PartMaterial(floor),wallMaterial=PartMaterial(left),backMaterial=PartMaterial(back),ceilingMaterial=PartMaterial(ceiling);
+            foreach(var original in new[]{floor,left,right,back,ceiling})if(original){var renderer=original.GetComponent<Renderer>();if(renderer)renderer.enabled=false;var collider=original.GetComponent<Collider>();if(collider)collider.enabled=false;}
+            if(expansionShell)Destroy(expansionShell);
+            expansionShell=new GameObject("Built Shop Expansion - Level "+tier);
+            BuiltBlock(expansionShell.transform,"Expanded shop floor",new Vector3(-19.5f-tier,-.15f,.5f+tier),new Vector3(width,.3f,depth),floorMaterial);
+            BuiltBlock(expansionShell.transform,"Expanded shop left wall",new Vector3(-23f-2f*tier,roomHeight/2,.5f+tier),new Vector3(.12f,roomHeight,depth),wallMaterial);
+            BuiltBlock(expansionShell.transform,"Expanded shop right wall",new Vector3(-16f,roomHeight/2,.5f+tier),new Vector3(.12f,roomHeight,depth),wallMaterial);
+            BuiltBlock(expansionShell.transform,"Expanded shop back wall",new Vector3(-19.5f-tier,roomHeight/2,3.5f+2f*tier),new Vector3(width,roomHeight,.12f),backMaterial);
+            BuiltBlock(expansionShell.transform,"Expanded shop ceiling",new Vector3(-19.5f-tier,roomHeight+.05f,.5f+tier),new Vector3(width,.12f,depth),ceilingMaterial);
+            foreach(var panel in FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t=>t.name=="Startup facade glass" && t.position.x<-19f))
+                MoveScale(panel,new Vector3(-21.6f-tier,1.8f,-2.5f),new Vector3(2.8f+2f*tier,3.6f,.045f));
+            MoveScale("Startup fascia",new Vector3(-19.5f-tier,3.45f,-2.53f),new Vector3(width,.7f,.1f));
+            MoveScale("Startup interior brand panel",new Vector3(-19.5f-tier,3f,3.42f),new Vector3(width*.45f,.5f,.04f));
+            MoveScale("Startup store",new Vector3(-19.5f-tier,3.45f,-2.6f),new Vector3(1,1,1),new Vector2(width*.58f,.5f));
+            MoveScale("Startup store brand",new Vector3(-19.5f-tier,3f,3.39f),Vector3.one,new Vector2(width*.45f,.5f));
+            var mini=FindFirstObjectByType<global::TechStoreMiniMap>();
+            if(mini)
+            {
+                var regions=mini.regions??Array.Empty<global::StoreMapRegion>();
+                for(int i=0;i<regions.Length;i++)if((Mathf.Abs(regions[i].center.x+19f)<.1f&&Mathf.Abs(regions[i].center.y)<.1f)||(Mathf.Abs(regions[i].center.x+19.5f)<.1f&&Mathf.Abs(regions[i].center.y-.5f)<.1f)){regions[i].center=new Vector2(-19.5f-tier,.5f+tier);regions[i].size=new Vector2(width,depth);}
+                mini.regions=regions;mini.storePoint=new Vector3(-19.5f-tier,0,.5f+tier);mini.entryPoint=new Vector3(-19,0,-2.5f);
+            }
+            Physics.SyncTransforms();
+            if(Application.isPlaying&&TryGetComponent(out Unity.AI.Navigation.NavMeshSurface surface))surface.BuildNavMesh();
+        }
+        static GameObject FindScenePart(string name)=>GameObject.Find(name);
+        static Material PartMaterial(GameObject part)=>part&&part.TryGetComponent<Renderer>(out var renderer)?renderer.sharedMaterial:null;
+        static void BuiltBlock(Transform parent,string name,Vector3 position,Vector3 size,Material material)
+        {var block=GameObject.CreatePrimitive(PrimitiveType.Cube);block.name=name;block.transform.SetParent(parent,false);block.transform.position=position;block.transform.localScale=size;if(material&&block.TryGetComponent<Renderer>(out var renderer))renderer.sharedMaterial=material;}
+        static void MoveScale(string name,Vector3 position,Vector3 scale,Vector2? textSize=null)
+        {var t=GameObject.Find(name)?.transform;if(t)MoveScale(t,position,scale,textSize);}
+        static void MoveScale(Transform t,Vector3 position,Vector3 scale,Vector2? textSize=null)
+        {t.position=position;t.localScale=scale;if(t.TryGetComponent<Collider>(out var collider))collider.enabled=true;if(textSize.HasValue&&t.TryGetComponent<TMPro.TextMeshPro>(out var label))label.rectTransform.sizeDelta=textSize.Value;Physics.SyncTransforms();}
         public bool PickBox(string id)
         {
             if(!Data.started || HeldBoxId!=null || GetComponent<FurnitureShop>().HeldId!=null || GetComponent<FurnitureShop>().Building)return false;var record=Data.shipments.Find(s=>s.id==id && s.arrived);if(record==null)return false;
@@ -165,7 +348,8 @@ namespace TechStoreSimulator
             if (box == null) { Tell("Pick Up Box First"); return false; }
             if (box.opened) { Tell("Box Already Open"); return false; }
             box.opened = true;
-            if (boxes.TryGetValue(box.id, out var go)) go.GetComponent<DeliveryBoxVisual>()?.SetOpen(true);
+            if (boxes.TryGetValue(box.id, out var go))
+                go.GetComponent<DeliveryBoxVisual>()?.SetContents(Offer(box.productId)?.displayPrefab, box.quantity, true);
             Data.tutorial = Math.Max(Data.tutorial, 2);
             Tell(HeldContents);
             return true;
@@ -197,10 +381,20 @@ namespace TechStoreSimulator
             float variation=Mathf.Clamp(balance.customerIntervalVariation,0f,interval-0.1f);
             return UnityEngine.Random.Range(interval-variation,interval+variation);
         }
+        void SpawnCustomer()
+        {
+            var go=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name="Customer "+UnityEngine.Random.Range(100,999);
+            go.transform.position=exitPoint+Vector3.up;
+            go.AddComponent<CustomerAI>();
+        }
         public void ToggleStore()
         {
             if(!Data.started)return;
+            if(!Data.open && Data.clock>=ClosingTimeSeconds)
+            {Tell("The store has reached closing time ("+CurrentTime+"). End the day to open again tomorrow.");return;}
             Data.open=!Data.open;
+            pendingCustomerArrivals=0;
             if(Data.open)nextCustomer=Data.clock+NextCustomerDelay();
             Data.tutorial=Math.Max(Data.tutorial,4);
             Tell(Data.open?"Store opened. Customers will arrive gradually.":"Store closed. Serve remaining customers before ending the day.");
@@ -221,21 +415,56 @@ namespace TechStoreSimulator
         public bool Pay(int change)
         {
             var ticket=Front;if(ticket==null || !AtCounter(ticket) || !ticket.scanned || !ticket.received || !Manager.Products.TryGet(ticket.productId,out var product))return false;
-            if(change!=(ticket.card?0:ticket.tender-product.price)){Tell("Incorrect change. Transaction not recorded.");return false;}
+            if(ticket.card){Tell("Đơn này thanh toán bằng thẻ. Hãy nhập số tiền trên POS.");return false;}
+            if(change!=ticket.tender-product.price){Tell("Tiền thừa chưa chính xác. Giao dịch chưa được ghi nhận.");return false;}
+            return CompleteCheckout(ticket,product);
+        }
+        public bool PayCard(int amount)
+        {
+            var ticket=Front;if(ticket==null || !AtCounter(ticket) || !ticket.scanned || !ticket.received || !Manager.Products.TryGet(ticket.productId,out var product))return false;
+            if(!ticket.card){Tell("Đơn này thanh toán bằng tiền mặt.");return false;}
+            if(amount!=product.price){Tell("Số tiền trên POS phải khớp chính xác với hóa đơn. Giao dịch chưa được ghi nhận.");return false;}
+            return CompleteCheckout(ticket,product);
+        }
+        bool CompleteCheckout(CheckoutTicket ticket,Product product)
+        {
+            long cogs=MarketCost(ticket.productId);
+            if(Data.costOfGoods>long.MaxValue-cogs||Data.dayCostOfGoods>long.MaxValue-cogs){Tell("Could not record this sale's cost of goods.");return false;}
             if(!Manager.TrySell(ticket.productId,1,ticket.budget,out _,out string error)){Tell(error);return false;}
-            ticket.completed=true;Data.served++;Data.costOfGoods+=Offer(ticket.productId).cost;Unlock("first_sale");
+            ticket.completed=true;Data.served++;Data.costOfGoods+=cogs;Data.dayCostOfGoods+=cogs;Unlock("first_sale");
             string progress=RegisterSaleForProgression();
             Tell("Checkout completed: "+product.price.ToString("N0")+" VND."+progress);return true;
         }
         public bool EndDay()
         {
             if(!Data.started || Data.open || Front!=null || FindObjectsByType<CustomerAI>(FindObjectsSortMode.None).Length>0){Tell("Close the store and wait for all customers to leave.");return false;}
-            int bill=balance.operatingCost;if(!Manager.TryDebit(bill,"Operating costs paid.")){Tell("Insufficient funds for operating costs. Earn more before ending the day.");return false;}
-            Data.expenses+=bill;int revenue=Manager.Finance.Revenue-Data.dayRevenue;long costs=Data.costOfGoods+Data.expenses-Data.dayCost;
-            Data.lastSummary=$"Day {Data.day}: revenue {revenue:N0} VND; costs + expenses {costs:N0} VND; profit {revenue-costs:N0} VND.";
-            foreach(var shipment in Data.shipments.Where(s=>!s.arrived))shipment.due=Mathf.Max(0,shipment.due-Data.clock);
-            foreach(var furniture in Data.furniture){if(furniture.status==FurnitureStatus.Shipping)furniture.due=Mathf.Max(0,furniture.due-Data.clock);if(furniture.repairDue>0)furniture.repairDue=Mathf.Max(.001f,furniture.repairDue-Data.clock);}
-            Data.day++;Data.clock=0;nextCustomer=0;Data.dayRevenue=Manager.Finance.Revenue;Data.dayCost=Data.costOfGoods+Data.expenses;Tell(Data.lastSummary);
+            long rent=0;
+            int nextRentDays=Data.rentDaysRemaining;
+            bool rentScheduleInitialized=Data.rentScheduleInitialized;
+            if(Data.bankFundingAccepted&&balance.monthlyRent>0)
+            {
+                if(!rentScheduleInitialized){nextRentDays=RentCycleDays-1;rentScheduleInitialized=true;}
+                else if(nextRentDays<=1){rent=balance.monthlyRent;nextRentDays=RentCycleDays;}
+                else nextRentDays--;
+            }
+            long electricity=Mathf.Max(0,balance.operatingCost);
+            long wages=Data.cashierHired?Mathf.Max(0,balance.cashierDailyWage):0L;
+            long billLong=rent+electricity+wages;
+            if(billLong>int.MaxValue||Data.expenses>long.MaxValue-billLong||(billLong>0&&!Manager.TryDebit((int)billLong,"Daily rent, electricity and staff wages paid.")))
+            {Tell("Không đủ tiền trả tiền thuê, điện và lương trong ngày. Bán thêm hàng rồi thử lại.");return false;}
+
+            Data.rentDaysRemaining=nextRentDays;Data.rentScheduleInitialized=rentScheduleInitialized;
+            Data.expenses+=billLong;Data.dayRentCost+=rent;Data.dayElectricityCost+=electricity;Data.dayWagesCost+=wages;
+            int revenue=Manager.Finance.Revenue-Data.dayRevenue;
+            long costs=Data.costOfGoods+Data.expenses-Data.dayCost;
+            long rentCosts=Math.Min(costs,Data.dayRentCost);
+            long remaining=Math.Max(0,costs-rentCosts);
+            long electricityCosts=Math.Min(remaining,Data.dayElectricityCost);remaining-=electricityCosts;
+            long wagesCosts=Math.Min(remaining,Data.dayWagesCost);remaining-=wagesCosts;
+            long goodsCosts=Math.Min(remaining,Data.dayCostOfGoods);remaining-=goodsCosts;
+            Data.lastSummary=$"BÁO CÁO NGÀY {Data.day}\nDoanh thu: {revenue:N0} VND\nGiá vốn hàng đã bán: {goodsCosts:N0} VND\nThuê mặt bằng: {rentCosts:N0} VND\nĐiện / vận hành: {electricityCosts:N0} VND\nLương thu ngân: {wagesCosts:N0} VND\nNhập hàng và chi phí khác: {remaining:N0} VND\nTổng chi phí: {costs:N0} VND\nLãi / lỗ: {revenue-costs:N0} VND.";
+            foreach(var furniture in Data.furniture)if(furniture.repairDue>0)furniture.repairDue=Mathf.Max(.001f,furniture.repairDue-Data.clock);
+            Data.day++;Data.clock=0;nextCustomer=0;pendingCustomerArrivals=0;Data.dayRevenue=Manager.Finance.Revenue;Data.dayCost=Data.costOfGoods+Data.expenses;Data.dayCostOfGoods=0;Data.dayRentCost=0;Data.dayElectricityCost=0;Data.dayWagesCost=0;RollMarketEvent();Data.lastSummary+="\n"+Data.marketHeadline+".";Tell(Data.lastSummary);
             var menu=GetComponent<MainMenuUI>();menu.SaveGame();return true;
         }
         void Unlock(string id){if(!Data.achievements.Contains(id))Data.achievements.Add(id);}
@@ -255,10 +484,22 @@ namespace TechStoreSimulator
         void RefreshDisplays(){foreach(var p in FindObjectsByType<ProductInteraction>(FindObjectsInactive.Include,FindObjectsSortMode.None))p.RefreshVisibility();}
         void SyncBoxes()
         {
-            foreach(var shipment in Data.shipments.Where(s=>s.arrived))if(!boxes.ContainsKey(shipment.id))
+            foreach(var shipment in Data.shipments.Where(s=>s.arrived))
             {
-                var go=Instantiate(boxPrefab,shipment.position,Quaternion.identity);go.name="Delivery Box "+shipment.id;var action=go.GetComponent<BusinessStation>()??go.AddComponent<BusinessStation>();action.kind=BusinessStation.Kind.Box;action.recordId=shipment.id;var visual=go.GetComponent<DeliveryBoxVisual>()??go.AddComponent<DeliveryBoxVisual>();visual.SetOpen(shipment.opened);boxes.Add(shipment.id,go);
+                if(!boxes.TryGetValue(shipment.id,out var go))
+                {
+                    go=Instantiate(boxPrefab,shipment.position,Quaternion.identity);go.name="Delivery Box "+shipment.id;
+                    var action=go.GetComponent<BusinessStation>()??go.AddComponent<BusinessStation>();action.kind=BusinessStation.Kind.Box;action.recordId=shipment.id;
+                    if(!go.GetComponent<DeliveryBoxVisual>())go.AddComponent<DeliveryBoxVisual>();
+                    boxes.Add(shipment.id,go);
+                }
+                go.GetComponent<DeliveryBoxVisual>()?.SetContents(Offer(shipment.productId)?.displayPrefab,shipment.quantity,shipment.opened);
             }
+        }
+        void RefreshBoxContents(Shipment shipment)
+        {
+            if(shipment!=null&&boxes.TryGetValue(shipment.id,out var go))
+                go.GetComponent<DeliveryBoxVisual>()?.SetContents(Offer(shipment.productId)?.displayPrefab,shipment.quantity,shipment.opened);
         }
         public BusinessState Snapshot()
         {
@@ -269,20 +510,27 @@ namespace TechStoreSimulator
         }
         public void Restore(BusinessState state)
         {
-            ClearRuntime();Data=state==null?new BusinessState():JsonUtility.FromJson<BusinessState>(JsonUtility.ToJson(state));FurnitureShop.Validate(Data,balance);GetComponent<FurnitureShop>().RestoreCheckout();nextCustomer=Data.clock+balance.customerInterval;if(Data.started)SyncBoxes();
+            ClearRuntime();Data=state==null?new BusinessState():JsonUtility.FromJson<BusinessState>(JsonUtility.ToJson(state));
+            if(Data.licenseSchemaVersion==0)
+            {
+                Data.licenses=(balance.licenses??Array.Empty<SupplierLicense>()).Where(license=>license!=null&&!string.IsNullOrWhiteSpace(license.id)).Select(license=>license.id).Distinct().ToList();
+                Data.licenseSchemaVersion=1;
+            }
+            if(Data.licenseSchemaVersion!=1||Data.licenses==null)throw new System.IO.InvalidDataException("Invalid license progress.");
+            if(Data.expansionLevel==0&&Data.expansionPurchased)Data.expansionLevel=1;Data.expansionPurchased=Data.expansionLevel>0;if(Data.starterShelfPlacements==null)Data.starterShelfPlacements=new List<StarterShelfPlacement>();foreach(var shipment in Data.shipments)if(!shipment.arrived&&!shipment.deliveryTimerStarted){shipment.remainingDeliverySeconds=Mathf.Max(0,shipment.due-Data.clock);shipment.deliveryTimerStarted=true;}foreach(var furniture in Data.furniture)if(furniture.status==FurnitureStatus.Shipping&&!furniture.deliveryTimerStarted){furniture.deliveryRemainingSeconds=Mathf.Max(0,furniture.due-Data.clock);furniture.deliveryTimerStarted=true;}FurnitureShop.Validate(Data,balance);GetComponent<FurnitureShop>().RestoreCheckout();nextCustomer=Data.clock+balance.customerInterval;if(Data.started){HideLegacyDisplayFixtures();ApplyStoreExpansionArea();GetComponent<FurnitureShop>().RestoreStarterShelfPlacements(Data.starterShelfPlacements);GetComponent<FurnitureShop>().RestoreStarterCheckoutPlacement();SyncBoxes();}
             // Old saves may retain localized display names. IDs and counts are unchanged.
             if(balance)foreach(var product in Manager.Products.Products){var offer=Offer(product.id);if(offer!=null)product.displayName=offer.title;}
             if(balance)foreach(var offer in balance.catalog)if(!Manager.Products.TryGet(offer.id,out _))Manager.Products.Register(new Product{id=offer.id,displayName=offer.title,category=offer.category,price=offer.retail,stock=0});
             ReconcileShelves();
         }
-        void ClearRuntime(){if(GetComponent<FurnitureShop>())GetComponent<FurnitureShop>().ResetRuntime();foreach(var go in boxes.Values)if(go){go.SetActive(false);Destroy(go);}boxes.Clear();HeldBoxId=null;foreach(var ticket in queue)ticket.cancelled=true;queue.Clear();foreach(var customer in FindObjectsByType<CustomerAI>(FindObjectsSortMode.None))Destroy(customer.gameObject);}
+        void ClearRuntime(){pendingCustomerArrivals=0;if(activePcBuildTicket!=null){activePcBuildTicket.cancelled=true;activePcBuildTicket=null;}if(GetComponent<FurnitureShop>())GetComponent<FurnitureShop>().ResetRuntime();foreach(var go in boxes.Values)if(go){go.SetActive(false);Destroy(go);}boxes.Clear();HeldBoxId=null;foreach(var ticket in queue)ticket.cancelled=true;queue.Clear();foreach(var customer in FindObjectsByType<CustomerAI>(FindObjectsSortMode.None))Destroy(customer.gameObject);}
         public static void Validate(BusinessState state,IEnumerable<Product> products)
         {
             if(state==null)return;
             FurnitureShop.Validate(state);
             ValidateShelfAllocations(state,products);
-            if(state.level<1 || state.level>5 || state.debt<0 || state.day<1 || state.clock<0 || float.IsNaN(state.clock) || float.IsInfinity(state.clock) || state.costOfGoods<0 || state.expenses<0 || state.dayCost<0 || state.dayRevenue<0 || state.tutorial<0 || state.scans<0 || state.orders<0 || state.served<0 || state.salesTowardNextLevel<0 || state.shipments==null || state.achievements==null || state.achievements.Distinct().Count()!=state.achievements.Count)throw new System.IO.InvalidDataException("Invalid business progress.");
-            var ids=new HashSet<string>();var catalog=new HashSet<string>(products.Select(p=>p.id));foreach(var box in state.shipments)if(box==null || string.IsNullOrWhiteSpace(box.id) || !ids.Add(box.id) || string.IsNullOrWhiteSpace(box.orderId) || !catalog.Contains(box.productId) || box.quantity<0 || box.quantity>50 || float.IsNaN(box.due) || float.IsInfinity(box.due) || float.IsNaN(box.position.sqrMagnitude) || float.IsInfinity(box.position.sqrMagnitude))throw new System.IO.InvalidDataException("Invalid delivery box.");
+            if(state.level<1 || state.level>5 || state.expansionLevel<0 || state.expansionLevel>8 || state.debt<0 || state.day<1 || state.clock<0 || float.IsNaN(state.clock) || float.IsInfinity(state.clock) || state.costOfGoods<0 || state.expenses<0 || state.dayCost<0 || state.dayCostOfGoods<0 || state.dayRentCost<0 || state.dayElectricityCost<0 || state.dayWagesCost<0 || state.rentDaysRemaining<0 || state.rentDaysRemaining>RentCycleDays || state.dayRevenue<0 || state.expansionSpent<0 || state.tutorial<0 || state.scans<0 || state.orders<0 || state.served<0 || state.salesTowardNextLevel<0 || state.shipments==null || state.achievements==null || state.achievements.Distinct().Count()!=state.achievements.Count || state.licenseSchemaVersion<0 || state.licenseSchemaVersion>1 || (state.licenseSchemaVersion==1&&state.licenses==null) || (state.licenses!=null&&(state.licenses.Any(string.IsNullOrWhiteSpace)||state.licenses.Distinct().Count()!=state.licenses.Count)) || !float.IsFinite(state.marketCostMultiplier) || state.marketCostMultiplier<0 || state.marketCostMultiplier>2f || (state.starterCheckoutMoved&&(!FurnitureShop.Finite(state.starterCheckoutPosition)||!float.IsFinite(state.starterCheckoutYaw))))throw new System.IO.InvalidDataException("Invalid business progress.");
+            var ids=new HashSet<string>();var catalog=new HashSet<string>(products.Select(p=>p.id));foreach(var box in state.shipments)if(box==null || string.IsNullOrWhiteSpace(box.id) || !ids.Add(box.id) || string.IsNullOrWhiteSpace(box.orderId) || !catalog.Contains(box.productId) || box.quantity<0 || box.quantity>50 || float.IsNaN(box.due) || float.IsInfinity(box.due) || box.remainingDeliverySeconds<0 || float.IsNaN(box.remainingDeliverySeconds) || float.IsInfinity(box.remainingDeliverySeconds) || float.IsNaN(box.position.sqrMagnitude) || float.IsInfinity(box.position.sqrMagnitude))throw new System.IO.InvalidDataException("Invalid delivery box.");
         }
     }
 }

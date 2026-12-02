@@ -16,9 +16,100 @@ namespace TechStoreSimulator.Tests
             yield return Acquire("assembly_table");string id=(string)Get(Records[0],"id");Warp(new Vector3(-19,1,-1));Assert.IsTrue(Position(id,out var p));Assert.IsTrue((bool)Call(shop,"Place",id,p,0f));Warp(p+new Vector3(1.1f,1,0));
             int before=Money;Assert.IsTrue((bool)Call(shop,"Use",id));yield return null;yield return null;
             var assembly=GameObject.Find("Store Assembly Workbench");Assert.IsNotNull(assembly);var canvas=GameObject.Find("PCAssemblyCanvas");Assert.IsNotNull(canvas);Assert.IsTrue(canvas.transform.IsChildOf(assembly.transform));
-            Assert.IsTrue((bool)Get(assembly.GetComponent(Type.GetType("PCAssemblyUI, Assembly-CSharp",true)),"useSupplierCatalog"));
+            var assemblyUI=assembly.GetComponent(Type.GetType("PCAssemblyUI, Assembly-CSharp",true));
+            Assert.IsTrue((bool)Get(assemblyUI,"useSupplierCatalog"));
+            Assert.IsFalse(canvas.GetComponentsInChildren<Component>(true).Any(component=>component.GetType().Name=="Text"&&(string)Prop(component,"text")=="ĐỔI"),"Single-option supplier parts should not show a nonfunctional change button.");
+            var preview=GameObject.Find("PC Assembly 3D Preview");Assert.IsNotNull(preview);
+            var rawImage=preview.GetComponents<Component>().FirstOrDefault(component=>component.GetType().Name=="RawImage");Assert.IsNotNull(rawImage);
+            Assert.IsNotNull(Prop(rawImage,"texture"),"The assembly preview should render the 3D case model.");
+            var controller=Get(assemblyUI,"controller");var installed=(IList)Get(controller,"installedComponents");
+            var cpuSlot=GameObject.Find("Snap Slot CPU");Assert.IsNotNull(cpuSlot);
+            var cpuButton=cpuSlot.GetComponents<Component>().First(component=>component.GetType().Name=="Button");
+            Call(Prop(cpuButton,"onClick"),"Invoke");
+            Assert.IsFalse(installed.Cast<object>().Any(part=>(string)Get(part,"id")=="cpu"),"A component without inventory stock must not snap into the build.");
+            var products=Prop(manager,"Products");
+            foreach(var slot in new[]{new{product="cpu",name="CPU"},new{product="mainboard",name="Motherboard"},new{product="ram",name="RAM"},new{product="gpu",name="GPU"},new{product="ssd",name="Storage"}})
+            {
+                Call(products,"AddStock",slot.product,1);
+                var button=GameObject.Find("Snap Slot "+slot.name).GetComponents<Component>().First(component=>component.GetType().Name=="Button");
+                Call(Prop(button,"onClick"),"Invoke");
+                Assert.IsTrue(installed.Cast<object>().Any(part=>(string)Get(part,"id")==slot.product),"Clicking the "+slot.name+" socket should install its stocked component.");
+            }
             Call(manager.GetComponent(Type.GetType("TechStoreSimulator.MainMenuUI, Assembly-CSharp")),"HandleEscape");yield return null;
-            Assert.IsNull(GameObject.Find("PCAssemblyCanvas"));Assert.AreEqual(1f,Time.timeScale);Assert.AreEqual(before,Money);
+            Assert.IsNull(GameObject.Find("PCAssemblyCanvas"));Assert.IsNull(GameObject.Find("PC Assembly Preview Camera"));Assert.AreEqual(1f,Time.timeScale);Assert.AreEqual(before,Money);
+        }
+        [UnityTest] public IEnumerator PcBuildCustomerWaitsAtAssemblyTableAndItsLiveOrderIsSold()
+        {
+            yield return Acquire("assembly_table");
+            Set(State,"level",2);
+            Assert.IsTrue((bool)Call(campaign,"PurchaseLicense","pc_components"));
+            string id=(string)Get(Records[0],"id");
+            Warp(new Vector3(-19,1,-1));
+            Assert.IsTrue(Position(id,out var tablePosition));
+            Assert.IsTrue((bool)Call(shop,"Place",id,tablePosition,0f));
+
+            Set(config,"pcBuildOrderChance",1f);
+            Set(State,"open",true);
+            ((Behaviour)campaign).enabled=false;
+            var customer=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            customer.name="PC build order customer";
+            customer.transform.position=(Vector3)Get(campaign,"exitPoint")+Vector3.up;
+            var customerAI=customer.AddComponent(Type.GetType("TechStoreSimulator.CustomerAI, Assembly-CSharp",true));
+            float elapsed=0f;
+            while(elapsed<45f&&(string)Prop(customerAI,"JourneyState")!="WaitingForPCBuild")
+            {
+                elapsed+=Time.deltaTime;
+                yield return null;
+            }
+
+            Assert.AreEqual("WaitingForPCBuild",Prop(customerAI,"JourneyState"),"The customer must navigate to the placed assembly table.");
+            object ticket=Prop(campaign,"ActivePcBuildTicket");
+            Assert.IsNotNull(ticket);
+            object order=Get(ticket,"order");
+
+            var requiredTypes=new HashSet<string>{"CPU","Motherboard","RAM","GPU","Storage","PSU","Case"};
+            var products=Prop(manager,"Products");
+            foreach(object offer in (IEnumerable)Get(config,"catalog"))
+            {
+                object part=Get(offer,"assemblyPart");
+                string productId=(string)Get(offer,"id");
+                if(part==null||(string)Get(part,"id")!=productId||!requiredTypes.Contains(Get(part,"type").ToString()))continue;
+                Call(products,"AddStock",productId,1);
+            }
+
+            Warp(tablePosition+new Vector3(1.1f,1,0));
+            Assert.IsTrue((bool)Call(shop,"Use",id));
+            yield return null;
+            yield return null;
+            var assembly=GameObject.Find("Store Assembly Workbench");
+            Assert.IsNotNull(assembly);
+            var assemblyUI=assembly.GetComponent(Type.GetType("PCAssemblyUI, Assembly-CSharp",true));
+            var controller=Get(assemblyUI,"controller");
+            object currentOrder=Get(controller,"currentOrder");
+            Assert.AreEqual(Get(order,"customerName"),Get(currentOrder,"customerName"));
+            Assert.AreEqual(Get(order,"budget"),Get(currentOrder,"budget"));
+            Assert.AreEqual(Get(order,"note"),Get(currentOrder,"note"));
+
+            var installed=(IList)Get(controller,"installedComponents");
+            foreach(var slot in new[]{new{name="CPU",product="cpu"},new{name="Motherboard",product="mainboard"},new{name="RAM",product="ram"},new{name="GPU",product="gpu"},new{name="Storage",product="ssd"}})
+            {
+                var button=GameObject.Find("Snap Slot "+slot.name).GetComponents<Component>().First(component=>component.GetType().Name=="Button");
+                Call(Prop(button,"onClick"),"Invoke");
+                Assert.IsTrue(installed.Cast<object>().Any(part=>(string)Get(part,"id")==slot.product));
+            }
+
+            int moneyBeforeSale=Money;
+            int servedBefore=(int)Get(State,"served");
+            assemblyUI.GetType().GetMethod("ValidateAndCompleteOrder",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(assemblyUI,null);
+            Assert.IsTrue((bool)Get(ticket,"completed"));
+            Assert.IsNull(Prop(campaign,"ActivePcBuildTicket"));
+            Assert.AreEqual(servedBefore+1,Get(State,"served"));
+            Assert.Greater(Money,moneyBeforeSale);
+
+            Call(manager.GetComponent(Type.GetType("TechStoreSimulator.MainMenuUI, Assembly-CSharp")),"HandleEscape");
+            Set(State,"open",false);
+            UnityEngine.Object.Destroy(customer);
+            yield return null;
         }
         [UnityTest] public IEnumerator FurnitureBoxUnpacksOutsideAndAutomaticallyPreviewsWithoutChargingAgain()
         {
@@ -43,7 +134,7 @@ namespace TechStoreSimulator.Tests
         }
         [UnityTest] public IEnumerator PurchasedShelfHasPersistentAllocationAndVisibleSupplierModel()
         {
-            yield return Acquire("shelf");string id=(string)Get(Records[0],"id");Warp(new Vector3(-19,1,-1));Assert.IsTrue(Position(id,out var p));Assert.IsTrue((bool)Call(shop,"Place",id,p,0f));
+            yield return Acquire("shelf");Set(State,"level",2);object componentLicense=null;foreach(object license in (IEnumerable)Get(config,"licenses"))if((string)Get(license,"id")=="pc_components")componentLicense=license;Assert.IsNotNull(componentLicense);int licensePrice=(int)Get(componentLicense,"price");Set(componentLicense,"price",0);Assert.IsTrue((bool)Call(campaign,"PurchaseLicense","pc_components"));Set(componentLicense,"price",licensePrice);string id=(string)Get(Records[0],"id");Warp(new Vector3(-19,1,-1));Assert.IsTrue(Position(id,out var p));Assert.IsTrue((bool)Call(shop,"Place",id,p,0f));
             float old=(float)Get(config,"deliverySeconds");Set(config,"deliverySeconds",0f);Assert.IsTrue((bool)Call(campaign,"Order",new Dictionary<string,int>{{"cpu",2}}));Set(config,"deliverySeconds",old);yield return null;
             var shipments=(IList)Get(State,"shipments");Assert.IsTrue((bool)Call(campaign,"PickBox",Get(shipments[0],"id")));Assert.IsTrue((bool)Call(campaign,"OpenHeld"));
             string key="furniture:"+id;Assert.IsTrue((bool)Call(campaign,"StockAt","cpu",key,8));yield return null;
@@ -62,11 +153,49 @@ namespace TechStoreSimulator.Tests
             var ai=npc.AddComponent(Type.GetType("TechStoreSimulator.CustomerAI, Assembly-CSharp",true));foreach(string field in new[]{"minBudget","maxBudget"})ai.GetType().GetField(field,BindingFlags.Instance|BindingFlags.NonPublic).SetValue(ai,10000000);
             float elapsed=0;object ticket=null;while(elapsed<45){ticket=Prop(campaign,"Front");if(ticket!=null&&(bool)Call(campaign,"AtCounter",ticket))break;elapsed+=Time.deltaTime;yield return null;}
             Assert.IsNotNull(ticket,"NPC must find the product on the purchased shelf");Assert.IsTrue((bool)Call(campaign,"AtCounter",ticket));Assert.IsFalse((bool)Prop(ai,"HasNavigationFailure"));
-            Assert.IsTrue((bool)Call(campaign,"Scan"));Assert.IsTrue((bool)Call(campaign,"Receive"));Assert.IsTrue((bool)Call(campaign,"Pay",0));Assert.AreEqual(money+3500000,Money);Call(campaign,"ReconcileShelves");yield return null;
+            Assert.IsTrue((bool)Call(campaign,"Scan"));Assert.IsTrue((bool)Call(campaign,"Receive"));bool card=(bool)Get(ticket,"card");Assert.IsTrue((bool)Call(campaign,card?"PayCard":"Pay",card?3500000:0));Assert.AreEqual(money+3500000,Money);Call(campaign,"ReconcileShelves");yield return null;
             Assert.AreEqual(0,Call(campaign,"ShelfQuantity",key));Assert.IsNull(GameObject.Find("Shelf Display - CPU"));
             Set(State,"open",false);UnityEngine.Object.Destroy(npc);yield return null;
             Assert.IsTrue((bool)Call(shop,"Store",id));var emptyShelfSave=Call(manager,"Capture");
             var validate=Type.GetType("TechStoreSimulator.SaveGameService, Assembly-CSharp").GetMethod("Validate");Assert.DoesNotThrow(()=>validate.Invoke(null,new[]{emptyShelfSave}));
+        }
+        [UnityTest] public IEnumerator DemoTableProductsCanBeReturnedToTheBoxAndRestocked()
+        {
+            yield return Acquire("demo_table");
+            string id=(string)Get(Records[0],"id");
+            Warp(new Vector3(-19,1,-1));
+            Assert.IsTrue(Position(id,out var position));
+            Assert.IsTrue((bool)Call(shop,"Place",id,position,0f));
+
+            float oldDelivery=(float)Get(config,"deliverySeconds");
+            Set(config,"deliverySeconds",0f);
+            Assert.IsTrue((bool)Call(campaign,"Order",new Dictionary<string,int>{{"mouse",2}}));
+            Set(config,"deliverySeconds",oldDelivery);
+            yield return null;
+            var shipments=(IList)Get(State,"shipments");
+            Assert.IsTrue((bool)Call(campaign,"PickBox",Get(shipments[0],"id")));
+            string shelfKey="furniture:"+id;
+            Assert.IsFalse((bool)Call(campaign,"CanReturnFromShelf","mouse",shelfKey),"An unopened box should not enable taking stock off the shelf.");
+            Assert.IsTrue((bool)Call(campaign,"OpenHeld"));
+            Assert.IsTrue((bool)Call(campaign,"StockAt","mouse",shelfKey,4));
+            yield return null;
+
+            Assert.AreEqual(1,Call(campaign,"ShelfQuantity",shelfKey));
+            Assert.IsNull(GameObject.Find("Shelf Price Tag - mouse"));
+            Assert.IsTrue((bool)Call(campaign,"CanReturnFromShelf","mouse",shelfKey));
+            Assert.IsTrue((bool)Call(campaign,"ReturnFromShelf","mouse",shelfKey));
+            yield return null;
+            Assert.AreEqual(0,Call(campaign,"ShelfQuantity",shelfKey));
+            Assert.AreEqual(0,Call(Prop(manager,"Products"),"GetStock","mouse"));
+            Assert.AreEqual(2,Get(shipments[0],"quantity"));
+            Assert.IsNull(GameObject.Find("Shelf Display - Chuột chơi game"));
+
+            Assert.IsTrue((bool)Call(campaign,"StockAt","mouse",shelfKey,4));
+            yield return null;
+            Assert.AreEqual(1,Call(campaign,"ShelfQuantity",shelfKey));
+            Assert.AreEqual(1,Call(Prop(manager,"Products"),"GetStock","mouse"));
+            Assert.AreEqual(1,Get(shipments[0],"quantity"));
+            Assert.IsNotNull(GameObject.Find("Shelf Display - Chuột chơi game"));
         }
         [UnityTest] public IEnumerator CanvasCartsChargeOnceForMultipleProductsAndFurniture()
         {
@@ -111,6 +240,9 @@ namespace TechStoreSimulator.Tests
     {
         [UnityTest] public IEnumerator MixedSupplierDeliveryAndEveryNewShelfConserveOwnership()
         {
+            Set(State,"level",3);
+            Assert.IsTrue((bool)Call(campaign,"PurchaseLicense","pc_components"));
+            Assert.IsTrue((bool)Call(campaign,"PurchaseLicense","premium_devices"));
             var cart=new Dictionary<string,int>{{"mouse",1},{"keyboard",1},{"cpu",1},{"gpu",1},{"ram",1},{"monitor",1}};
             Assert.IsTrue((bool)Call(campaign,"Order",cart));int charged=Money;yield return new WaitForSeconds(.2f);
             var shipments=(IList)Get(State,"shipments");Assert.AreEqual(6,shipments.Count);

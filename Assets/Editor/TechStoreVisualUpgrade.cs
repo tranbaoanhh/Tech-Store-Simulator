@@ -94,7 +94,7 @@ public static class TechStoreVisualUpgrade
         Cube(t, "Back accent line", new Vector3(0, 3.47f, 5.78f), new Vector3(8.2f, .04f, .04f), cyan);
         Cube(t, "Back lower line", new Vector3(0, .60f, 5.78f), new Vector3(9.8f, .035f, .04f), purple);
         Cube(t, "Sign backdrop", new Vector3(0, 2.82f, 5.77f), new Vector3(5.5f, .93f, .07f), product);
-        Label(t, "TECH STORE sign", "TECH STORE", new Vector3(0, 2.96f, 5.66f), .055f, white);
+        Label(t, "Biển hiệu cửa hàng", "CỬA HÀNG CÔNG NGHỆ", new Vector3(0, 2.96f, 5.66f), .055f, white);
         Label(t, "Tagline", "PC BUILDS  /  GAMING GEAR  /  COMPONENTS", new Vector3(0, 2.57f, 5.65f), .019f, cyan);
         Label(t, "Checkout sign", "CHECKOUT", new Vector3(0, .52f, 3.217f), .026f, white);
 

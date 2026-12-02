@@ -10,20 +10,20 @@ public sealed class TechStoreMainMenuCanvas : MonoBehaviour
     Vector2 scroll,categories;
     GUIStyle title,body,button,card;
     Texture2D background,normalButton,hoverButton;
-    readonly string[] topics={"Getting Started","Ordering Products","Receiving Deliveries","Handling Boxes","Stocking Shelves","Store Operations","Checkout","Furniture Shop","Build Mode","Financial Management","Achievements","Saving and Loading"};
+    readonly string[] topics={"Bắt đầu chơi","Đặt hàng sản phẩm","Nhận hàng giao","Xử lý thùng hàng","Xếp hàng lên kệ","Vận hành cửa hàng","Thanh toán","Cửa hàng nội thất","Chế độ xây dựng","Quản lý tài chính","Thành tích","Lưu và tải trò chơi"};
     readonly string[] guides={
-        "Start a New Game with your savings. Walk to the BANK desk outside the store and press {E} to apply for funding. Starting or skipping the tutorial does not change your loan or rent.\n\n1. Start or skip the tutorial.\n2. Walk to BANK and confirm the loan and lease there.\n3. Use the store computer to order your first products.",
-        "1. Approach the management computer and press {E}.\n2. Open the supplier page.\n3. Add quantities of unlocked products.\n4. Confirm the order; your wallet pays product costs and shipping.\n\nOnly products currently sold by the supplier are available. Keep enough money for operating costs.",
-        "1. Check shipments in store management.\n2. Wait for the delivery timer in game time.\n3. Visit the loading area beside the store.\n4. Aim at the delivered box and press {E}.\n\nDelivery timers stop while the game is paused.",
-        "1. Press {E} while aiming at a delivered box to pick it up.\n2. Press {F} to open it.\n3. Press {G} to place it on the ground.\n4. Bring empty boxes to the recycling station and press {E}.\n\nOpening Pause Menu preserves the box you are holding. An open box stays open; pressing {F} again never adds products.",
-        "1. Open a product box with {F}.\n2. Carry it to the matching product shelf.\n3. Aim at the shelf and press {E} for each unit.\n4. Watch shelf capacity and remaining box quantity.\n\nEach press transfers one unit from the box to the matching shelf.",
-        "1. Stock your shelves before opening.\n2. Press {E} at the store sign, or toggle opening in management.\n3. Serve customers at checkout.\n4. Close the store and wait for customers to leave.\n5. Select End Day in management to pay operating costs and save.",
-        "1. Wait until a customer reaches the checkout.\n2. Press {E} at the counter.\n3. Scan the product.\n4. Receive the payment.\n5. Enter the exact change; card payments need 0.\n6. Complete the transaction.\n\nOnly a valid completed transaction removes stock and records revenue.",
-        "1. Open Furniture Shop from store management or visit the shop.\n2. Select an affordable item and review its requirements.\n3. Confirm the purchase using game money.\n4. Collect the delivery.\n5. Press {F} to unpack the furniture; the placement preview starts automatically.\n6. Aim at the store floor, press {R} to rotate and Left Click to place. ESC cancels without losing ownership. Use {B} to retry.",
-        "1. Press {B} to open owned furniture.\n2. Choose Install or Move on an eligible item.\n3. Aim at a clear floor location inside your store.\n4. Press {R} to rotate by 90 degrees.\n5. Left Mouse Button confirms a valid placement.\n6. Right Mouse Button cancels.\n\nThe preview indicates placement validity. Held deliveries must be put down before building.",
-        "1. Open store management with {Tab}.\n2. Review cash, debt, revenue, product costs, expenses and net profit.\n3. Budget for deliveries, furniture and daily running costs.\n4. Close the store and finish serving customers before ending the day.\n\nThe startup loan is recorded as debt. Manual loan repayment is not implemented.",
-        "Open Achievements in Pause Menu to track implemented milestones.\n\nFirst Order: place a valid supplier order.\nFirst Sale: complete a valid checkout transaction.\n\nThese milestones use the campaign's saved achievement records.",
-        "1. Press ESC to open Pause Menu.\n2. Select Save Game to write the current campaign.\n3. Select Load Game to restore the saved progress.\n4. Continue Game is also available at the Main Menu.\n\nEnd Day saves automatically. Loading replaces the current progress. Settings and key bindings are saved separately."};
+        "Bắt đầu trò chơi mới với số tiền tiết kiệm. Đi đến quầy ngân hàng bên ngoài và nhấn {E} để nhận khoản vay. Bắt đầu hoặc bỏ qua hướng dẫn không làm thay đổi khoản vay hay tiền thuê.\n\n1. Bắt đầu hoặc bỏ qua hướng dẫn.\n2. Đến ngân hàng và xác nhận khoản vay cùng tiền thuê tháng đầu.\n3. Dùng máy tính trong cửa hàng để đặt những sản phẩm đầu tiên.",
+        "1. Đến máy tính quản lý và nhấn {E}.\n2. Mở trang Nhà cung cấp.\n3. Chọn số lượng sản phẩm đã mở khóa.\n4. Xác nhận đơn; tiền hàng và phí giao được trừ từ ví.\n\nChỉ đặt được sản phẩm nhà cung cấp đang bán. Hãy để dành đủ tiền vận hành.",
+        "1. Xem đơn giao trong mục Quản lý cửa hàng.\n2. Chờ thời gian giao hàng trong game.\n3. Đến khu nhận hàng bên cạnh cửa hàng.\n4. Nhắm vào thùng hàng và nhấn {E}.\n\nThời gian giao hàng dừng khi trò chơi tạm dừng.",
+        "1. Nhắm vào thùng đã giao và nhấn {E} để nhặt.\n2. Nhấn {F} để mở thùng.\n3. Nhấn {G} để đặt thùng xuống.\n4. Mang thùng rỗng đến điểm tái chế và nhấn {E}.\n\nTạm dừng trò chơi không làm rơi thùng đang cầm. Thùng đã mở vẫn giữ nguyên; nhấn {F} lần nữa không tạo thêm sản phẩm.",
+        "1. Mua kệ trong Cửa hàng nội thất và đặt bằng Chế độ xây dựng.\n2. Mở thùng sản phẩm bằng {F}.\n3. Nhắm vào vị trí bất kỳ trên kệ đã mua rồi nhấn {E} để xếp từng món.\n4. Kệ lớn chứa tối đa 24 món khác loại; kệ nhỏ chứa tối đa 12 món.\n\nMỗi lần nhấn sẽ chuyển một món từ thùng lên kệ.",
+        "1. Xếp hàng lên kệ trước khi mở cửa.\n2. Nhấn {E} ở bảng cửa hàng hoặc bật cửa trong mục Quản lý.\n3. Phục vụ khách tại quầy thanh toán.\n4. Đóng cửa và đợi khách rời đi.\n5. Chọn Kết thúc ngày trong mục Quản lý để trả chi phí vận hành và lưu tiến trình.",
+        "1. Đợi khách đến quầy thanh toán.\n2. Nhấn {E} ở quầy.\n3. Quét sản phẩm.\n4. Nhận thanh toán.\n5. Nhập đúng tiền thừa; thanh toán thẻ thì nhập 0.\n6. Hoàn tất giao dịch.\n\nChỉ giao dịch hợp lệ mới trừ hàng trong kho và ghi nhận doanh thu.",
+        "1. Mở Cửa hàng nội thất từ máy tính hoặc đến cửa hàng.\n2. Chọn món đồ vừa túi tiền và xem yêu cầu.\n3. Xác nhận mua bằng tiền trong game.\n4. Nhận kiện hàng.\n5. Nhấn {F} để mở kiện; chế độ đặt đồ sẽ tự bật.\n6. Nhắm xuống sàn, nhấn {R} để xoay rồi bấm chuột trái để đặt. Nhấn ESC để hủy; bạn vẫn giữ quyền sở hữu. Nhấn {B} để thử lại.",
+        "1. Nhấn {B} để xem đồ nội thất đã sở hữu.\n2. Chọn Lắp đặt hoặc Di chuyển.\n3. Nhắm vào vị trí sàn trống trong cửa hàng.\n4. Nhấn {R} để xoay 90 độ.\n5. Bấm chuột trái để xác nhận vị trí hợp lệ.\n6. Bấm chuột phải để hủy.\n\nBản xem trước cho biết có đặt được hay không. Hãy đặt thùng đang cầm xuống trước khi xây dựng.",
+        "1. Nhấn {Tab} để mở Quản lý cửa hàng.\n2. Xem tiền mặt, nợ, doanh thu, vốn hàng, chi phí và lợi nhuận ròng.\n3. Dự trù tiền giao hàng, nội thất và chi phí mỗi ngày.\n4. Đóng cửa và phục vụ hết khách trước khi kết thúc ngày.\n\nKhoản vay khởi nghiệp được ghi là nợ. Chức năng tự trả nợ hiện chưa có.",
+        "Mở mục Thành tích trong menu tạm dừng để xem các mốc đã có.\n\nĐơn hàng đầu tiên: đặt đơn hợp lệ từ nhà cung cấp.\nLần bán đầu tiên: hoàn tất giao dịch tại quầy.\n\nTiến độ thành tích được lưu cùng chiến dịch.",
+        "1. Nhấn ESC để mở menu tạm dừng.\n2. Chọn Lưu trò chơi để lưu chiến dịch hiện tại.\n3. Chọn Tải trò chơi để khôi phục tiến trình đã lưu.\n4. Có thể chọn Tiếp tục trò chơi ở menu chính.\n\nKết thúc ngày sẽ tự lưu. Tải trò chơi sẽ thay tiến trình hiện tại. Cài đặt và phím điều khiển được lưu riêng."};
     System.Collections.IEnumerator Start(){yield return null;yield return null;menu=GetComponent<MainMenuUI>();if(!menu && GameManager.Instance)menu=GameManager.Instance.GetComponent<MainMenuUI>();if(menu)menu.UseCanvasMenu=true;ApplySettings();}
     public bool Back(){if(page=="")return false;page="";rebind=-1;scroll=Vector2.zero;return true;}
     void Open(string value){page=value;scroll=Vector2.zero;rebind=-1;}
@@ -45,21 +45,21 @@ public sealed class TechStoreMainMenuCanvas : MonoBehaviour
         float scale=Mathf.Min(Screen.width/1100f,Screen.height/780f);GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float w=Screen.width/scale,h=Screen.height/scale;
         GUI.Box(new Rect(0,0,w,h),GUIContent.none,card);
         GUILayout.BeginArea(new Rect((w-1060)/2,20,1060,h-40),card);
-        GUILayout.Label(page==""?(menu.AtMainMenu?"TECH STORE SIMULATOR":"GAME PAUSED"):page,title);
-        if(page!=""){if(Btn("Back to "+(menu.AtMainMenu?"Main Menu":"Pause Menu")+" [ESC]"))Back();}
+        GUILayout.Label(page==""?(menu.AtMainMenu?"MÔ PHỎNG CỬA HÀNG CÔNG NGHỆ":"ĐANG TẠM DỪNG"):page,title);
+        if(page!=""){if(Btn("Quay lại "+(menu.AtMainMenu?"Menu chính":"Menu tạm dừng")+" [ESC]"))Back();}
         scroll=GUILayout.BeginScrollView(scroll);
-        if(page=="")Home();else if(page=="How to Play")Help();else if(page=="Controls")Controls();else if(page=="Settings")Settings();else if(page=="Objectives")Objectives();else if(page=="Achievements")Achievements();
+        if(page=="")Home();else if(page=="Hướng dẫn chơi")Help();else if(page=="Điều khiển")Controls();else if(page=="Cài đặt")Settings();else if(page=="Mục tiêu")Objectives();else if(page=="Thành tích")Achievements();
         GUILayout.EndScrollView();GUILayout.Label(message,body);GUILayout.EndArea();GUI.matrix=Matrix4x4.identity;
     }
     void Home()
     {
-        if(menu.AtMainMenu){if(Btn("New Game"))menu.NewGame();GUI.enabled=menu.HasSave;if(Btn("Continue Game"))menu.ContinueGame();GUI.enabled=true;}
-        if(menu.HasStarted && Btn("Resume Game"))menu.ResumeGame();
-        if(Btn("How to Play"))Open("How to Play");if(Btn("Controls"))Open("Controls");
-        if(menu.HasStarted && Btn("Objectives"))Open("Objectives");if(Btn("Achievements"))Open("Achievements");if(Btn("Settings"))Open("Settings");
-        if(menu.HasStarted && Btn("Save Game")){menu.SaveGame();message=menu.Message;}
-        GUI.enabled=menu.HasSave;if(Btn("Load Game")){menu.ContinueGame();message=menu.Message;}GUI.enabled=true;
-        if(!menu.AtMainMenu && Btn("Main Menu"))menu.ReturnToMainMenu();if(Btn("Exit Game"))menu.QuitGame();
+        if(menu.AtMainMenu){if(Btn("Trò chơi mới"))menu.NewGame();GUI.enabled=menu.HasSave;if(Btn("Tiếp tục"))menu.ContinueGame();GUI.enabled=true;}
+        if(menu.HasStarted && Btn("Tiếp tục chơi"))menu.ResumeGame();
+        if(Btn("Hướng dẫn chơi"))Open("Hướng dẫn chơi");if(Btn("Điều khiển"))Open("Điều khiển");
+        if(menu.HasStarted && Btn("Mục tiêu"))Open("Mục tiêu");if(Btn("Thành tích"))Open("Thành tích");if(Btn("Cài đặt"))Open("Cài đặt");
+        if(menu.HasStarted && Btn("Lưu trò chơi")){menu.SaveGame();message=menu.Message;}
+        GUI.enabled=menu.HasSave;if(Btn("Tải trò chơi")){menu.ContinueGame();message=menu.Message;}GUI.enabled=true;
+        if(!menu.AtMainMenu && Btn("Menu chính"))menu.ReturnToMainMenu();if(Btn("Thoát trò chơi"))menu.QuitGame();
     }
     void Help()
     {
@@ -69,30 +69,32 @@ public sealed class TechStoreMainMenuCanvas : MonoBehaviour
     }
     void Controls()
     {
-        GUILayout.Label("Movement",title);for(int i=0;i<7;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("Mouse : Look Around",body);
-        GUILayout.Label("Interaction",title);for(int i=7;i<10;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);
-        GUILayout.Label("E : Stock one product on the matching shelf",body);
-        GUILayout.Label("Build Mode",title);for(int i=10;i<12;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("Left Mouse Button : Confirm Placement\nRight Mouse Button : Cancel Placement\n"+GameplayBindings.Label(KeyCode.G)+" : Move Aimed Furniture",body);
-        GUILayout.Label("Navigation",title);for(int i=12;i<14;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("ESC : Pause / Back / Close Active Interface",body);
+        GUILayout.Label("Di chuyển",title);for(int i=0;i<7;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("Chuột : Nhìn xung quanh",body);
+        GUILayout.Label("Tương tác",title);for(int i=7;i<10;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);
+        GUILayout.Label("E : Xếp từng sản phẩm lên kệ đã mua",body);
+        GUILayout.Label("Chế độ xây dựng",title);for(int i=10;i<12;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("Chuột trái : Xác nhận đặt\nChuột phải : Hủy đặt\n"+GameplayBindings.Label(KeyCode.G)+" : Di chuyển đồ đang ngắm",body);
+        GUILayout.Label("Điều hướng",title);for(int i=12;i<14;i++)GUILayout.Label(GameplayBindings.Label(GameplayBindings.Defaults[i])+" : "+GameplayBindings.Names[i],body);GUILayout.Label("ESC : Tạm dừng / Quay lại / Đóng giao diện",body);
     }
-    void Objectives(){var c=menu.GetComponent<BusinessCampaign>();if(!c)return;GUILayout.Label("Current Objective",title);GUILayout.Label(Bind(!c.Data.bankFundingAccepted && c.Data.debt==0?c.Objective:c.Data.tutorial==0?"Use {E} at the computer and place your first order.":c.Data.tutorial==1?"Collect a delivery with {E} and open it with {F}.":c.Data.tutorial==2?"Carry an open box to its shelf and stock it with {E}.":c.Data.tutorial==3?"Use {E} at the store sign to open for business.":"Serve customers at checkout, close the store and finish the day."),body);GUILayout.Label($"Store Level: {c.Data.level} / 5\nCustomers served: {c.Data.served}\nOrders placed: {c.Data.orders}",body);}
-    void Achievements(){var c=menu.GetComponent<BusinessCampaign>();if(!c)return;GUILayout.Label("First Order: "+(c.Data.achievements.Contains("first_order")?"UNLOCKED":"Place your first supplier order"),body);GUILayout.Label("First Sale: "+(c.Data.achievements.Contains("first_sale")?"UNLOCKED":"Complete your first checkout transaction"),body);}
+    void Objectives(){var c=menu.GetComponent<BusinessCampaign>();if(!c)return;GUILayout.Label("Mục tiêu hiện tại",title);GUILayout.Label(Bind(!c.Data.bankFundingAccepted && c.Data.debt==0?c.Objective:c.Data.tutorial==0?"Đến máy tính, đặt đơn hàng đầu tiên.":c.Data.tutorial==1?"Nhận thùng hàng bằng {E} rồi mở bằng {F}.":c.Data.tutorial==2?"Mang thùng đã mở đến kệ và xếp hàng bằng {E}.":c.Data.tutorial==3?"Đến bảng cửa hàng và nhấn {E} để mở cửa.":"Phục vụ khách ở quầy, đóng cửa rồi kết thúc ngày."),body);GUILayout.Label($"Cấp cửa hàng: {c.Data.level} / 5\nKhách đã phục vụ: {c.Data.served}\nĐơn hàng đã đặt: {c.Data.orders}",body);}
+    void Achievements(){var c=menu.GetComponent<BusinessCampaign>();if(!c)return;GUILayout.Label("Đơn hàng đầu tiên: "+(c.Data.achievements.Contains("first_order")?"ĐÃ ĐẠT":"Đặt đơn đầu tiên từ nhà cung cấp")+"\n\nLần bán đầu tiên: "+(c.Data.achievements.Contains("first_sale")?"ĐÃ ĐẠT":"Hoàn tất giao dịch đầu tiên tại quầy"),body);}
     float Slider(string label,float value,float min,float max){GUILayout.Label(label+": "+value.ToString("0.00"),body);return GUILayout.HorizontalSlider(value,min,max,GUILayout.Height(25));}
     void Settings()
     {
-        var player=FindFirstObjectByType<PlayerController>();if(player){float sensitivity=Slider("Mouse Sensitivity",player.MouseSensitivity,.1f,10);player.SetMouseSensitivity(sensitivity);PlayerPrefs.SetFloat("BusinessMouse",sensitivity);}
-        AudioListener.volume=Slider("Master Volume",AudioListener.volume,0,1);PlayerPrefs.SetFloat("BusinessVolume",AudioListener.volume);
-        float music=Slider("Music Volume",PlayerPrefs.GetFloat("Pause.Music",1),0,1);PlayerPrefs.SetFloat("Pause.Music",music);
-        float effects=Slider("Sound Effects Volume",PlayerPrefs.GetFloat("Pause.Effects",1),0,1);PlayerPrefs.SetFloat("Pause.Effects",effects);
-        GUILayout.Label("Graphics Quality",title);GUILayout.BeginHorizontal();for(int i=0;i<QualitySettings.names.Length;i++){int q=i;if(Btn(QualitySettings.names[i])){QualitySettings.SetQualityLevel(q,true);PlayerPrefs.SetInt("Pause.Quality",q);}}GUILayout.EndHorizontal();
-        GUILayout.Label("Resolution",title);GUILayout.BeginHorizontal();foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1920,1080),new Vector2Int(2560,1440)})if(Btn(size.x+" x "+size.y)){PlayerPrefs.SetInt("Pause.Width",size.x);PlayerPrefs.SetInt("Pause.Height",size.y);Screen.SetResolution(size.x,size.y,Screen.fullScreenMode);}GUILayout.EndHorizontal();
-        GUILayout.BeginHorizontal();foreach(FullScreenMode mode in new[]{FullScreenMode.Windowed,FullScreenMode.FullScreenWindow,FullScreenMode.ExclusiveFullScreen})if(Btn(mode.ToString())){Screen.fullScreenMode=mode;PlayerPrefs.SetInt("Pause.Fullscreen",(int)mode);}GUILayout.EndHorizontal();
-        GUILayout.Label("Key Bindings",title);
-        if(rebind>=0 && Event.current.type==EventType.KeyDown){if(GameplayBindings.Rebind(GameplayBindings.Defaults[rebind],Event.current.keyCode)){message="Binding saved.";rebind=-1;}else message="Key already assigned or reserved. Choose another key.";Event.current.Use();}
-        for(int i=0;i<GameplayBindings.Defaults.Length;i++)if(Btn(GameplayBindings.Names[i]+" : "+(rebind==i?"Press a key...":GameplayBindings.Label(GameplayBindings.Defaults[i]))))rebind=i;
-        if(Btn("Reset to Default")){GameplayBindings.Reset();PlayerPrefs.SetFloat("BusinessMouse",2);if(player)player.SetMouseSensitivity(2);AudioListener.volume=1;PlayerPrefs.SetFloat("BusinessVolume",1);message="Default controls restored.";}
+        var player=FindFirstObjectByType<PlayerController>();if(player){float sensitivity=Slider("Độ nhạy chuột",player.MouseSensitivity,.1f,10);player.SetMouseSensitivity(sensitivity);PlayerPrefs.SetFloat("BusinessMouse",sensitivity);}
+        AudioListener.volume=Slider("Âm lượng tổng",AudioListener.volume,0,1);PlayerPrefs.SetFloat("BusinessVolume",AudioListener.volume);
+        float music=Slider("Âm lượng nhạc",PlayerPrefs.GetFloat("Pause.Music",1),0,1);PlayerPrefs.SetFloat("Pause.Music",music);
+        float effects=Slider("Âm lượng hiệu ứng",PlayerPrefs.GetFloat("Pause.Effects",1),0,1);PlayerPrefs.SetFloat("Pause.Effects",effects);
+        GUILayout.Label("Chất lượng đồ họa",title);GUILayout.BeginHorizontal();for(int i=0;i<QualitySettings.names.Length;i++){int q=i;if(Btn(QualityName(QualitySettings.names[i]))){QualitySettings.SetQualityLevel(q,true);PlayerPrefs.SetInt("Pause.Quality",q);}}GUILayout.EndHorizontal();
+        GUILayout.Label("Độ phân giải",title);GUILayout.BeginHorizontal();foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1920,1080),new Vector2Int(2560,1440)})if(Btn(size.x+" × "+size.y)){PlayerPrefs.SetInt("Pause.Width",size.x);PlayerPrefs.SetInt("Pause.Height",size.y);Screen.SetResolution(size.x,size.y,Screen.fullScreenMode);}GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();foreach(FullScreenMode mode in new[]{FullScreenMode.Windowed,FullScreenMode.FullScreenWindow,FullScreenMode.ExclusiveFullScreen})if(Btn(ModeName(mode))){Screen.fullScreenMode=mode;PlayerPrefs.SetInt("Pause.Fullscreen",(int)mode);}GUILayout.EndHorizontal();
+        GUILayout.Label("Đổi phím điều khiển",title);
+        if(rebind>=0 && Event.current.type==EventType.KeyDown){if(GameplayBindings.Rebind(GameplayBindings.Defaults[rebind],Event.current.keyCode)){message="Đã lưu phím.";rebind=-1;}else message="Phím này đã dùng hoặc không thể gán. Hãy chọn phím khác.";Event.current.Use();}
+        for(int i=0;i<GameplayBindings.Defaults.Length;i++)if(Btn(GameplayBindings.Names[i]+" : "+(rebind==i?"Nhấn một phím...":GameplayBindings.Label(GameplayBindings.Defaults[i]))))rebind=i;
+        if(Btn("Khôi phục mặc định")){GameplayBindings.Reset();PlayerPrefs.SetFloat("BusinessMouse",2);if(player)player.SetMouseSensitivity(2);AudioListener.volume=1;PlayerPrefs.SetFloat("BusinessVolume",1);message="Đã khôi phục điều khiển mặc định.";}
         if(GUI.changed)PlayerPrefs.Save();
     }
+    static string QualityName(string value)=>value=="Very Low"?"Rất thấp":value=="Low"?"Thấp":value=="Medium"?"Trung bình":value=="High"?"Cao":value=="Very High"?"Rất cao":value=="Ultra"?"Siêu cao":value;
+    static string ModeName(FullScreenMode mode)=>mode==FullScreenMode.Windowed?"Cửa sổ":mode==FullScreenMode.FullScreenWindow?"Toàn màn hình":mode==FullScreenMode.ExclusiveFullScreen?"Toàn màn hình độc quyền":mode.ToString();
     readonly System.Collections.Generic.Dictionary<AudioSource,float> sourceVolumes=new System.Collections.Generic.Dictionary<AudioSource,float>();
     float nextAudio;
     void Update(){if(Time.unscaledTime<nextAudio)return;nextAudio=Time.unscaledTime+.25f;foreach(var source in FindObjectsByType<AudioSource>(FindObjectsInactive.Include,FindObjectsSortMode.None)){if(!sourceVolumes.TryGetValue(source,out float baseline)){baseline=source.volume;sourceVolumes[source]=baseline;}bool music=source.GetComponent<MusicChannel>()!=null;source.volume=baseline*PlayerPrefs.GetFloat(music?"Pause.Music":"Pause.Effects",1);}}

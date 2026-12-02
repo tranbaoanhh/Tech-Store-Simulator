@@ -150,7 +150,7 @@ namespace TechStoreSimulator
 
         public void SetStatus(string message)
         {
-            ApplyState(Money, ItemsPurchased, message);
+            ApplyState(Money, ItemsPurchased, GameLanguage.Translate(message));
         }
 
         public bool TrySell(string productId, int quantity, out Order order, out string error)
@@ -235,8 +235,8 @@ namespace TechStoreSimulator
         void OnGUI()
         {
             if (!showPrototypeHUD || Instance != this || MainMenuUI.IsOpen) return;
-            GUI.Box(new Rect(15, 15, 360, 92), "TECH STORE SIMULATOR - PROTOTYPE");
-            GUI.Label(new Rect(30, 42, 330, 22), "Money: " + Money.ToString("N0") + " VND | Purchased: " + ItemsPurchased);
+            GUI.Box(new Rect(15, 15, 360, 92), "MÔ PHỎNG CỬA HÀNG CÔNG NGHỆ - BẢN THỬ");
+            GUI.Label(new Rect(30, 42, 330, 22), "Tiền: " + Money.ToString("N0") + " VND | Đã mua: " + ItemsPurchased);
             GUI.Label(new Rect(30, 66, 330, 22), status);
         }
     }

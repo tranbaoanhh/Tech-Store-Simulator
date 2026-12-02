@@ -31,8 +31,8 @@ public sealed class CampaignRuntimeEvidence : MonoBehaviour
         bool arrived=ticket!=null&&campaign.AtCounter(ticket);int before=manager.Money;if(campaign.Data.open)campaign.ToggleStore();
         if(arrived)
         {
-            campaign.UI.Show("checkout");yield return null;yield return capture.Capture(folder,"08-Manual-Checkout");campaign.Scan();campaign.Receive();int change=ticket.card?0:ticket.tender-manager.Products.GetProduct(ticket.productId).price;
-            bool paid=campaign.Pay(change);bool duplicate=campaign.Pay(change);if(!paid||duplicate)errors.Add("Checkout did not commit exactly once");yield return null;yield return capture.Capture(folder,"09-Payment-Recorded");campaign.UI.Close();
+            campaign.UI.Show("checkout");yield return null;yield return capture.Capture(folder,"08-Manual-Checkout");campaign.Scan();campaign.Receive();var product=manager.Products.GetProduct(ticket.productId);int change=ticket.tender-product.price;
+            bool paid=ticket.card?campaign.PayCard(product.price):campaign.Pay(change);bool duplicate=ticket.card?campaign.PayCard(product.price):campaign.Pay(change);if(!paid||duplicate)errors.Add("Checkout did not commit exactly once");yield return null;yield return capture.Capture(folder,"09-Payment-Recorded");campaign.UI.Close();
         }
         else errors.Add("No physical customer reached checkout within 85 seconds");
         var save=new SaveGameService(Path.Combine(folder,"isolated-campaign-save.json"));bool saved=save.Save(manager.Capture(),out string message);bool loaded=save.Load(out var data,out message);int wallet=manager.Money;

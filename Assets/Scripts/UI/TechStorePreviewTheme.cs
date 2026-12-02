@@ -55,12 +55,12 @@ public sealed class TechStorePreviewTheme : MonoBehaviour
             if(campaign && campaign.Data.started)
             {
                 int minutes=480+(int)(campaign.Data.clock/campaign.balance.secondsPerGameMinute);
-                hud.text=$"<color=#29E8E0>{manager.Money:N0} VND</color>\nDay {campaign.Data.day} • {minutes/60%24:00}:{minutes%60:00} • {(campaign.Data.open?"Open":"Closed")}\n{campaign.Objective}";
+                hud.text=$"<color=#29E8E0>{manager.Money:N0} VND</color>\nNgày {campaign.Data.day} • {minutes/60%24:00}:{minutes%60:00} • {(campaign.Data.open?"Đang mở":"Đang đóng")}\n{campaign.Objective}";
                 return;
             }
-            var text=new System.Text.StringBuilder("<color=#29E8E0>STORE OPERATIONS</color>\n");
-            text.Append("Money  ").Append(manager.Money.ToString("N0")).Append(" VND    |    Bought  ").Append(manager.ItemsPurchased);
-            text.Append("\nRevenue  ").Append(manager.Finance.Revenue.ToString("N0")).Append(" VND    |    Sales  ").Append(manager.Finance.CompletedSales);
+            var text=new System.Text.StringBuilder("<color=#29E8E0>VẬN HÀNH CỬA HÀNG</color>\n");
+            text.Append("Tiền mặt  ").Append(manager.Money.ToString("N0")).Append(" VND    |    Đã mua  ").Append(manager.ItemsPurchased);
+            text.Append("\nDoanh thu  ").Append(manager.Finance.Revenue.ToString("N0")).Append(" VND    |    Lượt bán  ").Append(manager.Finance.CompletedSales);
             text.Append("\n");foreach(var product in manager.Products.Products)text.Append(product.displayName).Append(": ").Append(product.stock).Append("   ");
             text.Append("\n").Append(manager.Status);hud.text=text.ToString();
         }

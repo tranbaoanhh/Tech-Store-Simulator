@@ -8,7 +8,7 @@ namespace TechStoreSimulator
     public static class GameplayBindings
     {
         public static readonly KeyCode[] Defaults = {KeyCode.W,KeyCode.S,KeyCode.A,KeyCode.D,KeyCode.LeftShift,KeyCode.Space,KeyCode.C,KeyCode.E,KeyCode.F,KeyCode.G,KeyCode.B,KeyCode.R,KeyCode.M,KeyCode.Tab};
-        public static readonly string[] Names = {"Move Forward","Move Backward","Move Left","Move Right","Sprint","Jump","Crouch / Stand","Interact / Pick Up Box / Stock Shelf","Open Box / Unpack Furniture","Drop Box / Place Held Item","Owned Furniture / Build","Rotate Item","Full Map","Store Objectives / Management"};
+        public static readonly string[] Names = {"Đi tới","Đi lùi","Sang trái","Sang phải","Chạy nhanh","Nhảy","Cúi / Đứng","Tương tác / Nhặt thùng / Xếp hàng","Mở thùng / Mở đồ nội thất","Thả thùng / Đặt đồ đang cầm","Đồ nội thất / Chế độ xây dựng","Xoay đồ vật","Bản đồ toàn khu","Mục tiêu / Quản lý cửa hàng"};
         public static KeyCode Get(KeyCode key) { if(key==KeyCode.Q)key=KeyCode.G; int i=Array.IndexOf(Defaults,key);return i<0?key:(KeyCode)PlayerPrefs.GetInt("Binding."+key,(int)key); }
         public static bool Down(KeyCode key)=>Input.GetKeyDown(Get(key));
         public static bool Held(KeyCode key)=>Input.GetKey(Get(key));

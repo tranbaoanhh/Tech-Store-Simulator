@@ -15,7 +15,7 @@ namespace TechStoreSimulator
 
             if (result.isValid)
             {
-                resultText.text = "Valid build! Total price: " + result.totalPrice.ToString("N0") + " VND";
+                resultText.text = "Lắp ráp hợp lệ! Tổng giá trị: " + result.totalPrice.ToString("N0") + " VND";
                 return;
             }
 

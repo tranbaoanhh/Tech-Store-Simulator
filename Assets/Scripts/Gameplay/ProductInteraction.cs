@@ -16,13 +16,13 @@ namespace TechStoreSimulator
             get {
                 var manager = GameManager.Instance;
                 if (manager != null && manager.Products != null && manager.Products.TryGet(ProductId, out Product product))
-                    return product.displayName + " (" + product.price.ToString("N0") + " VND)";
-                return displayName + " (" + price.ToString("N0") + " VND)";
+                    return GameLanguage.ProductName(productId,product.displayName) + " (" + product.price.ToString("N0") + " VND)";
+                return GameLanguage.ProductName(ProductId,displayName) + " (" + price.ToString("N0") + " VND)";
             }
         }
         public string ProductId => !string.IsNullOrWhiteSpace(productId) ? productId.Trim() : (displayName ?? string.Empty).Trim().ToLowerInvariant();
 
-        public string GetInteractionPrompt() => "Press E to view/buy " + DisplayName;
+        public string GetInteractionPrompt() => "Nhấn E để xem/mua " + DisplayName;
         public void Interact()
         {
             var manager = GameManager.Instance;

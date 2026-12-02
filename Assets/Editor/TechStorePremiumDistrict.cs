@@ -91,8 +91,8 @@ public static class TechStorePremiumDistrict
             else if(r.name=="Acoustic wall panel")r.sharedMaterial=navy;
             else if(r.name=="Acoustic diffuser" || r.name.Contains("ribbed front"))r.sharedMaterial=steel;
         }
-        Sign("Primary indoor brand","TECH STORE",new Vector3(0,4.28f,11.35f),new Vector2(5.8f,.75f),7,0,navy,Color.white);
-        Sign("Exterior store brand","TECH STORE",new Vector3(0,4.5f,-10.02f),new Vector2(6,.72f),7,0,navy,Color.white);
+        Sign("Primary indoor brand","CỬA HÀNG CÔNG NGHỆ",new Vector3(0,4.28f,11.35f),new Vector2(5.8f,.75f),7,0,navy,Color.white);
+        Sign("Exterior store brand","CỬA HÀNG CÔNG NGHỆ",new Vector3(0,4.5f,-10.02f),new Vector2(6,.72f),7,0,navy,Color.white);
         Sign("Checkout wayfinding","CHECKOUT",new Vector3(0,.57f,3.19f),new Vector2(1.55f,.3f),3,0,navy,Color.white);
         Sign("Assembly wayfinding","PC LAB",new Vector3(0,.56f,-3.225f),new Vector2(1.45f,.28f),3,0,navy,Color.white);
         Sign("Warehouse wayfinding","STOCKROOM",new Vector3(-2.4f,2.3f,11.375f),new Vector2(1.65f,.32f),2.8f,0,navy,Color.white);

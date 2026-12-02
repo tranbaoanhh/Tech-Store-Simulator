@@ -8,7 +8,7 @@ namespace TechStoreSimulator
         StoreSave initial;
         bool started;
         GameObject assemblyHost, assemblyCanvas;
-        string message = "Choose New Game or Continue Game";
+        string message = "Chọn Trò chơi mới hoặc Tiếp tục";
         public bool UseCanvasMenu { get; set; }
         public bool HasStarted => started;
         public bool AtMainMenu {get;private set;} = true;
@@ -84,25 +84,25 @@ namespace TechStoreSimulator
             if (!IsOpen || initial == null || UseCanvasMenu) return;
             var rect = new Rect((Screen.width - 380) / 2f, Mathf.Max(5, (Screen.height - 530) / 2f), 380, 530);
             GUILayout.BeginArea(rect, GUI.skin.box);
-            GUILayout.Label("TECH STORE SIMULATOR");
-            if (GUILayout.Button("New Game", GUILayout.Height(40))) { NewGame(); }
+            GUILayout.Label("MÔ PHỎNG CỬA HÀNG CÔNG NGHỆ");
+            if (GUILayout.Button("Trò chơi mới", GUILayout.Height(40))) { NewGame(); }
             GUI.enabled = saves.Exists;
-            if (GUILayout.Button("Continue Game", GUILayout.Height(40))) Load();
+            if (GUILayout.Button("Tiếp tục", GUILayout.Height(40))) Load();
             GUI.enabled = started;
-            if (GUILayout.Button("Save Game", GUILayout.Height(40))) saves.Save(GameManager.Instance.Capture(), out message);
+            if (GUILayout.Button("Lưu trò chơi", GUILayout.Height(40))) saves.Save(GameManager.Instance.Capture(), out message);
             GUI.enabled = saves.Exists;
-            if (GUILayout.Button("Load Game", GUILayout.Height(40))) Load();
+            if (GUILayout.Button("Tải trò chơi", GUILayout.Height(40))) Load();
             GUI.enabled = started;
-            if (GUILayout.Button("Resume Game", GUILayout.Height(40))) SetOpen(false);
-            if (GUILayout.Button("Inventory / Shelf Management", GUILayout.Height(30))) GameManager.Instance.GetComponent<InventoryUI>().Toggle();
-            if (GUILayout.Button("PC Assembly (Esc to close)", GUILayout.Height(30))) {
+            if (GUILayout.Button("Tiếp tục chơi", GUILayout.Height(40))) SetOpen(false);
+            if (GUILayout.Button("Kho hàng / Quản lý kệ", GUILayout.Height(30))) GameManager.Instance.GetComponent<InventoryUI>().Toggle();
+            if (GUILayout.Button("Lắp ráp PC (ESC để đóng)", GUILayout.Height(30))) {
                 SetOpen(false); Time.timeScale = 0f; Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
                 assemblyHost = new GameObject("Store Assembly Workbench");
                 var controller = assemblyHost.AddComponent<global::AssemblyController>();
                 assemblyHost.AddComponent<global::PCAssemblyUI>().controller = controller;
             }
             GUI.enabled = true;
-            if (GUILayout.Button("Exit Game", GUILayout.Height(40))) {
+            if (GUILayout.Button("Thoát trò chơi", GUILayout.Height(40))) {
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -110,7 +110,7 @@ namespace TechStoreSimulator
 #endif
             }
             GUILayout.Label(message);
-            GUILayout.Label("Esc: menu | I: inventory");
+            GUILayout.Label("ESC: menu | I: kho hàng");
             GUILayout.EndArea();
         }
     }
