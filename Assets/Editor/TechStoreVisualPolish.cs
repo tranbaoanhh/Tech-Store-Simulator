@@ -61,7 +61,7 @@ public static class TechStoreVisualPolish
         Monitor(new Vector3(-.7f,1.05f,-2.4f), .65f);
         Tower(new Vector3(.65f,1.05f,-2.4f));
         Text("Workbench zone", "03 / CUSTOM PC LAB", new Vector3(0,.65f,-3.19f), .024f, Color.cyan);
-        Text("Store full title", "TECH STORE SIMULATOR", new Vector3(0,3.65f,5.64f), .029f, Color.white);
+        Text("Store full title", "MÔ PHỎNG CỬA HÀNG CÔNG NGHỆ", new Vector3(0,3.65f,5.64f), .029f, Color.white);
         for (int side = -1; side <= 1; side += 2)
         {
             var panel = Box("Gaming campaign panel", new Vector3(side*3.9f,2.7f,5.73f), new Vector3(1.45f,1.35f,.035f), shell);
@@ -100,7 +100,7 @@ public static class TechStoreVisualPolish
         scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight=.5f;
         var brand = new GameObject("Brand",typeof(RectTransform),typeof(TMPro.TextMeshProUGUI)); brand.transform.SetParent(canvas.transform,false);
         var rect=brand.GetComponent<RectTransform>(); rect.anchorMin=rect.anchorMax=new Vector2(1,1); rect.pivot=new Vector2(1,1); rect.anchoredPosition=new Vector2(-28,-22); rect.sizeDelta=new Vector2(450,60);
-        var label=brand.GetComponent<TMPro.TextMeshProUGUI>(); label.text="TECH STORE <color=#29E8E0> / </color> SIMULATOR"; label.fontSize=24; label.alignment=TMPro.TextAlignmentOptions.Right; label.raycastTarget=false;
+        var label=brand.GetComponent<TMPro.TextMeshProUGUI>(); label.text="CỬA HÀNG CÔNG NGHỆ <color=#29E8E0> / </color> MÔ PHỎNG"; label.fontSize=24; label.alignment=TMPro.TextAlignmentOptions.Right; label.raycastTarget=false;
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Preview);
         AssetDatabase.SaveAssets();
         Validate();

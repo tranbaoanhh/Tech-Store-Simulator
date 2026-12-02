@@ -152,22 +152,24 @@ namespace TechStoreSimulator
                     string key=shelf?shelf.KeyFor(shelfProduct):business.DefaultShelfKey(shelfProduct);
                     int capacity=shelf&&shelf.ownedSize!=Vector3.zero?shelf.capacity:business.balance.shelfCapacity+business.GetComponent<FurnitureShop>().StorageBonus;
                     hint = business.ShelfPrompt(shelfProduct,key,capacity);
+                    if(business.ShelfQuantity(key)>0)hint+=" | "+(business.CanReturnFromShelf(shelfProduct,key)?"Chuột phải: trả 1 món vào thùng":"Mở thùng cùng loại, chuột phải để lấy xuống");
                     var ownedShelf=hit.collider.GetComponentInParent<global::FurnitureWorldHandle>();
-                    if(ownedShelf&&business.HeldBoxId==null){hint+=" | ["+GameplayBindings.Label(KeyCode.G)+"] Move Shelf";if(GameplayBindings.Down(KeyCode.G))business.GetComponent<FurnitureShop>().BeginBuild(ownedShelf.id);}
+                    if(ownedShelf&&business.HeldBoxId==null){hint+=" | ["+GameplayBindings.Label(KeyCode.G)+"] Di chuyển kệ";if(GameplayBindings.Down(KeyCode.G))business.GetComponent<FurnitureShop>().BeginBuild(ownedShelf.id);}
+                    else if(shelf&&shelf.IsMovableStarterShelf&&business.HeldBoxId==null){hint+=" | ["+GameplayBindings.Label(KeyCode.G)+"] Di chuyển kệ";if(GameplayBindings.Down(KeyCode.G))business.GetComponent<FurnitureShop>().BeginMoveStarterShelf(shelf);}
                     if (GameplayBindings.Down(KeyCode.E) || Input.GetMouseButtonDown(0)) business.StockAt(shelfProduct,key,capacity);
-                    else if (Input.GetMouseButtonDown(1)) business.ReturnFromShelf(shelfProduct,key);
+                    else if (Input.GetMouseButtonDown(1) && business.ShelfQuantity(key)>0) business.ReturnFromShelf(shelfProduct,key);
                     return;
                 }
                 var owned=hit.collider.GetComponentInParent<global::FurnitureWorldHandle>();
                 if(owned){if(GameplayBindings.Down(KeyCode.G))GameManager.Instance.GetComponent<FurnitureShop>().BeginBuild(owned.id);hint=owned.GetInteractionPrompt();if(GameplayBindings.Down(KeyCode.E))owned.Interact();return;}
                 var station=hit.collider.GetComponentInParent<global::BusinessStation>();
-                if(station){if(station.kind==global::BusinessStation.Kind.Shelf){var campaign=GameManager.Instance.GetComponent<BusinessCampaign>();if(Input.GetMouseButtonDown(0))campaign.StockHeld(station.productId);if(Input.GetMouseButtonDown(1))campaign.UnstockHeld(station.productId);}hint=station.GetInteractionPrompt();if(GameplayBindings.Down(KeyCode.E))station.Interact();return;}
+                if(station){if(station.kind==global::BusinessStation.Kind.Shelf){var campaign=GameManager.Instance.GetComponent<BusinessCampaign>();if(Input.GetMouseButtonDown(0))campaign.StockHeld(station.productId);if(Input.GetMouseButtonDown(1))campaign.UnstockHeld(station.productId);}if(station.kind==global::BusinessStation.Kind.Checkout&&GameplayBindings.Down(KeyCode.G)){GameManager.Instance.GetComponent<FurnitureShop>().BeginMoveStarterCheckout(station);return;}hint=station.GetInteractionPrompt();if(GameplayBindings.Down(KeyCode.E))station.Interact();return;}
                 // Interactable on hit object or its parent
                 var target = hit.collider.GetComponentInParent<ProductInteraction>();
                 if (target != null)
                 {
-                    hint = GameplayBindings.Label(KeyCode.E)+" : Buy " + target.DisplayName;
-                    if(business && business.Data.started){hint="Shelf display / Serve customers at checkout";return;}
+                    hint = GameplayBindings.Label(KeyCode.E)+" : Mua " + target.DisplayName;
+                    if(business && business.Data.started){hint="Trưng bày hàng trên kệ / Phục vụ khách tại quầy thanh toán";return;}
                     if (GameplayBindings.Down(KeyCode.E)) target.TryBuy();
                 }
             }
@@ -210,9 +212,9 @@ namespace TechStoreSimulator
                 GUI.Box(new Rect(Screen.width/2f-220,Screen.height-165,440,65),campaign.HeldContents);
             var furniture=GameManager.Instance?GameManager.Instance.GetComponent<FurnitureShop>():null;
             if(furniture&&furniture.HeldId!=null)GUI.Box(new Rect(Screen.width/2f-240,Screen.height-165,480,65),furniture.HeldContents);
-            if(furniture&&furniture.Building)GUI.Box(new Rect(Screen.width/2f-250,Screen.height-125,500,50),"BUILD | [R] Rotate | Left Click: Place | [ESC] Cancel");
+            if(furniture&&furniture.Building)GUI.Box(new Rect(Screen.width/2f-250,Screen.height-125,500,50),"XÂY DỰNG | [R] Xoay | Chuột trái: Đặt | [ESC] Hủy");
             if(!string.IsNullOrEmpty(hint))GUI.Box(new Rect(Screen.width/2f-200,Screen.height-95,400,40),hint);
-            GUI.Label(new Rect(15,Screen.height-35,900,25),"ESC: Pause / Help | "+GameplayBindings.Label(KeyCode.M)+": Full Map | "+GameplayBindings.Label(KeyCode.Tab)+": Store Management");
+            GUI.Label(new Rect(15,Screen.height-35,900,25),"ESC: Tạm dừng / Hướng dẫn | "+GameplayBindings.Label(KeyCode.M)+": Bản đồ toàn khu | "+GameplayBindings.Label(KeyCode.Tab)+": Quản lý cửa hàng");
         }
     }
 }

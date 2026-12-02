@@ -30,20 +30,20 @@ public static class SupplierFurnitureUpgradeInstaller
         {
             offer.unlockLevel=1;
             offer.category=new[]{"mouse","keyboard","headset","monitor","accessory"}.Contains(offer.id)?"Peripherals":new[]{"laptop","pc"}.Contains(offer.id)?"Computers":"Components";
-            if(offer.id=="monitor")offer.title="Gaming Monitor";
-            if(offer.id=="gpu")offer.title="Graphics Card";
-            if(offer.id=="mainboard")offer.title="Motherboard";
-            if(offer.id=="ssd")offer.title="1 TB SSD";
-            if(offer.id=="ram")offer.title="16 GB DDR4 RAM";
+            if(offer.id=="monitor")offer.title="Màn hình chơi game";
+            if(offer.id=="gpu")offer.title="Card đồ họa";
+            if(offer.id=="mainboard")offer.title="Bo mạch chủ";
+            if(offer.id=="ssd")offer.title="Ổ SSD 1 TB";
+            if(offer.id=="ram")offer.title="RAM DDR4 16 GB";
             offer.assemblyPart=AssemblyMetadata(offer);
             var model=ProductModel(offer.id);offer.displayPrefab=PrefabUtility.SaveAsPrefabAsset(model,Folder+"/Product-"+offer.id+".prefab");offer.icon=Icon(model,"Product-"+offer.id);Object.DestroyImmediate(model);
         }
         balance.catalog=products.ToArray();
         var furniture=balance.furniture.ToList();
-        foreach(var d in furniture){d.unlockLevel=d.id=="premium"?4:1;if(d.id=="table")d.title="Gaming Desk";if(d.id=="chair")d.title="Gaming Chair";if(d.id=="shelf")d.title="Display Shelf";if(d.id=="cabinet")d.title="Glass Display Cabinet";if(d.id=="plant")d.title="Decorative Plant";}
-        NewFurniture("assembly_table","PC Assembly Table",FurnitureKind.AssemblyTable,1900000,new Vector3(1,.85f,.6f),"Press E to assemble and validate a PC");
-        NewFurniture("storage_rack","Storage Rack",FurnitureKind.Shelf,950000,new Vector3(.8f,1.35f,.4f),"Stock one product type; persistent shelf allocation");
-        NewFurniture("led_sign","LED Sign",FurnitureKind.LedSign,600000,new Vector3(.7f,1.2f,.3f),"Freestanding illuminated TECH STORE sign");
+        foreach(var d in furniture){d.unlockLevel=d.id=="premium"?4:1;if(d.id=="table")d.title="Bàn chơi game";if(d.id=="chair")d.title="Ghế chơi game";if(d.id=="shelf")d.title="Kệ trưng bày lớn";if(d.id=="small_shelf"){d.title="Kệ trưng bày nhỏ";d.purpose="Kệ nhỏ ba tầng, chứa tối đa 12 sản phẩm khác loại";}if(d.id=="cabinet")d.title="Tủ kính trưng bày";if(d.id=="plant")d.title="Cây trang trí";}
+        NewFurniture("assembly_table","Bàn lắp ráp PC",FurnitureKind.AssemblyTable,1900000,new Vector3(1,.85f,.6f),"Nhấn E để lắp và kiểm tra máy tính");
+        NewFurniture("storage_rack","Kệ kho lớn",FurnitureKind.Shelf,950000,new Vector3(2.4f,2.1f,.85f),"Kệ kho lớn bốn tầng, chứa tối đa 24 sản phẩm khác loại");
+        NewFurniture("led_sign","Biển hiệu đèn LED",FurnitureKind.LedSign,600000,new Vector3(.7f,1.2f,.3f),"Biển hiệu cửa hàng có đèn");
         balance.furniture=furniture.ToArray();EditorUtility.SetDirty(balance);
         // Only add a display fixture. Existing map geometry, doors and NavMesh assets are untouched.
         if(!GameObject.Find("Component Display Rack"))CreateComponentRack(products.Where(p=>!new[]{"mouse","keyboard","ssd"}.Contains(p.id)).ToArray());

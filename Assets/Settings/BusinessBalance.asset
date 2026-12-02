@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TechStoreSimulator.BusinessBalance
   furniture:
   - id: table
-    title: Gaming Desk
-    purpose: Furnish and decorate your store
+    title: Bàn làm việc
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 450000
     unlockLevel: 1
     comfort: 0
@@ -23,9 +23,19 @@ MonoBehaviour:
     kind: 0
     prefab: {fileID: 8648847578264374549, guid: 6a2c2bcb7f0cc2744ae95571cf5afd28, type: 3}
     icon: {fileID: -8841490917199087839, guid: 48cbf2ab146335a48bc980454504551b, type: 3}
+  - id: demo_table
+    title: Bàn trải nghiệm
+    purpose: Trưng bày tối đa 4 sản phẩm để khách xem và mua
+    price: 700000
+    unlockLevel: 1
+    comfort: 0
+    size: {x: 1, y: 0.85, z: 0.6}
+    kind: 13
+    prefab: {fileID: 8648847578264374549, guid: 6a2c2bcb7f0cc2744ae95571cf5afd28, type: 3}
+    icon: {fileID: -8841490917199087839, guid: 48cbf2ab146335a48bc980454504551b, type: 3}
   - id: chair
-    title: Gaming Chair
-    purpose: Furnish and decorate your store
+    title: Ghế chơi game
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 350000
     unlockLevel: 1
     comfort: 0
@@ -34,28 +44,38 @@ MonoBehaviour:
     prefab: {fileID: 8137148799162025351, guid: b111958cbefcffd4da0fc450de32695f, type: 3}
     icon: {fileID: 357585243727820222, guid: c751688fb93116242bc332107a8f3fd5, type: 3}
   - id: shelf
-    title: Display Shelf
-    purpose: Increase storage capacity
+    title: Kệ trưng bày lớn
+    purpose: Kệ lớn bốn tầng, chứa tối đa 24 sản phẩm khác loại
     price: 900000
     unlockLevel: 1
     comfort: 0
-    size: {x: 0.8, y: 1.35, z: 0.4}
+    size: {x: 2.4, y: 2.1, z: 0.85}
+    kind: 2
+    prefab: {fileID: 8598316859478573147, guid: 880e290de0080ad4d8269bcf240e44e1, type: 3}
+    icon: {fileID: 5795814407860715475, guid: af5936ee77b65c2438182813b74ca52d, type: 3}
+  - id: small_shelf
+    title: Kệ trưng bày nhỏ
+    purpose: Kệ nhỏ ba tầng, chứa tối đa 12 sản phẩm khác loại
+    price: 500000
+    unlockLevel: 1
+    comfort: 0
+    size: {x: 1.25, y: 1.25, z: 0.65}
     kind: 2
     prefab: {fileID: 8598316859478573147, guid: 880e290de0080ad4d8269bcf240e44e1, type: 3}
     icon: {fileID: 5795814407860715475, guid: af5936ee77b65c2438182813b74ca52d, type: 3}
   - id: cabinet
-    title: Glass Display Cabinet
-    purpose: Increase storage capacity
+    title: Tủ kính trưng bày
+    purpose: Tủ kính lớn, chứa tối đa 24 sản phẩm khác loại
     price: 1600000
     unlockLevel: 1
     comfort: 0
-    size: {x: 0.65, y: 1.5, z: 0.4}
+    size: {x: 1.6, y: 2, z: 0.7}
     kind: 3
     prefab: {fileID: 3656296987857375349, guid: ffbd247280ff3574a86ff880e3c77edd, type: 3}
     icon: {fileID: -2788250296871982078, guid: 06ef3fdea1a77f547833b63b1eb151d0, type: 3}
   - id: checkout
-    title: Checkout
-    purpose: Serve customers at checkout
+    title: Quầy thanh toán
+    purpose: Phục vụ khách hàng tại quầy thanh toán
     price: 1800000
     unlockLevel: 1
     comfort: 0
@@ -64,8 +84,8 @@ MonoBehaviour:
     prefab: {fileID: 6567991293308067959, guid: 3c1be00e1ecd8a14db041019f1d75d20, type: 3}
     icon: {fileID: 1906409738154352856, guid: 0f25124f75fb7bc4886353bc0b63ce79, type: 3}
   - id: computer
-    title: Computer
-    purpose: Access store management
+    title: Máy tính quản lý
+    purpose: Dùng để quản lý cửa hàng
     price: 2500000
     unlockLevel: 1
     comfort: 0
@@ -74,8 +94,8 @@ MonoBehaviour:
     prefab: {fileID: 834164755288187460, guid: 44cf731827318704ba4ecf3c1eb8e6fd, type: 3}
     icon: {fileID: 1152356169552002576, guid: 5b62d7c09652f1a4187099e15952669b, type: 3}
   - id: repair
-    title: Repair
-    purpose: Maintain owned furniture
+    title: Bàn bảo trì
+    purpose: Bảo trì nội thất đã sở hữu
     price: 1500000
     unlockLevel: 1
     comfort: 0
@@ -84,8 +104,8 @@ MonoBehaviour:
     prefab: {fileID: 4130889871207210203, guid: b88df5765c6822542b961ce3b913ea1a, type: 3}
     icon: {fileID: -7185457962511941525, guid: 6b96e3effbf193d48bcf59ffa44f84c9, type: 3}
   - id: tools
-    title: Tools
-    purpose: Furnish and decorate your store
+    title: Dụng cụ bảo trì
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 700000
     unlockLevel: 1
     comfort: 0
@@ -94,8 +114,8 @@ MonoBehaviour:
     prefab: {fileID: 6767242474888832880, guid: 85515e9bf0174ad4abdda100217fff52, type: 3}
     icon: {fileID: 1559704157218881296, guid: e5491bc3bf40b014f87606f1e383fb00, type: 3}
   - id: lamp
-    title: Lamp
-    purpose: Furnish and decorate your store
+    title: Đèn trang trí
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 420000
     unlockLevel: 1
     comfort: 0
@@ -104,8 +124,8 @@ MonoBehaviour:
     prefab: {fileID: 3833221289323270978, guid: 9df9fd5ea0f97a04c94c099015d9156a, type: 3}
     icon: {fileID: 2599969905456701152, guid: 908033860cc2c79438badfb80553569c, type: 3}
   - id: plant
-    title: Decorative Plant
-    purpose: Furnish and decorate your store
+    title: Cây trang trí
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 200000
     unlockLevel: 1
     comfort: 1
@@ -114,8 +134,8 @@ MonoBehaviour:
     prefab: {fileID: 8797351146328555940, guid: 2d73a748789283f449e4150a436f8cd4, type: 3}
     icon: {fileID: 8591533231565066105, guid: 2533dd6fb434f6d4d954113b7c90129d, type: 3}
   - id: decor
-    title: Decor
-    purpose: Furnish and decorate your store
+    title: Đồ trang trí
+    purpose: Bổ sung và trang trí nội thất cửa hàng
     price: 300000
     unlockLevel: 1
     comfort: 1
@@ -124,18 +144,18 @@ MonoBehaviour:
     prefab: {fileID: 5327923318809369718, guid: 4491c9391586ee74d98dab7857d01d33, type: 3}
     icon: {fileID: -6252805913084083930, guid: 0f07bea21499404448263925a7a1b7a0, type: 3}
   - id: premium
-    title: Premium
-    purpose: Increase storage capacity
+    title: Kệ cao cấp
+    purpose: Tăng sức chứa hàng hóa
     price: 4500000
     unlockLevel: 4
     comfort: 2
-    size: {x: 0.8, y: 1.6, z: 0.45}
+    size: {x: 2, y: 2.15, z: 0.8}
     kind: 3
     prefab: {fileID: 8110610303979918764, guid: 79923e248c3b1bd4aab7344518782ae7, type: 3}
     icon: {fileID: 660848226564632446, guid: 3993291d78322de4a8f01d85b1bdfd16, type: 3}
   - id: assembly_table
-    title: PC Assembly Table
-    purpose: Press E to assemble and validate a PC
+    title: Bàn lắp ráp PC
+    purpose: Nhấn E để lắp ráp và kiểm tra máy tính
     price: 1900000
     unlockLevel: 1
     comfort: 0
@@ -145,11 +165,11 @@ MonoBehaviour:
     icon: {fileID: -7534389070986079580, guid: 369b0ba74c8d8554080bbc0e7f215641, type: 3}
   - id: storage_rack
     title: Storage Rack
-    purpose: Stock one product type; persistent shelf allocation
+    purpose: Large four-tier rack; holds up to 24 mixed products
     price: 950000
     unlockLevel: 1
     comfort: 0
-    size: {x: 0.8, y: 1.35, z: 0.4}
+    size: {x: 2.4, y: 2.1, z: 0.85}
     kind: 2
     prefab: {fileID: 8429795614504244276, guid: 9c3cd12f4a8088349aa1512f08739594, type: 3}
     icon: {fileID: 1239669532746639199, guid: 766a8171e75fa6449811493ff214b679, type: 3}
@@ -166,7 +186,7 @@ MonoBehaviour:
   furnitureResalePercent: 60
   furnitureShipping: 30000
   maintenanceCost: 20000
-  furnitureDeliverySeconds: 20
+  furnitureDeliverySeconds: 8
   maintenanceSeconds: 8
   maximumComfort: 5
   maximumDecorCopies: 2
@@ -175,15 +195,29 @@ MonoBehaviour:
   monthlyRent: 5000000
   shipping: 50000
   operatingCost: 100000
-  deliverySeconds: 20
-  customerInterval: 12
+  storeExpansionCost: 25000000
+  cashierHireCost: 2000000
+  cashierDailyWage: 300000
+  pcAssemblyLaborFee: 500000
+  deliverySeconds: 8
+  customerInterval: 30
+  customerIntervalVariation: 6
   patienceSeconds: 90
   secondsPerGameMinute: 1
-  shelfCapacity: 8
+  maxConcurrentCustomers: 2
+  pcBuildOrderChance: 0.2
+  salesPerLevel: 5
+  maximumStoreLevel: 5
+  maximumStoreExpansionLevel: 4
+  customerMinimumBudget: 100000
+  customerBaseMaximumBudget: 1000000
+  openingHour: 9
+  closingHour: 23
+  shelfCapacity: 24
   catalog:
   - id: mouse
-    title: Gaming Mouse
-    category: Peripherals
+    title: Chuột chơi game
+    category: Thiết bị ngoại vi
     cost: 140000
     retail: 200000
     unlockLevel: 1
@@ -200,8 +234,8 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: keyboard
-    title: Gaming Keyboard
-    category: Peripherals
+    title: Bàn phím chơi game
+    category: Thiết bị ngoại vi
     cost: 245000
     retail: 350000
     unlockLevel: 1
@@ -219,7 +253,7 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: ssd
     title: 1 TB SSD
-    category: Components
+    category: Linh kiện
     cost: 560000
     retail: 800000
     unlockLevel: 1
@@ -237,10 +271,11 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: ram
     title: 16 GB DDR4 RAM
-    category: Components
+    category: Linh kiện
     cost: 600000
     retail: 850000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: 3692422937818667741, guid: c183a871e3eb1b449a2aab025d67a085, type: 3}
     displayPrefab: {fileID: 2257957521585347540, guid: 1b3adb7a5bbfbed4497f6d9a0673fe48, type: 3}
     assemblyPart:
@@ -255,10 +290,11 @@ MonoBehaviour:
       ramCapacityGB: 16
   - id: monitor
     title: Gaming Monitor
-    category: Peripherals
+    category: Thiết bị ngoại vi
     cost: 2100000
     retail: 2900000
     unlockLevel: 1
+    licenseId: premium_devices
     icon: {fileID: -3131831415880254560, guid: 4d38af5dd86935f43b6eca0349151e1b, type: 3}
     displayPrefab: {fileID: 745379088542475000, guid: 6dc702ab251d26042ab578792a97c5a4, type: 3}
     assemblyPart:
@@ -272,11 +308,12 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: laptop
-    title: Laptop
-    category: Computers
+    title: Máy tính xách tay
+    category: Máy tính
     cost: 8000000
     retail: 10000000
     unlockLevel: 1
+    licenseId: premium_devices
     icon: {fileID: -3836603284680631496, guid: fe327ca98c1b18042978b93484e77c07, type: 3}
     displayPrefab: {fileID: 5556145498983488485, guid: 07e67b358f382af42be5ffe9f1ea0146, type: 3}
     assemblyPart:
@@ -290,11 +327,12 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: cpu
-    title: CPU
-    category: Components
+    title: Bộ xử lý CPU
+    category: Linh kiện
     cost: 2800000
     retail: 3500000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: 7438752675907980876, guid: da647c36192eef94f818ce7b9b957bd5, type: 3}
     displayPrefab: {fileID: 4491176143759205413, guid: 1712de6c46535e24aa8cafe8e792da21, type: 3}
     assemblyPart:
@@ -309,10 +347,11 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: gpu
     title: Graphics Card
-    category: Components
+    category: Linh kiện
     cost: 6500000
     retail: 8000000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: -5220273411276161972, guid: 807f9f02bee117d43b57f5e280c84c8b, type: 3}
     displayPrefab: {fileID: 1015102580216795547, guid: 2682b6ffb9ec0884682f5bd071f83621, type: 3}
     assemblyPart:
@@ -327,10 +366,11 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: mainboard
     title: Motherboard
-    category: Components
+    category: Linh kiện
     cost: 1600000
     retail: 2100000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: 8556723943966660977, guid: afea298122d712a4ea99409e87f45e86, type: 3}
     displayPrefab: {fileID: 5348934894497977075, guid: 19cc3f64ab8125c488c93a88678d255e, type: 3}
     assemblyPart:
@@ -344,11 +384,12 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: psu
-    title: Power Supply
-    category: Components
+    title: Bộ nguồn
+    category: Linh kiện
     cost: 750000
     retail: 1000000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: -1503326860392646224, guid: 343a48c3f6f70b843a111240b69ef2e3, type: 3}
     displayPrefab: {fileID: 5786098165569417912, guid: e0ec96f5997f6a944908e5f744fcad07, type: 3}
     assemblyPart:
@@ -362,11 +403,12 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: pc
-    title: Complete PC
-    category: Computers
+    title: Máy tính hoàn chỉnh
+    category: Máy tính
     cost: 12000000
     retail: 15000000
     unlockLevel: 1
+    licenseId: complete_computers
     icon: {fileID: 2495919397929355631, guid: ff1819bc8fea93a409b417d3ff563fc3, type: 3}
     displayPrefab: {fileID: 303221337516655214, guid: 33c7da4f1059b7145a956dc1117d0483, type: 3}
     assemblyPart:
@@ -380,8 +422,8 @@ MonoBehaviour:
       ramType: 0
       ramCapacityGB: 0
   - id: accessory
-    title: Accessories
-    category: Peripherals
+    title: Phụ kiện
+    category: Thiết bị ngoại vi
     cost: 70000
     retail: 100000
     unlockLevel: 1
@@ -399,10 +441,11 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: headset
     title: Gaming Headset
-    category: Peripherals
+    category: Thiết bị ngoại vi
     cost: 420000
     retail: 650000
     unlockLevel: 1
+    licenseId: premium_devices
     icon: {fileID: -5854353926058626224, guid: f91b0f9304b55db4faf79a9e0e19e2c0, type: 3}
     displayPrefab: {fileID: 6737308350446226853, guid: 5839e6a08d5a9fd4b940ee898893f4c8, type: 3}
     assemblyPart:
@@ -417,10 +460,11 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: case
     title: PC Case
-    category: Components
+    category: Linh kiện
     cost: 800000
     retail: 1200000
     unlockLevel: 1
+    licenseId: pc_components
     icon: {fileID: -68048913536201388, guid: dbbeed9f8afdb43498bf5023556c68d3, type: 3}
     displayPrefab: {fileID: 6775020532658052772, guid: b9d80472c3f6c434491ba590a89c64e1, type: 3}
     assemblyPart:
@@ -435,7 +479,7 @@ MonoBehaviour:
       ramCapacityGB: 0
   - id: fan
     title: Cooling Fan
-    category: Components
+    category: Linh kiện
     cost: 120000
     retail: 190000
     unlockLevel: 1
@@ -451,3 +495,19 @@ MonoBehaviour:
       cpuSocket: 0
       ramType: 0
       ramCapacityGB: 0
+  licenses:
+  - id: premium_devices
+    title: Giấy phép thiết bị cao cấp
+    description: Cho phép nhập màn hình gaming, laptop và tai nghe gaming.
+    price: 3500000
+    requiredLevel: 2
+  - id: pc_components
+    title: Giấy phép linh kiện PC
+    description: Cho phép nhập CPU, RAM, GPU, bo mạch chủ, bộ nguồn và vỏ máy tính.
+    price: 6000000
+    requiredLevel: 2
+  - id: complete_computers
+    title: Giấy phép PC nguyên bộ
+    description: Cho phép nhập và bán máy tính hoàn chỉnh.
+    price: 8000000
+    requiredLevel: 4

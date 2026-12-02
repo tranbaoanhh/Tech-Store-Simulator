@@ -63,7 +63,7 @@ public static class TechStoreMainUpgrade
             Box("Entry jamb",new Vector3(side*2,2.15f,-9.8f),new Vector3(.12f,4.3f,.2f),metal,true);
         }
         Box("Facade header",new Vector3(0,4.55f,-9.85f),new Vector3(24,.9f,.2f),dark,true);
-        Label("Entrance interior title","TECH STORE / GAMING SHOWROOM",new Vector3(0,4.55f,-9.7f),.048f,Color.cyan,180);
+        Label("Entrance interior title","CỬA HÀNG CÔNG NGHỆ / KHU TRƯNG BÀY MÁY TÍNH",new Vector3(0,4.55f,-9.7f),.048f,Color.cyan,180);
         var entry=new GameObject("Automatic glass entrance");entry.transform.SetParent(root,false);
         var doors=entry.AddComponent<TechStoreSlidingDoors>();
         doors.left=Box("Left sliding glass",new Vector3(-.94f,1.95f,-9.82f),new Vector3(1.86f,3.9f,.065f),glass,true).transform;

@@ -62,7 +62,18 @@ namespace TechStoreSimulator
                     }
                     foreach(string key in new[]{"level","debt","day","tutorial","orders","served","scans","dayRevenue"})RequireInteger(campaign,key);
                     foreach(string key in new[]{"costOfGoods","expenses","dayCost"})if(campaign[key]?.Type!=JTokenType.Integer || campaign[key].Value<decimal>()<0 || campaign[key].Value<decimal>()>long.MaxValue)throw new InvalidDataException("Invalid business figures.");
+                    foreach(string key in new[]{"dayCostOfGoods","dayRentCost","dayElectricityCost","dayWagesCost"})if(campaign[key]!=null&&(campaign[key].Type!=JTokenType.Integer||campaign[key].Value<decimal>()<0||campaign[key].Value<decimal>()>long.MaxValue))throw new InvalidDataException("Invalid daily expense breakdown.");
+                    if(campaign["rentDaysRemaining"]!=null&&(campaign["rentDaysRemaining"].Type!=JTokenType.Integer||campaign["rentDaysRemaining"].Value<int>()<0||campaign["rentDaysRemaining"].Value<int>()>30))throw new InvalidDataException("Invalid rent schedule.");
+                    if(campaign["rentScheduleInitialized"]!=null&&campaign["rentScheduleInitialized"].Type!=JTokenType.Boolean)throw new InvalidDataException("Invalid rent schedule state.");
                     if(campaign["started"]?.Type!=JTokenType.Boolean || campaign["open"]?.Type!=JTokenType.Boolean || !(campaign["shipments"] is JArray) || !(campaign["achievements"] is JArray) || campaign["clock"]==null || (campaign["clock"].Type!=JTokenType.Float && campaign["clock"].Type!=JTokenType.Integer))throw new InvalidDataException("Missing campaign data.");
+                    if(campaign["licenseSchemaVersion"]!=null&&(campaign["licenseSchemaVersion"].Type!=JTokenType.Integer||campaign["licenseSchemaVersion"].Value<int>()<0||campaign["licenseSchemaVersion"].Value<int>()>1))throw new InvalidDataException("Invalid license progress.");
+                    if(campaign["licenses"]!=null&&!(campaign["licenses"] is JArray))throw new InvalidDataException("Invalid license progress.");
+                    if(campaign["licenseSchemaVersion"]!=null&&campaign["licenseSchemaVersion"].Value<int>()==1&&!(campaign["licenses"] is JArray))throw new InvalidDataException("Missing license progress.");
+                    if(campaign["licenses"] is JArray licenseIds)
+                    {
+                        var uniqueLicenses=new HashSet<string>();
+                        foreach(var token in licenseIds)if(token.Type!=JTokenType.String||string.IsNullOrWhiteSpace(token.Value<string>())||!uniqueLicenses.Add(token.Value<string>()))throw new InvalidDataException("Invalid license progress.");
+                    }
                     foreach(var item in (JArray)campaign["shipments"])
                     {
                         if(!(item is JObject box) || box["id"]?.Type!=JTokenType.String || box["orderId"]?.Type!=JTokenType.String || box["productId"]?.Type!=JTokenType.String || box["arrived"]?.Type!=JTokenType.Boolean || box["opened"]?.Type!=JTokenType.Boolean || !(box["position"] is JObject location) || box["due"]==null || (box["due"].Type!=JTokenType.Float && box["due"].Type!=JTokenType.Integer))throw new InvalidDataException("Missing delivery box data.");

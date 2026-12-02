@@ -18,7 +18,7 @@ public sealed class TechStoreMiniMap : MonoBehaviour
     public StoreMapRegion[] regions=Array.Empty<StoreMapRegion>();
     public Vector2 worldCenter=new Vector2(0,-10),worldSize=new Vector2(120,100);
     public Vector3 storePoint=new Vector3(-8,0,5),entryPoint=new Vector3(0,0,-9.8f),warehousePoint=new Vector3(0,0,15),checkoutPoint=new Vector3(0,0,2.2f),labPoint=new Vector3(0,0,-2.5f);
-    public string labLabel="P",legend="T STORE   E ENTRANCE   W STOCKROOM   $ CHECKOUT   P PC LAB";
+    public string labLabel="P",legend="T CỬA HÀNG   E LỐI VÀO   W KHO HÀNG   $ QUẦY THU NGÂN   P KHU LẮP PC";
     public bool Expanded { get; private set; }
     public Vector2 PlayerPosition { get; private set; }
     public float PlayerYaw { get; private set; }
@@ -56,8 +56,8 @@ public sealed class TechStoreMiniMap : MonoBehaviour
             var r=labelObject.GetComponent<RectTransform>();r.anchorMin=r.anchorMax=WorldToNormalized(marker.Item2);r.anchoredPosition=new Vector2(11,0);r.sizeDelta=new Vector2(18,18);
             var text=labelObject.GetComponent<TextMeshProUGUI>();text.text=marker.Item1;text.fontSize=14;text.color=Color.white;text.raycastTarget=false;
         }
-        Text("NORTH / DISTRICT",new Vector2(14,-10),new Vector2(270,26),18,TextAlignmentOptions.Left);
-        footer=Text("M  /  OPEN MAP",new Vector2(14,12),new Vector2(270,25),16,TextAlignmentOptions.Left,true);
+        Text("HƯỚNG BẮC / KHU VỰC",new Vector2(14,-10),new Vector2(270,26),18,TextAlignmentOptions.Left);
+        footer=Text("M  /  MỞ BẢN ĐỒ",new Vector2(14,12),new Vector2(270,25),16,TextAlignmentOptions.Left,true);
         SetExpanded(false);
     }
     TMP_Text Text(string value,Vector2 position,Vector2 size,float font,TextAlignmentOptions alignment,bool bottom=false)
@@ -73,7 +73,7 @@ public sealed class TechStoreMiniMap : MonoBehaviour
         panel.SetActive(expanded);if(mapCamera)mapCamera.enabled=expanded;
         frame.anchorMin=frame.anchorMax=expanded?new Vector2(.5f,.5f):Vector2.one;frame.pivot=expanded?new Vector2(.5f,.5f):Vector2.one;
         frame.anchoredPosition=expanded?Vector2.zero:new Vector2(-24,-22);frame.sizeDelta=expanded?new Vector2(960,860):new Vector2(320,315);
-        footer.text=GameplayBindings.Label(KeyCode.M)+" / CLOSE MAP    |    T STORE   E ENTRANCE   W DELIVERY   $ CHECKOUT";
+        footer.text=GameplayBindings.Label(KeyCode.M)+" / ĐÓNG BẢN ĐỒ    |    T CỬA HÀNG   E LỐI VÀO   W GIAO HÀNG   $ QUẦY";
         footer.rectTransform.sizeDelta=new Vector2(expanded?930:294,25);footer.fontSize=expanded?19:16;
         if(graphic)graphic.SetVerticesDirty();
         if(graphic)foreach(var t in graphic.GetComponentsInChildren<TextMeshProUGUI>(true))t.gameObject.SetActive(expanded);

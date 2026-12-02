@@ -6,6 +6,10 @@ namespace TechStoreSimulator
     public sealed class DeliveryBoxVisual : MonoBehaviour
     {
         Transform lid;
+        Transform contents;
+        GameObject contentsPrefab;
+        GameObject displayedProduct;
+        TextMesh quantityLabel;
         public void SetOpen(bool opened)
         {
             if (!lid)
@@ -27,6 +31,71 @@ namespace TechStoreSimulator
             }
             lid.localRotation = Quaternion.Euler(opened ? 110 : 0,0,0);
         }
+
+        public void SetContents(GameObject prefab, int quantity, bool opened)
+        {
+            SetOpen(opened);
+            EnsureContentsRoot();
+            if (contentsPrefab != prefab) SetContentsPrefab(prefab);
+
+            bool visible = opened && quantity > 0;
+            if (displayedProduct) displayedProduct.SetActive(visible);
+            quantityLabel.text = visible ? "x" + quantity : "";
+            quantityLabel.gameObject.SetActive(visible);
+            contents.gameObject.SetActive(visible);
+        }
+
+        void EnsureContentsRoot()
+        {
+            if (contents) return;
+            contents = new GameObject("Box Contents").transform;
+            contents.SetParent(transform, false);
+            var labelObject = new GameObject("Box Quantity", typeof(TextMesh));
+            labelObject.transform.SetParent(contents, false);
+            labelObject.transform.localPosition = new Vector3(0, .75f, 0);
+            labelObject.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            quantityLabel = labelObject.GetComponent<TextMesh>();
+            quantityLabel.anchor = TextAnchor.MiddleCenter;
+            quantityLabel.alignment = TextAlignment.Center;
+            quantityLabel.characterSize = .16f;
+            quantityLabel.fontSize = 48;
+            quantityLabel.color = Color.white;
+        }
+
+        void SetContentsPrefab(GameObject prefab)
+        {
+            if (displayedProduct)
+            {
+                displayedProduct.SetActive(false);
+                Destroy(displayedProduct);
+            }
+            contentsPrefab = prefab;
+            displayedProduct = null;
+            if (!prefab) return;
+
+            displayedProduct = Instantiate(prefab, contents, false);
+            displayedProduct.name = "Box Product Preview";
+            foreach (var collider in displayedProduct.GetComponentsInChildren<Collider>(true))
+            {
+                collider.enabled = false;
+                Destroy(collider);
+            }
+            var renderers = displayedProduct.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return;
+
+            Bounds bounds = renderers[0].bounds;
+            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            float fit = Mathf.Min(.36f / Mathf.Max(.001f, bounds.size.x),
+                .36f / Mathf.Max(.001f, bounds.size.z),
+                .52f / Mathf.Max(.001f, bounds.size.y), 1f);
+            displayedProduct.transform.localScale *= fit;
+            Physics.SyncTransforms();
+            bounds = renderers[0].bounds;
+            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+            Vector3 target = transform.TransformPoint(new Vector3(0, .18f, 0));
+            displayedProduct.transform.position += target - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        }
+
         Transform Part(string name, Vector3 position, Vector3 scale, Material material)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
