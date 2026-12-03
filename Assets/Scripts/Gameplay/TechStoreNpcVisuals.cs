@@ -48,7 +48,7 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         if (primitive != null) primitive.enabled = false;
     }
 
-    static void Shape(Transform parent, PrimitiveType kind, string name, Vector3 localPosition, Vector3 localScale, Material material)
+    void Shape(Transform parent, PrimitiveType kind, string name, Vector3 localPosition, Vector3 localScale, Material material)
     {
         var go = GameObject.CreatePrimitive(kind);
         go.name = name;
@@ -58,7 +58,27 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         var collider = go.GetComponent<Collider>();
         if (collider != null) { collider.enabled = false; Destroy(collider); }
         var renderer = go.GetComponent<Renderer>();
-        if (renderer != null && material != null) renderer.sharedMaterial = material;
+        if (renderer == null) return;
+
+        // Reuse a shader already rendered by the scene. These NPC meshes are
+        // created at runtime, so Unity's player shader stripping may otherwise
+        // drop variants used only by their dynamically assigned materials.
+        var safeMaterial = shirtMaterial != null && shirtMaterial.shader != null && shirtMaterial.shader.isSupported
+            ? shirtMaterial
+            : material;
+        if (safeMaterial == null || safeMaterial.shader == null || !safeMaterial.shader.isSupported) return;
+
+        renderer.sharedMaterial = safeMaterial;
+        if (material == null) return;
+
+        var properties = new MaterialPropertyBlock();
+        renderer.GetPropertyBlock(properties);
+        if (material.HasProperty("_BaseColor")) properties.SetColor("_BaseColor", material.GetColor("_BaseColor"));
+        else if (material.HasProperty("_Color")) properties.SetColor("_Color", material.GetColor("_Color"));
+        if (material.HasProperty("_EmissionColor")) properties.SetColor("_EmissionColor", material.GetColor("_EmissionColor"));
+        if (material.HasProperty("_Metallic")) properties.SetFloat("_Metallic", material.GetFloat("_Metallic"));
+        if (material.HasProperty("_Smoothness")) properties.SetFloat("_Smoothness", material.GetFloat("_Smoothness"));
+        renderer.SetPropertyBlock(properties);
     }
 }
 
