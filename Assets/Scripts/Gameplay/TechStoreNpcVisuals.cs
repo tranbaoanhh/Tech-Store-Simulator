@@ -2,7 +2,7 @@ using UnityEngine;
 using TechStoreSimulator;
 
 /// <summary>
-/// Visual-only makeover for the existing NPC capsules in the preview scene.
+/// Visual-only makeover for runtime customer capsule proxies.
 /// No new colliders, no changes to CustomerAI, NavMeshAgent or business logic.
 /// </summary>
 public sealed class TechStoreNpcVisuals : MonoBehaviour
@@ -31,19 +31,26 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         var appearance = new GameObject("__TS_NpcAppearance");
         appearance.transform.SetParent(npc, false);
         appearance.AddComponent<TechStoreNpcStride>();
-        var shirt = (npc.name.GetHashCode() & 1) == 0 ? shirtMaterial : altShirtMaterial;
-        Shape(appearance.transform, PrimitiveType.Capsule, "Jacket", new Vector3(0f,-.12f,0f), new Vector3(.69f,.48f,.48f), shirt);
-        Shape(appearance.transform, PrimitiveType.Sphere, "Head", new Vector3(0f,.67f,0f), new Vector3(.52f,.52f,.52f), skinMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Hair", new Vector3(0f,.93f,0f), new Vector3(.57f,.13f,.56f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Left eye", new Vector3(-.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Right eye", new Vector3(.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Left sneaker", new Vector3(-.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Right sneaker", new Vector3(.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Left arm", new Vector3(-.45f,-.11f,0), new Vector3(.22f,.43f,.24f), shirt);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Right arm", new Vector3(.45f,-.11f,0), new Vector3(.22f,.43f,.24f), shirt);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Left leg", new Vector3(-.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Right leg", new Vector3(.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Jacket badge", new Vector3(.22f,.07f,-.26f), new Vector3(.13f,.08f,.02f), highlightMaterial);
+        var shirt = (npc.name.GetHashCode() & 1) == 0 ? shirtMaterial : (altShirtMaterial != null ? altShirtMaterial : shirtMaterial);
+        // Keep the outfit inside the original two-metre capsule so the NavMesh
+        // agent remains the sole source of movement and collision dimensions.
+        Shape(appearance.transform, PrimitiveType.Capsule, "Jacket", new Vector3(0f,-.08f,0f), new Vector3(.62f,.56f,.39f), shirt);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Neck", new Vector3(0f,.43f,0f), new Vector3(.17f,.15f,.17f), skinMaterial);
+        Shape(appearance.transform, PrimitiveType.Sphere, "Head", new Vector3(0f,.68f,0f), new Vector3(.43f,.47f,.41f), skinMaterial);
+        Shape(appearance.transform, PrimitiveType.Sphere, "Hair", new Vector3(0f,.87f,-.015f), new Vector3(.45f,.22f,.43f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Left eye", new Vector3(-.09f,.70f,.19f), new Vector3(.045f,.055f,.025f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Right eye", new Vector3(.09f,.70f,.19f), new Vector3(.045f,.055f,.025f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Smile", new Vector3(0f,.57f,.195f), new Vector3(.09f,.025f,.02f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Collar", new Vector3(0f,.31f,.185f), new Vector3(.27f,.12f,.035f), highlightMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Jacket badge", new Vector3(.20f,.08f,.20f), new Vector3(.09f,.09f,.025f), highlightMaterial);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Left arm", new Vector3(-.39f,-.10f,0), new Vector3(.19f,.43f,.20f), shirt);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Right arm", new Vector3(.39f,-.10f,0), new Vector3(.19f,.43f,.20f), shirt);
+        Shape(appearance.transform, PrimitiveType.Sphere, "Left hand", new Vector3(-.39f,-.39f,.015f), new Vector3(.15f,.15f,.15f), skinMaterial);
+        Shape(appearance.transform, PrimitiveType.Sphere, "Right hand", new Vector3(.39f,-.39f,.015f), new Vector3(.15f,.15f,.15f), skinMaterial);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Left leg", new Vector3(-.16f,-.66f,0), new Vector3(.23f,.34f,.24f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Right leg", new Vector3(.16f,-.66f,0), new Vector3(.23f,.34f,.24f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Left sneaker", new Vector3(-.16f,-.94f,.065f), new Vector3(.25f,.11f,.34f), pantsMaterial);
+        Shape(appearance.transform, PrimitiveType.Cube, "Right sneaker", new Vector3(.16f,-.94f,.065f), new Vector3(.25f,.11f,.34f), pantsMaterial);
         var primitive = npc.GetComponent<MeshRenderer>();
         if (primitive != null) primitive.enabled = false;
     }
@@ -63,21 +70,20 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         // Reuse a shader already rendered by the scene. These NPC meshes are
         // created at runtime, so Unity's player shader stripping may otherwise
         // drop variants used only by their dynamically assigned materials.
-        var safeMaterial = shirtMaterial != null && shirtMaterial.shader != null && shirtMaterial.shader.isSupported
-            ? shirtMaterial
-            : material;
-        if (safeMaterial == null || safeMaterial.shader == null || !safeMaterial.shader.isSupported) return;
-
-        renderer.sharedMaterial = safeMaterial;
-        if (material == null) return;
+        var safeMaterial = material != null && material.shader != null && material.shader.isSupported
+            ? material
+            : shirtMaterial != null && shirtMaterial.shader != null && shirtMaterial.shader.isSupported
+                ? shirtMaterial
+                : renderer.sharedMaterial;
+        if (safeMaterial != null) renderer.sharedMaterial = safeMaterial;
 
         var properties = new MaterialPropertyBlock();
         renderer.GetPropertyBlock(properties);
-        if (material.HasProperty("_BaseColor")) properties.SetColor("_BaseColor", material.GetColor("_BaseColor"));
-        else if (material.HasProperty("_Color")) properties.SetColor("_Color", material.GetColor("_Color"));
-        if (material.HasProperty("_EmissionColor")) properties.SetColor("_EmissionColor", material.GetColor("_EmissionColor"));
-        if (material.HasProperty("_Metallic")) properties.SetFloat("_Metallic", material.GetFloat("_Metallic"));
-        if (material.HasProperty("_Smoothness")) properties.SetFloat("_Smoothness", material.GetFloat("_Smoothness"));
+        if (material != null && material.HasProperty("_BaseColor")) properties.SetColor("_BaseColor", material.GetColor("_BaseColor"));
+        if (material != null && material.HasProperty("_Color")) properties.SetColor("_Color", material.GetColor("_Color"));
+        if (material != null && material.HasProperty("_EmissionColor")) properties.SetColor("_EmissionColor", material.GetColor("_EmissionColor"));
+        if (material != null && material.HasProperty("_Metallic")) properties.SetFloat("_Metallic", material.GetFloat("_Metallic"));
+        if (material != null && material.HasProperty("_Smoothness")) properties.SetFloat("_Smoothness", material.GetFloat("_Smoothness"));
         renderer.SetPropertyBlock(properties);
     }
 }

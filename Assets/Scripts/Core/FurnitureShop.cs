@@ -94,7 +94,7 @@ namespace TechStoreSimulator
                 if(movingStarterShelf){UpdateStarterShelfMove();return;}
                 if(movingStarterCheckout){UpdateStarterCheckoutMove();return;}
                 if(GameplayBindings.Down(KeyCode.R))yaw=(yaw+90)%360;
-                bool aimed=TryAim(out var p);if(aimed)ghost.transform.SetPositionAndRotation(p,Quaternion.Euler(0,yaw,0));bool valid=aimed&&CanPlace(BuildingId,p,yaw,out _);var color=valid?new Color(.1f,.85f,.4f,1):new Color(1,.12f,.15f,1);previewColor.SetColor("_BaseColor",color);previewColor.SetColor("_Color",color);foreach(var renderer in ghost.GetComponentsInChildren<Renderer>())renderer.SetPropertyBlock(previewColor);if(valid&&Time.frameCount>startFrame+1&&Input.GetMouseButtonDown(0))Place(BuildingId,p,yaw);
+                bool aimed=TryAim(out var p);if(aimed)ghost.transform.SetPositionAndRotation(p,Quaternion.Euler(0,yaw,0));bool valid=aimed&&CanPlace(BuildingId,p,yaw,out _);var color=valid?new Color(.1f,.85f,.4f,1):new Color(1,.12f,.15f,1);previewColor.SetColor("_BaseColor",color);previewColor.SetColor("_Color",color);foreach(var renderer in ghost.GetComponentsInChildren<Renderer>())renderer.SetPropertyBlock(previewColor);if(Time.frameCount>startFrame+1&&Input.GetMouseButtonDown(0)){if(aimed)Place(BuildingId,p,yaw);else ReturnStoredToDelivery(BuildingId,"No valid floor under the cursor.");}
                 if(Input.GetMouseButtonDown(1)||GameplayBindings.Down(KeyCode.Escape))CancelBuild();
             }
             else if(!Campaign.UIOpen&&!MainMenuUI.IsOpen&&GameplayBindings.Down(KeyCode.B))Campaign.UI.Show("owned");
@@ -141,16 +141,21 @@ namespace TechStoreSimulator
         {
             cashierVisual=new GameObject("NPC Thu ngân");
             cashierVisual.transform.SetParent(transform,false);
-            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Áo nhân viên",new Vector3(0,1.05f,0),new Vector3(.48f,.55f,.34f),new Color(.08f,.18f,.3f));
-            CashierPart(cashierVisual.transform,PrimitiveType.Sphere,"Đầu",new Vector3(0,1.72f,0),new Vector3(.3f,.33f,.3f),new Color(.78f,.56f,.4f));
-            CashierPart(cashierVisual.transform,PrimitiveType.Cube,"Tóc",new Vector3(0,1.88f,-.015f),new Vector3(.3f,.12f,.3f),new Color(.12f,.09f,.08f));
-            CashierPart(cashierVisual.transform,PrimitiveType.Cube,"Cà vạt",new Vector3(0,1.15f,.18f),new Vector3(.08f,.28f,.04f),new Color(.15f,.7f,.8f));
-            var leftArm=CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Tay trái",new Vector3(-.32f,1.08f,0),new Vector3(.17f,.34f,.17f),new Color(.08f,.18f,.3f));
+            var palette=FindFirstObjectByType<TechStoreNpcVisuals>();
+            var jacket=palette!=null?palette.shirtMaterial:null;
+            var skin=palette!=null?palette.skinMaterial:null;
+            var dark=palette!=null?palette.pantsMaterial:null;
+            var accent=palette!=null?palette.highlightMaterial:null;
+            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Áo nhân viên",new Vector3(0,1.05f,0),new Vector3(.48f,.55f,.34f),new Color(.08f,.18f,.3f),jacket);
+            CashierPart(cashierVisual.transform,PrimitiveType.Sphere,"Đầu",new Vector3(0,1.72f,0),new Vector3(.3f,.33f,.3f),new Color(.78f,.56f,.4f),skin);
+            CashierPart(cashierVisual.transform,PrimitiveType.Cube,"Tóc",new Vector3(0,1.88f,-.015f),new Vector3(.3f,.12f,.3f),new Color(.12f,.09f,.08f),dark);
+            CashierPart(cashierVisual.transform,PrimitiveType.Cube,"Cà vạt",new Vector3(0,1.15f,.18f),new Vector3(.08f,.28f,.04f),new Color(.15f,.7f,.8f),accent);
+            var leftArm=CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Tay trái",new Vector3(-.32f,1.08f,0),new Vector3(.17f,.34f,.17f),new Color(.08f,.18f,.3f),jacket);
             leftArm.transform.localRotation=Quaternion.Euler(0,0,90);
-            var rightArm=CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Tay phải",new Vector3(.32f,1.08f,0),new Vector3(.17f,.34f,.17f),new Color(.08f,.18f,.3f));
+            var rightArm=CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Tay phải",new Vector3(.32f,1.08f,0),new Vector3(.17f,.34f,.17f),new Color(.08f,.18f,.3f),jacket);
             rightArm.transform.localRotation=Quaternion.Euler(0,0,-90);
-            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Chân trái",new Vector3(-.13f,.35f,0),new Vector3(.2f,.35f,.23f),new Color(.12f,.14f,.18f));
-            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Chân phải",new Vector3(.13f,.35f,0),new Vector3(.2f,.35f,.23f),new Color(.12f,.14f,.18f));
+            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Chân trái",new Vector3(-.13f,.35f,0),new Vector3(.2f,.35f,.23f),new Color(.12f,.14f,.18f),dark);
+            CashierPart(cashierVisual.transform,PrimitiveType.Capsule,"Chân phải",new Vector3(.13f,.35f,0),new Vector3(.2f,.35f,.23f),new Color(.12f,.14f,.18f),dark);
             var labelObject=new GameObject("Bảng tên",typeof(TextMesh));
             labelObject.transform.SetParent(cashierVisual.transform,false);
             labelObject.transform.localPosition=new Vector3(0,2.13f,0);
@@ -158,7 +163,7 @@ namespace TechStoreSimulator
             var label=labelObject.GetComponent<TextMesh>();
             label.text="THU NGÂN";label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;label.characterSize=.09f;label.fontSize=32;label.color=new Color(.9f,.96f,1f);
         }
-        static GameObject CashierPart(Transform parent,PrimitiveType shape,string name,Vector3 position,Vector3 scale,Color color)
+        static GameObject CashierPart(Transform parent,PrimitiveType shape,string name,Vector3 position,Vector3 scale,Color color,Material material)
         {
             var part=GameObject.CreatePrimitive(shape);
             part.name=name;part.transform.SetParent(parent,false);part.transform.localPosition=position;part.transform.localScale=scale;
@@ -167,6 +172,7 @@ namespace TechStoreSimulator
             var renderer=part.GetComponent<Renderer>();
             if(renderer)
             {
+                if(material!=null&&material.shader!=null&&material.shader.isSupported)renderer.sharedMaterial=material;
                 var properties=new MaterialPropertyBlock();renderer.GetPropertyBlock(properties);
                 properties.SetColor("_BaseColor",color);properties.SetColor("_Color",color);renderer.SetPropertyBlock(properties);
             }
@@ -277,7 +283,8 @@ namespace TechStoreSimulator
         }
         public bool BeginBuild(string id){var r=Record(id);if(r==null||(r.status!=FurnitureStatus.Stored&&r.status!=FurnitureStatus.Placed)||r.repairDue>0||!Campaign.Data.started||HeldId!=null||Campaign.HeldBoxId!=null)return false;var definition=Definition(r.definitionId);
             CancelBuild();BuildingId=id;yaw=r.yaw;startFrame=Time.frameCount;Campaign.UI.Close();ghost=Instantiate(definition.prefab);if(definition.kind==FurnitureKind.Shelf||definition.kind==FurnitureKind.Cabinet)ResizeShelfModel(ghost,definition.size,definition.id=="small_shelf");ghost.name="Furniture preview (not owned instance)";var camera=Camera.main;if(camera){var point=camera.transform.position+Vector3.ProjectOnPlane(camera.transform.forward,Vector3.up).normalized*1.6f;point.y=0;ghost.transform.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));}foreach(var c in ghost.GetComponentsInChildren<Collider>())c.enabled=false;foreach(var l in ghost.GetComponentsInChildren<Light>())l.enabled=false;Campaign.Tell("BUILD / Aim at the floor. Use the rotate key, Left Mouse Button to place, Right Mouse Button to cancel.");return true;}
-        public void CancelBuild(){if(Building)LastCancelFrame=Time.frameCount;if(movingStarterShelf){movingStarterShelf.ApplyPlacement(starterShelfOriginalPosition,starterShelfOriginalRotation.eulerAngles.y);movingStarterShelf=null;Physics.SyncTransforms();}if(movingStarterCheckout){movingStarterCheckout.transform.SetPositionAndRotation(starterCheckoutOriginalPosition,starterCheckoutOriginalRotation);movingStarterCheckout=null;RestoreCheckout();Physics.SyncTransforms();}BuildingId=null;if(ghost){ghost.SetActive(false);Destroy(ghost);}ghost=null;}
+        public void CancelBuild(){if(Building)LastCancelFrame=Time.frameCount;if(movingStarterShelf){movingStarterShelf.ApplyPlacement(starterShelfOriginalPosition,starterShelfOriginalRotation.eulerAngles.y);movingStarterShelf=null;Physics.SyncTransforms();}if(movingStarterCheckout){movingStarterCheckout.transform.SetPositionAndRotation(starterCheckoutOriginalPosition,starterCheckoutOriginalRotation);movingStarterCheckout=null;RestoreCheckout();Physics.SyncTransforms();}string cancelledId=BuildingId;BuildingId=null;if(ghost){ghost.SetActive(false);Destroy(ghost);}ghost=null;if(!string.IsNullOrEmpty(cancelledId))ReturnStoredToDelivery(cancelledId,"Furniture placement cancelled.");}
+        bool ReturnStoredToDelivery(string id,string reason){var record=Record(id);if(record==null||record.status!=FurnitureStatus.Stored)return false;var slots=Campaign.AvailableDeliverySlots();if(slots.Count==0){Campaign.Tell("No free delivery space. Your furniture is still saved in Owned Furniture; clear the receiving area to return it as a box.");return false;}if(BuildingId==id){BuildingId=null;if(ghost){ghost.SetActive(false);Destroy(ghost);}ghost=null;}record.status=FurnitureStatus.Delivered;record.position=slots[0];Sync();Campaign.Tell(reason+" Furniture returned to a delivery box beside the store.");return true;}
         public bool CanPlace(string id,Vector3 position,float angle,out string reason)
         {
             reason="Invalid placement or blocked walkway.";var r=Record(id);if(r==null||!Campaign.Data.started||r.repairDue>0||(r.status!=FurnitureStatus.Stored&&r.status!=FurnitureStatus.Placed)||!Finite(position)||!float.IsFinite(angle)||Mathf.Abs(position.y)>.02f)return false;
@@ -307,7 +314,7 @@ namespace TechStoreSimulator
             while(todo.Count>0){var a=todo.Dequeue();foreach(var delta in new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right}){var b=a+delta;if(b.x>=0&&b.x<nx&&b.y>=0&&b.y<nz&&free[b.x,b.y]&&seen.Add(b))todo.Enqueue(b);}}
             return new[]{new Vector3(-20.2f,0,1.2f),new Vector3(-20.2f,0,.4f),new Vector3(-17.7f,0,-.8f),Campaign.checkoutPoint}.All(v=>seen.Contains(Cell(v)));
         }
-        public bool Place(string id,Vector3 p,float angle){if(!CanPlace(id,p,angle,out var error)){Campaign.Tell(error);return false;}var r=Record(id);r.position=p;r.yaw=Mathf.Repeat(angle,360);r.status=FurnitureStatus.Placed;RemoveObject(id);CancelBuild();Sync();if(Campaign.Data.activeCheckout==id)RestoreCheckout();Physics.SyncTransforms();return true;}
+        public bool Place(string id,Vector3 p,float angle){if(!CanPlace(id,p,angle,out var error)){if(!ReturnStoredToDelivery(id,error))Campaign.Tell(error);return false;}var r=Record(id);r.position=p;r.yaw=Mathf.Repeat(angle,360);r.status=FurnitureStatus.Placed;RemoveObject(id);CancelBuild();Sync();if(Campaign.Data.activeCheckout==id)RestoreCheckout();Physics.SyncTransforms();return true;}
         public bool Store(string id){var r=Record(id);if(!Quiet()||r==null||r.status!=FurnitureStatus.Placed||Definition(r.definitionId).kind==FurnitureKind.Checkout||r.repairDue>0||Campaign.Data.activeCheckout==id||Campaign.ShelfQuantity("furniture:"+id)>0)return false;r.status=FurnitureStatus.Stored;RemoveObject(id);if(BuildingId==id)CancelBuild();return true;}
         public bool Sell(string id){var r=Record(id);if(busy||!Quiet()||r==null||(r.status!=FurnitureStatus.Stored&&r.status!=FurnitureStatus.Placed)||Definition(r.definitionId).kind==FurnitureKind.Checkout||r.repairDue>0||Campaign.Data.activeCheckout==id||Campaign.ShelfQuantity("furniture:"+id)>0||(long)Manager.Money+r.resale>int.MaxValue)return false;
             busy=true;try{r.status=FurnitureStatus.Sold;RemoveObject(id);if(BuildingId==id)CancelBuild();if(r.resale>0&&!Manager.TryCredit(r.resale,"Furniture resold."))throw new InvalidOperationException("Validated furniture credit failed");Campaign.Data.furnitureResale+=r.resale;Campaign.Data.expenses+=r.paid-r.resale;return true;}finally{busy=false;}}
