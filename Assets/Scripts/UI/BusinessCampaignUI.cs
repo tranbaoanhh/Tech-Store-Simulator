@@ -112,6 +112,7 @@ namespace TechStoreSimulator
         }
         void RefreshCheckout()
         {
+            if(!campaign || !detail || !paymentPrompt || !paymentActionLabel || !change)return;
             var t=campaign.Front;
             if(t==null)
             {
@@ -129,7 +130,7 @@ namespace TechStoreSimulator
             detail.text=$"{GameLanguage.Translate(t.customer)}\nSản phẩm: {GameLanguage.ProductName(p.id,p.displayName)} / Tổng tiền {p.price:N0} VND\n{(t.card?"Thanh toán bằng thẻ • POS":"Khách đưa: "+t.tender.ToString("N0")+" VND")}\nĐã quét: {(t.scanned?"Rồi":"Chưa")} / {(t.received?"Đã xác nhận thanh toán":"Chưa xác nhận")}";
         }
         TMP_Text Text(string value,float x,float y,float w,float h,float size){var go=new GameObject("Business text",typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);var t=go.GetComponent<TextMeshProUGUI>();t.text=GameLanguage.Translate(value);t.fontSize=size;t.color=new Color(.88f,.94f,.97f);t.raycastTarget=false;return t;}
-        UnityEngine.UI.Button Button(string title,float x,float y,float w,float h,UnityEngine.Events.UnityAction action){title=GameLanguage.Translate(title);var go=new GameObject(title,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);go.GetComponent<Image>().color=new Color(.1f,.23f,.3f);var button=go.GetComponent<Button>();button.onClick.AddListener(action);var text=Text(title,x+12,y+12,w-24,h-12,24);text.alignment=TextAlignmentOptions.Center;return button;}
+        UnityEngine.UI.Button Button(string title,float x,float y,float w,float h,UnityEngine.Events.UnityAction action){title=GameLanguage.Translate(title);var go=new GameObject(title,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);go.GetComponent<Image>().color=new Color(.1f,.23f,.3f);var button=go.GetComponent<Button>();button.onClick.AddListener(action);var label=new GameObject("Button label",typeof(RectTransform),typeof(TextMeshProUGUI));label.transform.SetParent(go.transform,false);var rect=label.GetComponent<RectTransform>();rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=new Vector2(12,6);rect.offsetMax=new Vector2(-12,-6);var text=label.GetComponent<TextMeshProUGUI>();text.text=title;text.fontSize=24;text.color=new Color(.88f,.94f,.97f);text.alignment=TextAlignmentOptions.Center;text.raycastTarget=false;return button;}
         static void Place(RectTransform r,float x,float y,float w,float h){r.anchorMin=r.anchorMax=new Vector2(0,1);r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);}
     }
 }
