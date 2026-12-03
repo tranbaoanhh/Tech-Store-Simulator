@@ -140,6 +140,7 @@ namespace TechStoreSimulator
             var bankStations=FindObjectsByType<global::BusinessStation>(FindObjectsSortMode.None)
                 .Where(station=>station.kind==global::BusinessStation.Kind.Bank).ToArray();
             Transform desk=bankStations.Length>0?bankStations[0].transform:null;
+            var palette=FindFirstObjectByType<TechStoreNpcVisuals>();
             if(desk==null)
             {
                 var go=GameObject.CreatePrimitive(PrimitiveType.Cube);go.name="BANK - Startup Funding Desk";
@@ -148,6 +149,15 @@ namespace TechStoreSimulator
                 desk=go.transform;
                 var sign=new GameObject("BANK sign",typeof(TextMesh));sign.transform.SetParent(go.transform,false);sign.transform.localPosition=new Vector3(0,1,-.6f);
                 var text=sign.GetComponent<TextMesh>();text.text="NGÂN HÀNG\n[E] VAY KHỞI NGHIỆP";text.anchor=TextAnchor.MiddleCenter;text.characterSize=.12f;text.fontSize=48;
+            }
+            // Apply the project URP material to both generated and scene-authored bank desks.
+            var deskRenderer=desk.GetComponent<Renderer>();
+            if(deskRenderer&&palette!=null&&palette.shirtMaterial!=null&&palette.shirtMaterial.shader!=null&&palette.shirtMaterial.shader.isSupported)
+            {
+                deskRenderer.sharedMaterial=palette.shirtMaterial;
+                var properties=new MaterialPropertyBlock();deskRenderer.GetPropertyBlock(properties);
+                properties.SetColor("_BaseColor",new Color(.035f,.075f,.13f));properties.SetColor("_Color",new Color(.035f,.075f,.13f));
+                deskRenderer.SetPropertyBlock(properties);
             }
 
             // A visible teller gives the loan interaction a clear target instead of leaving the desk empty.
@@ -161,24 +171,29 @@ namespace TechStoreSimulator
             teller.transform.rotation=Quaternion.identity;
             teller.AddComponent<global::BusinessStation>().kind=global::BusinessStation.Kind.Bank;
             var bodyCollider=teller.AddComponent<BoxCollider>();bodyCollider.center=new Vector3(0,.92f,0);bodyCollider.size=new Vector3(.72f,1.84f,.55f);
-
-            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Navy jacket",new Vector3(0,1.08f,0),new Vector3(.48f,.53f,.34f),new Color(.08f,.16f,.28f));
-            CreateTellerPart(teller.transform,PrimitiveType.Sphere,"Head",new Vector3(0,1.72f,0),new Vector3(.3f,.32f,.3f),new Color(.78f,.56f,.4f));
-            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Hair",new Vector3(0,1.88f,-.015f),new Vector3(.3f,.12f,.3f),new Color(.12f,.09f,.08f));
-            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Tie",new Vector3(0,1.18f,.18f),new Vector3(.09f,.32f,.035f),new Color(.16f,.62f,.76f));
-            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left arm",new Vector3(-.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f));
-            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right arm",new Vector3(.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f));
-            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left trouser leg",new Vector3(-.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
-            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right trouser leg",new Vector3(.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
+            var palette=FindFirstObjectByType<TechStoreNpcVisuals>();
+            var jacket=palette!=null?palette.shirtMaterial:null;
+            var skin=palette!=null?palette.skinMaterial:null;
+            var dark=palette!=null?palette.pantsMaterial:null;
+            var accent=palette!=null?palette.highlightMaterial:null;
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Navy jacket",new Vector3(0,1.08f,0),new Vector3(.48f,.53f,.34f),new Color(.08f,.16f,.28f),jacket);
+            CreateTellerPart(teller.transform,PrimitiveType.Sphere,"Head",new Vector3(0,1.72f,0),new Vector3(.3f,.32f,.3f),new Color(.78f,.56f,.4f),skin);
+            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Hair",new Vector3(0,1.88f,-.015f),new Vector3(.3f,.12f,.3f),new Color(.12f,.09f,.08f),dark);
+            CreateTellerPart(teller.transform,PrimitiveType.Cube,"Tie",new Vector3(0,1.18f,.18f),new Vector3(.09f,.32f,.035f),new Color(.16f,.62f,.76f),accent);
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left arm",new Vector3(-.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f),jacket);
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right arm",new Vector3(.32f,1.02f,0),new Vector3(.2f,.45f,.22f),new Color(.08f,.16f,.28f),jacket);
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left trouser leg",new Vector3(-.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f),dark);
+            CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right trouser leg",new Vector3(.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f),dark);
             var label=new GameObject("Teller name",typeof(TextMesh));label.transform.SetParent(teller.transform,false);label.transform.localPosition=new Vector3(0,2.16f,0);
             var name=label.GetComponent<TextMesh>();name.text="NHÂN VIÊN NGÂN HÀNG";name.anchor=TextAnchor.MiddleCenter;name.alignment=TextAlignment.Center;name.characterSize=.075f;name.fontSize=32;name.color=new Color(.9f,.96f,1f);
         }
-        static void CreateTellerPart(Transform parent,PrimitiveType shape,string name,Vector3 localPosition,Vector3 localScale,Color color)
+        static void CreateTellerPart(Transform parent,PrimitiveType shape,string name,Vector3 localPosition,Vector3 localScale,Color color,Material material)
         {
             var part=GameObject.CreatePrimitive(shape);part.name=name;part.transform.SetParent(parent,false);part.transform.localPosition=localPosition;part.transform.localScale=localScale;
             var collider=part.GetComponent<Collider>();if(collider)Destroy(collider);
             var renderer=part.GetComponent<Renderer>();if(renderer)
             {
+                if(material!=null&&material.shader!=null&&material.shader.isSupported)renderer.sharedMaterial=material;
                 var properties=new MaterialPropertyBlock();renderer.GetPropertyBlock(properties);properties.SetColor("_BaseColor",color);properties.SetColor("_Color",color);renderer.SetPropertyBlock(properties);
             }
         }
