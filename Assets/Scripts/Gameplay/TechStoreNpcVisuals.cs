@@ -32,23 +32,35 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         appearance.transform.SetParent(npc, false);
         appearance.AddComponent<TechStoreNpcStride>();
         var shirt = (npc.name.GetHashCode() & 1) == 0 ? shirtMaterial : altShirtMaterial;
-        Shape(appearance.transform, PrimitiveType.Capsule, "Jacket", new Vector3(0f,-.12f,0f), new Vector3(.69f,.48f,.48f), shirt);
-        Shape(appearance.transform, PrimitiveType.Sphere, "Head", new Vector3(0f,.67f,0f), new Vector3(.52f,.52f,.52f), skinMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Hair", new Vector3(0f,.93f,0f), new Vector3(.57f,.13f,.56f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Left eye", new Vector3(-.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Right eye", new Vector3(.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Left sneaker", new Vector3(-.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Right sneaker", new Vector3(.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Left arm", new Vector3(-.45f,-.11f,0), new Vector3(.22f,.43f,.24f), shirt);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Right arm", new Vector3(.45f,-.11f,0), new Vector3(.22f,.43f,.24f), shirt);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Left leg", new Vector3(-.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Capsule, "Right leg", new Vector3(.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsMaterial);
-        Shape(appearance.transform, PrimitiveType.Cube, "Jacket badge", new Vector3(.22f,.07f,-.26f), new Vector3(.13f,.08f,.02f), highlightMaterial);
+        Color jacketColor=ColorFrom(shirt,new Color(.28f,.18f,.48f));
+        Color skinColor=ColorFrom(skinMaterial,new Color(.84f,.67f,.53f));
+        Color pantsColor=ColorFrom(pantsMaterial,new Color(.09f,.11f,.16f));
+        Color badgeColor=ColorFrom(highlightMaterial,new Color(.09f,.86f,.81f));
+        Shape(appearance.transform, PrimitiveType.Capsule, "Jacket", new Vector3(0f,-.12f,0f), new Vector3(.69f,.48f,.48f), jacketColor);
+        Shape(appearance.transform, PrimitiveType.Sphere, "Head", new Vector3(0f,.67f,0f), new Vector3(.52f,.52f,.52f), skinColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Hair", new Vector3(0f,.93f,0f), new Vector3(.57f,.13f,.56f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Left eye", new Vector3(-.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Right eye", new Vector3(.10f,.70f,.24f), new Vector3(.055f,.045f,.025f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Left sneaker", new Vector3(-.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Right sneaker", new Vector3(.22f,-.94f,.06f), new Vector3(.27f,.12f,.4f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Left arm", new Vector3(-.45f,-.11f,0), new Vector3(.22f,.43f,.24f), jacketColor);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Right arm", new Vector3(.45f,-.11f,0), new Vector3(.22f,.43f,.24f), jacketColor);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Left leg", new Vector3(-.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Capsule, "Right leg", new Vector3(.22f,-.72f,0), new Vector3(.26f,.27f,.28f), pantsColor);
+        Shape(appearance.transform, PrimitiveType.Cube, "Jacket badge", new Vector3(.22f,.07f,-.26f), new Vector3(.13f,.08f,.02f), badgeColor);
         var primitive = npc.GetComponent<MeshRenderer>();
         if (primitive != null) primitive.enabled = false;
     }
 
-    static void Shape(Transform parent, PrimitiveType kind, string name, Vector3 localPosition, Vector3 localScale, Material material)
+    static Color ColorFrom(Material material, Color fallback)
+    {
+        if (!material) return fallback;
+        if (material.HasProperty("_BaseColor")) return material.GetColor("_BaseColor");
+        if (material.HasProperty("_Color")) return material.GetColor("_Color");
+        return fallback;
+    }
+
+    static void Shape(Transform parent, PrimitiveType kind, string name, Vector3 localPosition, Vector3 localScale, Color color)
     {
         var go = GameObject.CreatePrimitive(kind);
         go.name = name;
@@ -58,7 +70,14 @@ public sealed class TechStoreNpcVisuals : MonoBehaviour
         var collider = go.GetComponent<Collider>();
         if (collider != null) { collider.enabled = false; Destroy(collider); }
         var renderer = go.GetComponent<Renderer>();
-        if (renderer != null && material != null) renderer.sharedMaterial = material;
+        if (renderer != null)
+        {
+            var properties = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(properties);
+            properties.SetColor("_BaseColor", color);
+            properties.SetColor("_Color", color);
+            renderer.SetPropertyBlock(properties);
+        }
     }
 }
 

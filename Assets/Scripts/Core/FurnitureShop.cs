@@ -156,7 +156,7 @@ namespace TechStoreSimulator
             labelObject.transform.localPosition=new Vector3(0,2.13f,0);
             labelObject.transform.localRotation=Quaternion.Euler(0,180,0);
             var label=labelObject.GetComponent<TextMesh>();
-            label.text="THU NGÂN";label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;label.characterSize=.09f;label.fontSize=32;label.color=new Color(.9f,.96f,1f);
+            label.text="THU NGÂN";label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;label.characterSize=.045f;label.fontSize=32;label.color=new Color(.9f,.96f,1f);
         }
         static GameObject CashierPart(Transform parent,PrimitiveType shape,string name,Vector3 position,Vector3 scale,Color color)
         {

@@ -192,6 +192,90 @@ namespace TechStoreSimulator.Tests
             Assert.DoesNotThrow(()=>validate.Invoke(null,new[]{Call(manager,"Capture")}));
             yield return null;
         }
+        [UnityTest] public IEnumerator ManualCheckoutButtonsReportRequiredStepsAndCompleteSale()
+        {
+            var products=managerType.GetProperty("Products").GetValue(manager);
+            Call(products,"AddStock","mouse",1);
+            var customerObject=new GameObject("Manual UI checkout customer");
+            customerObject.transform.position=(Vector3)Get(campaign,"checkoutPoint")+Vector3.up;
+            var customer=customerObject.AddComponent(Type.GetType("TechStoreSimulator.CustomerAI, Assembly-CSharp",true));
+            var ticket=Call(campaign,"Enqueue",customer,"mouse",1000000);
+            Assert.IsNotNull(ticket);
+            Set(ticket,"card",false);
+
+            var ui=campaignType.GetProperty("UI").GetValue(campaign);
+            Call(ui,"Show","checkout");
+            yield return null;
+            var panel=(Transform)ui.GetType().GetField("panel",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+            var prompt=ui.GetType().GetField("paymentPrompt",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+            int tender=(int)Get(ticket,"tender");
+            int price=(int)Get(Call(products,"GetProduct","mouse"),"price");
+            string promptText=(string)prompt.GetType().GetProperty("text").GetValue(prompt);
+            StringAssert.Contains("Khách đưa: "+tender.ToString("N0")+" VND",promptText);
+            StringAssert.Contains("Tiền thừa cần trả: "+(tender-price).ToString("N0")+" VND",promptText);
+            var buttonType=Type.GetType("UnityEngine.UI.Button, UnityEngine.UI",true);
+            Component FindButton(string marker)
+            {
+                foreach(var child in panel.GetComponentsInChildren<Transform>(true))
+                    if(child.gameObject.name.Contains(marker))return child.GetComponent(buttonType);
+                return null;
+            }
+            void Click(Component button)
+            {
+                Assert.IsNotNull(button);
+                var action=buttonType.GetProperty("onClick").GetValue(button);
+                Call(action,"Invoke");
+            }
+
+            var pay=FindButton("Hoàn tất tiền mặt");
+            var change=ui.GetType().GetField("change",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+            change.GetType().GetProperty("text").SetValue(change,"0");
+            Click(pay);
+            Assert.IsFalse((bool)Get(ticket,"completed"));
+            StringAssert.Contains("quét sản phẩm",campaignType.GetProperty("Notice").GetValue(campaign).ToString());
+
+            Click(FindButton("Quét sản phẩm"));
+            Assert.IsTrue((bool)Get(ticket,"scanned"));
+            string scannedName="Chuột chơi game";
+            string scanNotice=campaignType.GetProperty("Notice").GetValue(campaign).ToString();
+            StringAssert.Contains(scannedName,scanNotice);
+            StringAssert.Contains(price.ToString("N0")+" VND",scanNotice);
+            Call(ui,"RefreshCheckout");
+            var detail=ui.GetType().GetField("detail",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+            string checkoutDetail=(string)detail.GetType().GetProperty("text").GetValue(detail);
+            StringAssert.Contains("Đã quét: "+scannedName+" - "+price.ToString("N0")+" VND",checkoutDetail);
+            Click(FindButton("Xác nhận khách thanh toán"));
+            Assert.IsTrue((bool)Get(ticket,"received"));
+            int before=Money;
+            Click(pay);
+            Assert.IsTrue((bool)Get(ticket,"completed"));
+            Assert.AreEqual(before+200000,Money);
+            Call(ui,"Close");
+            UnityEngine.Object.Destroy(customerObject);
+            yield return null;
+        }
+        [UnityTest] public IEnumerator NewCheckoutTicketsAlternateCashAndCard()
+        {
+            var products=managerType.GetProperty("Products").GetValue(manager);
+            foreach(string id in new[]{"mouse","keyboard"})
+                Call(products,"AddStock",id,1);
+            object CreateTicketOwner(string name)
+            {
+                var owner=new GameObject(name);
+                owner.transform.position=(Vector3)Get(campaign,"checkoutPoint")+Vector3.up;
+                var ai=(Behaviour)owner.AddComponent(Type.GetType("TechStoreSimulator.CustomerAI, Assembly-CSharp",true));
+                ai.enabled=false;
+                return ai;
+            }
+
+            var first=Call(campaign,"Enqueue",CreateTicketOwner("Cash customer"),"mouse",1000000);
+            var second=Call(campaign,"Enqueue",CreateTicketOwner("Card customer"),"keyboard",1000000);
+            Assert.IsNotNull(first);
+            Assert.IsNotNull(second);
+            Assert.IsFalse((bool)Get(first,"card"),"A new campaign starts with a cash customer.");
+            Assert.IsTrue((bool)Get(second,"card"),"The next customer should pay by card.");
+            yield return null;
+        }
         [UnityTearDown] public IEnumerator Cleanup()
         {
             if(balance!=null){balance.GetType().GetField("deliverySeconds").SetValue(balance,oldDelivery);balance.GetType().GetField("customerInterval").SetValue(balance,oldInterval);}

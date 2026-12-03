@@ -53,12 +53,12 @@ namespace TechStoreSimulator
         {
             detail=Text("",40,120,1170,300,29);
             Button("1 / Quét sản phẩm",40,440,550,65,()=>{campaign.Scan();});Button("2 / Xác nhận khách thanh toán",640,440,550,65,()=>{campaign.Receive();});
-            paymentPrompt=Text("3 / Nhập tiền thừa (VND)",40,545,850,50,26);
+            paymentPrompt=Text("3 / Nhập tiền thừa (VND)",40,545,1150,50,23);
             var go=new GameObject("Change",typeof(RectTransform),typeof(Image),typeof(TMP_InputField));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),40,600,550,65);go.GetComponent<Image>().color=new Color(.13f,.2f,.26f);
             change=go.GetComponent<TMP_InputField>();var label=new GameObject("Input text",typeof(RectTransform),typeof(TextMeshProUGUI));label.transform.SetParent(go.transform,false);var r=label.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=new Vector2(12,8);r.offsetMax=new Vector2(-12,-8);var text=label.GetComponent<TextMeshProUGUI>();text.fontSize=28;text.color=Color.white;change.textComponent=text;change.textViewport=r;change.contentType=TMP_InputField.ContentType.IntegerNumber;change.text="0";
             var payButton=Button("4 / Hoàn tất tiền mặt",640,600,550,65,()=>{
                 var ticket=campaign.Front;
-                if(ticket==null)return;
+                if(ticket==null){campaign.Tell("Chưa có khách ở quầy thanh toán.");return;}
                 if(!int.TryParse(change.text,out int value)){campaign.Tell("Hãy nhập số tiền hợp lệ.");return;}
                 if(ticket.card)campaign.PayCard(value);else campaign.Pay(value);
             });
@@ -124,9 +124,13 @@ namespace TechStoreSimulator
 
             var p=GameManager.Instance.Products.GetProduct(t.productId);
             if(checkoutInputTicketId!=t.id){change.text=t.card?"":"0";checkoutInputTicketId=t.id;}
-            paymentPrompt.text=GameLanguage.Translate(t.card?"3 / Nhập chính xác tổng tiền vào POS (VND)":"3 / Nhập tiền thừa trả khách (VND)");
+            paymentPrompt.text=GameLanguage.Translate(t.card
+                ? "3 / POS cần nhập chính xác: "+p.price.ToString("N0")+" VND"
+                : "3 / Khách đưa: "+t.tender.ToString("N0")+" VND • Tiền thừa cần trả: "+(t.tender-p.price).ToString("N0")+" VND");
             paymentActionLabel.text=GameLanguage.Translate(t.card?"4 / Xác nhận thanh toán POS":"4 / Hoàn tất tiền mặt");
-            detail.text=$"{GameLanguage.Translate(t.customer)}\nSản phẩm: {GameLanguage.ProductName(p.id,p.displayName)} / Tổng tiền {p.price:N0} VND\n{(t.card?"Thanh toán bằng thẻ • POS":"Khách đưa: "+t.tender.ToString("N0")+" VND")}\nĐã quét: {(t.scanned?"Rồi":"Chưa")} / {(t.received?"Đã xác nhận thanh toán":"Chưa xác nhận")}";
+            string nextStep=!t.scanned?"Bước tiếp theo: nhấn 1 để quét sản phẩm.":!t.received?"Bước tiếp theo: nhấn 2 để xác nhận khách đã trả tiền.":t.card?"Nhập đúng tổng hóa đơn vào POS rồi nhấn 4.":"Nhập tiền thừa chính xác rồi nhấn 4.";
+            string productName=GameLanguage.ProductName(p.id,p.displayName);
+            detail.text=$"{GameLanguage.Translate(t.customer)}\n{(t.scanned?"Đã quét":"Sản phẩm")}: {productName} - {p.price:N0} VND\nTổng tiền: {p.price:N0} VND\n{(t.card?"Thanh toán bằng thẻ • POS":"Khách đưa: "+t.tender.ToString("N0")+" VND")}\nĐã quét: {(t.scanned?"Rồi":"Chưa")} / {(t.received?"Đã xác nhận thanh toán":"Chưa xác nhận")}\n{nextStep}";
         }
         TMP_Text Text(string value,float x,float y,float w,float h,float size){var go=new GameObject("Business text",typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);var t=go.GetComponent<TextMeshProUGUI>();t.text=GameLanguage.Translate(value);t.fontSize=size;t.color=new Color(.88f,.94f,.97f);t.raycastTarget=false;return t;}
         UnityEngine.UI.Button Button(string title,float x,float y,float w,float h,UnityEngine.Events.UnityAction action){title=GameLanguage.Translate(title);var go=new GameObject(title,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(panel,false);Place(go.GetComponent<RectTransform>(),x,y,w,h);go.GetComponent<Image>().color=new Color(.1f,.23f,.3f);var button=go.GetComponent<Button>();button.onClick.AddListener(action);var text=Text(title,x+12,y+12,w-24,h-12,24);text.alignment=TextAlignmentOptions.Center;return button;}

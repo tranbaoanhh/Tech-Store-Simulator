@@ -14,7 +14,7 @@ namespace TechStoreSimulator
     {public string shelfName;public Vector3 position;public float yaw;}
     [Serializable] public sealed class BusinessState
     {
-        public bool started,open,bankFundingAccepted,expansionPurchased,cashierHired;public int level=1,debt,day=1,tutorial,salesTowardNextLevel,expansionLevel;
+        public bool started,open,bankFundingAccepted,expansionPurchased,cashierHired,nextCustomerUsesCard;public int level=1,debt,day=1,tutorial,salesTowardNextLevel,expansionLevel;
         public float clock;public long costOfGoods,expenses;public int orders,served,scans;
         public int dayRevenue;public long dayCost,dayCostOfGoods,dayRentCost,dayElectricityCost,dayWagesCost;public int rentDaysRemaining;public bool rentScheduleInitialized;public string lastSummary="";
         public string marketProductId="gpu",marketHeadline="Thị trường ổn định";public float marketCostMultiplier=1f;
@@ -147,7 +147,7 @@ namespace TechStoreSimulator
                 go.AddComponent<global::BusinessStation>().kind=global::BusinessStation.Kind.Bank;
                 desk=go.transform;
                 var sign=new GameObject("BANK sign",typeof(TextMesh));sign.transform.SetParent(go.transform,false);sign.transform.localPosition=new Vector3(0,1,-.6f);
-                var text=sign.GetComponent<TextMesh>();text.text="NGÂN HÀNG\n[E] VAY KHỞI NGHIỆP";text.anchor=TextAnchor.MiddleCenter;text.characterSize=.12f;text.fontSize=48;
+                var text=sign.GetComponent<TextMesh>();text.text="NGÂN HÀNG\n[E] VAY KHỞI NGHIỆP";text.anchor=TextAnchor.MiddleCenter;text.characterSize=.06f;text.fontSize=48;
             }
 
             // A visible teller gives the loan interaction a clear target instead of leaving the desk empty.
@@ -171,7 +171,7 @@ namespace TechStoreSimulator
             CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Left trouser leg",new Vector3(-.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
             CreateTellerPart(teller.transform,PrimitiveType.Capsule,"Right trouser leg",new Vector3(.13f,.37f,0),new Vector3(.22f,.37f,.25f),new Color(.12f,.14f,.18f));
             var label=new GameObject("Teller name",typeof(TextMesh));label.transform.SetParent(teller.transform,false);label.transform.localPosition=new Vector3(0,2.16f,0);
-            var name=label.GetComponent<TextMesh>();name.text="NHÂN VIÊN NGÂN HÀNG";name.anchor=TextAnchor.MiddleCenter;name.alignment=TextAlignment.Center;name.characterSize=.075f;name.fontSize=32;name.color=new Color(.9f,.96f,1f);
+            var name=label.GetComponent<TextMesh>();name.text="NHÂN VIÊN NGÂN HÀNG";name.anchor=TextAnchor.MiddleCenter;name.alignment=TextAlignment.Center;name.characterSize=.03f;name.fontSize=32;name.color=new Color(.9f,.96f,1f);
         }
         static void CreateTellerPart(Transform parent,PrimitiveType shape,string name,Vector3 localPosition,Vector3 localScale,Color color)
         {
@@ -404,27 +404,55 @@ namespace TechStoreSimulator
             queue.RemoveAll(t=>(t.completed||t.cancelled)&&!t.owner);
             int reserved=queue.Count(t=>!t.completed&&!t.cancelled&&t.productId==productId);
             if(Manager.Products.GetStock(productId)<=reserved || !Manager.Products.TryGet(productId,out var product) || product.price>budget)return null;
-            var ticket=new CheckoutTicket{id=Guid.NewGuid().ToString("N"),owner=owner,productId=productId,customer=owner.name,budget=budget,card=UnityEngine.Random.value>.5f};
-            ticket.tender=(int)Math.Min(int.MaxValue,((long)product.price+99999)/100000*100000);queue.Add(ticket);return ticket;
+            var ticket=new CheckoutTicket{id=Guid.NewGuid().ToString("N"),owner=owner,productId=productId,customer=owner.name,budget=budget,card=Data.nextCustomerUsesCard};
+            ticket.tender=(int)Math.Min(int.MaxValue,((long)product.price+99999)/100000*100000);queue.Add(ticket);Data.nextCustomerUsesCard=!Data.nextCustomerUsesCard;return ticket;
         }
         public Vector3 QueuePoint(CheckoutTicket ticket){int n=queue.Where(t=>!t.completed&&!t.cancelled).ToList().IndexOf(ticket);return checkoutPoint+new Vector3(-Math.Max(0,n)*.85f,0,0);}
         public void Cancel(CheckoutTicket ticket){if(ticket==null || ticket.completed)return;ticket.cancelled=true;Tell("Customer left the queue. No transaction recorded.");}
         public bool AtCounter(CheckoutTicket ticket)=>ticket!=null && ticket.owner && Vector2.Distance(new Vector2(ticket.owner.transform.position.x,ticket.owner.transform.position.z),new Vector2(checkoutPoint.x,checkoutPoint.z))<.55f;
-        public bool Scan(){if(Front==null || !AtCounter(Front) || !GetComponent<FurnitureShop>().CheckoutReady())return false;if(!Front.scanned){Data.scans++;GetComponent<FurnitureShop>().WearCheckout();}Front.scanned=true;return true;}
-        public bool Receive(){if(Front==null || !AtCounter(Front) || !Front.scanned)return false;Front.received=true;return true;}
+        public bool Scan()
+        {
+            var ticket=Front;
+            if(ticket==null){Tell("Chưa có khách ở quầy thanh toán.");return false;}
+            if(!AtCounter(ticket)){Tell("Khách chưa đến đúng vị trí quầy thanh toán.");return false;}
+            if(!Manager.Products.TryGet(ticket.productId,out var product)){Tell("Không tìm thấy sản phẩm trong hệ thống.");return false;}
+            if(!GetComponent<FurnitureShop>().CheckoutReady()){Tell("Quầy thanh toán đang hỏng hoặc cần bảo trì.");return false;}
+            if(!ticket.scanned){Data.scans++;GetComponent<FurnitureShop>().WearCheckout();}
+            ticket.scanned=true;
+            Tell("Đã quét: "+GameLanguage.ProductName(product.id,product.displayName)+" - "+product.price.ToString("N0")+" VND. Tiếp theo xác nhận khách đã trả tiền.");
+            return true;
+        }
+        public bool Receive()
+        {
+            var ticket=Front;
+            if(ticket==null){Tell("Chưa có khách ở quầy thanh toán.");return false;}
+            if(!AtCounter(ticket)){Tell("Khách chưa đến đúng vị trí quầy thanh toán.");return false;}
+            if(!ticket.scanned){Tell("Hãy quét sản phẩm trước khi xác nhận thanh toán.");return false;}
+            ticket.received=true;Tell("Đã xác nhận khách thanh toán. Nhập tiền thừa hoặc số tiền POS rồi hoàn tất.");return true;
+        }
         public bool Pay(int change)
         {
-            var ticket=Front;if(ticket==null || !AtCounter(ticket) || !ticket.scanned || !ticket.received || !Manager.Products.TryGet(ticket.productId,out var product))return false;
+            if(!ReadyToCompleteCheckout(out var ticket,out var product))return false;
             if(ticket.card){Tell("Đơn này thanh toán bằng thẻ. Hãy nhập số tiền trên POS.");return false;}
             if(change!=ticket.tender-product.price){Tell("Tiền thừa chưa chính xác. Giao dịch chưa được ghi nhận.");return false;}
             return CompleteCheckout(ticket,product);
         }
         public bool PayCard(int amount)
         {
-            var ticket=Front;if(ticket==null || !AtCounter(ticket) || !ticket.scanned || !ticket.received || !Manager.Products.TryGet(ticket.productId,out var product))return false;
+            if(!ReadyToCompleteCheckout(out var ticket,out var product))return false;
             if(!ticket.card){Tell("Đơn này thanh toán bằng tiền mặt.");return false;}
             if(amount!=product.price){Tell("Số tiền trên POS phải khớp chính xác với hóa đơn. Giao dịch chưa được ghi nhận.");return false;}
             return CompleteCheckout(ticket,product);
+        }
+        bool ReadyToCompleteCheckout(out CheckoutTicket ticket,out Product product)
+        {
+            ticket=Front;product=null;
+            if(ticket==null){Tell("Chưa có khách ở quầy thanh toán.");return false;}
+            if(!AtCounter(ticket)){Tell("Khách chưa đến đúng vị trí quầy thanh toán.");return false;}
+            if(!ticket.scanned){Tell("Hãy quét sản phẩm trước khi hoàn tất thanh toán.");return false;}
+            if(!ticket.received){Tell("Hãy xác nhận khách đã trả tiền trước khi hoàn tất thanh toán.");return false;}
+            if(!Manager.Products.TryGet(ticket.productId,out product)){Tell("Không tìm thấy sản phẩm trong hệ thống.");return false;}
+            return true;
         }
         bool CompleteCheckout(CheckoutTicket ticket,Product product)
         {
